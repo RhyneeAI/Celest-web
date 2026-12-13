@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.6.3` — 2026-12-14
+- **UI Polish: `Dream` Aurora Veil, Pastel Mist & Bokeh Bubbles (No Stars)**:
+  - Redesigned [`_generate_dream_selector_assets`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) and [`_generate_dream_ui_polish_assets`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) to replace 4-point star glints with an ethereal dream theme (flowing pastel aurora silk ribbon, billowing lavender/cyan mist wisps, and glowing hollow dream bubbles) across `difficulty_selector_d*.png`, `song_cell_corner_d.png`, `cutoff_dia_d.png`, and `max-recall-drm.png`, keeping star glitter exclusive to **`Stella`**.
+  - Rebuilt signed **`arcelest_2.6.3_release.apk`**.
+
 ### `v2.6.2` — 2026-12-14
 - **UI Polish (`Stella` Star Glitter & `Dream` Iridescent Bokeh), Pack Reorganization, `World Extend 1`, `Suito`, `_light`/`_conflict` BG Rules & `veil` `11.2`**:
   - **Redesigned `Stella` & `Dream` Assets ([`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py))**: Upgraded both custom difficulty UI packages (`difficulty_selector_*`, `difficulty_selector_*_selected`, `song_cell_corner_*`, `cutoff_dia_*`, `max-recall-*`) with `4×` supersampled **Starlight Gold tapered star flares + glitter dust** for `Stella` and **pastel cyan/lavender bokeh orbs + crystal sparkles** for `Dream`.
