@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.6` — 2026-12-13
+- **Partner Framing Polish: Re-center Sheila (`ID 105`) Full & Mini Portraits**:
+  - Updated `CUSTOM_PARTNERS` & `generate_partner_assets()` in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) for `sheila` (`ID 105`, `portrait_scale_mult=0.80`, `portrait_left_pad=10`, `portrait_bottom_pad=120`) so her face/hat shifts left (~240 px inside the `1800x1800` canvas, `head_cx ~ 0.527`) instead of crowding the right screen edge.
+  - Rebuilt **`arcelest_2.25.6_release.apk`**.
+
 ### `v2.25.5` — 2026-12-13
 - **Patch 55 Path IV (`Incomplete Path`) Checkpoint Preserve, Song Lock & Upload Block**:
   - **Auto-Preserve `PATH IV` Across Quit**: Updated `fn_reset_session_config()` in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) to keep `PS_CHAL_PATH == 4` whenever a Path IV quit-checkpoint is active (`[KonzetsuManager + 0x28] != 0`), so returning to `SongSelectScene` after quitting mid-song does not require re-selecting `PATH IV`. Checkpoint clears automatically on song completion (`ResultScene` via `0x00F43304`) or manual toggle/`RESET ALL` in `"C"`.
