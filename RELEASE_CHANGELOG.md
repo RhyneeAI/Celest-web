@@ -37,6 +37,13 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.5` — 2026-12-13
+- **Patch 55 Path IV (`Incomplete Path`) Checkpoint Preserve, Song Lock & Upload Block**:
+  - **Auto-Preserve `PATH IV` Across Quit**: Updated `fn_reset_session_config()` in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) to keep `PS_CHAL_PATH == 4` whenever a Path IV quit-checkpoint is active (`[KonzetsuManager + 0x28] != 0`), so returning to `SongSelectScene` after quitting mid-song does not require re-selecting `PATH IV`. Checkpoint clears automatically on song completion (`ResultScene` via `0x00F43304`) or manual toggle/`RESET ALL` in `"C"`.
+  - **Pre-Shutter Song Lock (`HOOK_SONGSELECT_PLAY` @ `0x00BCB538`)**: Added `hook_songselect_play` checking `0x00E5DD10(KonzetsuManager*, Song*, diff)`; prevents accidentally starting a different song or difficulty while a Path IV checkpoint is pending (plays `item_click_alt.wav` and stays in `SongSelectScene`).
+  - **Upload Disabled for Path IV**: Added `PS_CHAL_RUN == 4` latch in `fn_update_session_assisted` so Path IV skips local save & online `/score/song` upload for non-admin (Paths `I, II, III, V, VI` continue uploading normally at `1.00x` with `AUTOPLAY = OFF`).
+  - Rebuilt **`arcelest_2.25.5_release.apk`**.
+
 ### `v2.25.4` — 2026-12-13
 - **Patch 55 Fix: Dynamic Konzetsu `Path VI` Rotating Modifier Schedule (`0x00B70A5C`)**:
   - Fixed `Path VI` (`VI: ???`) getting stuck without rotating modifiers on non-whitelisted songs: hooked `0x00B70A5C` (`HOOK_PATH6_SCHED`) in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) to dynamically generate 24 rotating `12s` windows (`4s..292s`) across **Paths I, II, III, and V** (deterministically seeded per `song_id` via DJB2 hash) whenever `0x00B70A5C` returns empty vectors (`arghena`, `cataclysmcry`, `rivenpilgrim`, and `un` retain their official schedules verbatim).
