@@ -37,6 +37,14 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.6.2` — 2026-12-14
+- **UI Polish (`Stella` Star Glitter & `Dream` Iridescent Bokeh), Pack Reorganization, `World Extend 1`, `Suito`, `_light`/`_conflict` BG Rules & `veil` `11.2`**:
+  - **Redesigned `Stella` & `Dream` Assets ([`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py))**: Upgraded both custom difficulty UI packages (`difficulty_selector_*`, `difficulty_selector_*_selected`, `song_cell_corner_*`, `cutoff_dia_*`, `max-recall-*`) with `4×` supersampled **Starlight Gold tapered star flares + glitter dust** for `Stella` and **pastel cyan/lavender bokeh orbs + crystal sparkles** for `Dream`.
+  - **Packlist & `World Extend 1` (`extend`)**: Restored `World Extend 1` (`extend`, right after `base`) and assigned `gengaozo`, `levelone` (`Level 1`), `level2`, `level3`, and `stagefive` to it (`500` Memories); swapped `kurumi` ↔ `yue` (`kurumi` right of `yue`); moved `hololive` to `section: "variety"` right after `virtualsingers`.
+  - **Background & `side` Consistency**: Moved `suito` to `side: 2` (colorless, no `bg_inverse`); generated 4 missing `1920×1440` inverse BGs (`chunithmthird_light`, `maimai_boss_conflict`, `natural_conflict`, `hime2_conflict`); enforced `bg_inverse` + `side: 0` (`_light`) / `side: 1` (`_conflict`) across all `15` previously mismatched/incomplete songs.
+  - **Constant Balance**: Raised `veil` (`ratingClass: 3`, Beyond) constant from **`11.1` → `11.2`** (`ratingPlus: false`) across `songlist`, `unlocks`, and SQLite `chart`.
+  - Rebuilt signed **`arcelest_2.6.2_release.apk`** (`1935.68 MB`) and synced assets + non-destructive DB migration to VPS (`139.190.96.194`).
+
 ### `v2.6.1` — 2026-12-14
 - **Batch 13 Expansion (`58` Archives: New `hololive` Pack, `9` Chart Merges, `Quadruplicity` Placeholder, `4` Dynamix Memory Archive Songs, `32` Standalone Singles/Packs — `604` Total Songs, `882` Rated Charts)**:
   - **New Pack `hololive` (`13` Songs, `1300` Memories)**: Bundled `select_hololive.png` (`252×503`) + `1080_select_hololive.png` (`378×754`) in APK and registered `diffworld`, `yumehanabi`, `suzume`, `agape`, `kapukapu`, `dazzling`, `kirakira`, `kawayo`, `stayblue`, `hajimarinomahocharm`, `stellarstellar`, `lionesspride`, and `anemone_hololive` (ID disambiguated from `AiSS - anemone` with custom Towa-palette `anemone_hololive.jpg` `1920×1440` BG). Shared `fof_light` / `fof_conflict` (`1920×1440`) paired via `bg_inverse` without `"track"`.
