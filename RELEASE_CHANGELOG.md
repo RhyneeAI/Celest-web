@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.3` — 2026-12-13
+- **Patch 55 UI SFX (`item_click.wav` / `item_click_alt.wav`) on `"C"` & Pause Practice Buttons**:
+  - Added `fn_play_ui_sfx` in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) calling `SoundManager::playSound` (`0x0107B818`) via `[(*g_GameManager) + 0x10]` for every interactive button in the `"C"` 2-Tab modal, Song Select `"C"` trigger, and `PauseLayer` Practice trigger (`SFX 13 = item_click.wav` for steppers/tabs/toggles/open, `SFX 14 = item_click_alt.wav` for `RESET ALL` & `CLOSE`).
+  - Rebuilt **`arcelest_2.25.3_release.apk`**.
+
 ### `v2.25.2` — 2026-12-13
 - **Patch 55 Crash Fix (`PauseLayer` Dangling `PS_SS_TRIG_TXT` Pointer) & Official Path I–VI Titles**:
   - Fixed `SIGABRT` (`Scudo ERROR: invalid chunk state`) when opening `PauseLayer` during gameplay: cleared `PS_SS_SCENE`, `PS_SS_TRIGGER`, `PS_SS_TRIG_TXT`, `PS_SS_TRIG_BG` in `hook_gamescene_ctor` (`0x0178E80C`), cleared `PS_PL_TRIG_TXT`/`UI_PAUSE_LAYER` in `hook_songselect_onenter` (`0x01934410`), and gated `fn_refresh_practice_ui` on `PS_IN_GAME` so `PS_SS_TRIG_TXT` and `PS_PL_TRIG_TXT` are never dereferenced outside their owning scene.
