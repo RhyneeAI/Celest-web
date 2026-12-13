@@ -37,6 +37,15 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.1` — 2026-12-13
+- **Patch 55: Konzetsu Challenge Mode (`Path I–VI`), 2-Tab `"C"` Panel & Restored `PauseLayer` Practice Trigger + `彁` Constant (`11.3`)**:
+  - **Challenge Mode (`OFF` / `PATH I`..`PATH VI`) on Any Song**: Upgraded the global `"C"` panel inside [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) (`0x01C00000` cave, `15,888B` / `32KB`) to a **2-Tab modal (`PRACTICE` | `CHALLENGE`)** when opened from Song Select (`PS_IN_GAME == 0`).
+  - Added [`CHALLENGE` hooks](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py): `FN_KONZETSU_ACTIVE` (`0x00B77574`), `FN_KONZETSU_PATHID` (`0x00B79408`), `HOOK_STARTGAME_KONZETSU` (`0x00D0B7F0`, latches `PS_CHAL_RUN = PS_CHAL_PATH` only when `!LinkPlay` so Song Select difficulties stay unlocked), and ResultScene Hub/progression guards (`0x00CF28E0`, `0x00F726F0`, `0x01514C84`, `0x01710ACC`).
+  - **Upload & Assistance Policy**: Challenge Mode `Path I..VI` at `1.00x` with `AUTOPLAY = OFF` allows normal local save and online `/score/song` score/lamp/PTT upload (including non-admin accounts); enabling `AUTOPLAY = ON` or modifying `Chart SPD != 1.00x` (pre-game or mid-song) stickily latches `PS_SESSION_ASSISTED = 1` and blocks non-admin upload unless Admin `Upload = ON`.
+  - **Restored Proper `PauseLayer` Practice Button (`0x009987B0`)**: Re-enabled `HOOK_PAUSELAYER_EPILOG` (`0x009987B0`) inside [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py), placing the Practice trigger cleanly inside `[PauseLayer + 0x2F0]` (`PauseOverlay.csb` at `(640.0, 224.0)`, `scale 0.76`) centered below `[Quit | Retry | Resume]`; tapping mid-song opens the `PRACTICE`-only modal (hiding `CHALLENGE`).
+  - **Chart Calibration**: Lowered `彁` (`ka`, FTR `ratingClass: 2`) constant `11.7 -> 11.3` across [`songlist`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/songlist), [`unlocks`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/unlocks) (`credit: 113`), local DB, and live VPS DB (`recalculate_ratings.py` + `SongFileCache.sync_all()`).
+  - Documented **Patch 55** in [`APK_PATCH_DOCUMENTATION.md`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/APK_PATCH_DOCUMENTATION.md) and rebuilt **`arcelest_2.25.1_release.apk`**.
+
 ### `v2.4.23` — 2026-12-13
 - **Tokonagi (`▓`) Anomaly PST/PRS Unlock in `ChallengeDialog` & Cutscene Watermark Removal**:
   - Updated [`Cave W`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py#L1862-L1895) in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py): removed the `cmp w23, #2; b.lt world_diff_hide` restriction in `world_diff_unlock` so **PST (`0`)** and **PRS (`1`)** are selectable alongside FTR (`2`) and INS/BYD (`3`) inside `ChallengeDialog`, and removed the forced `0/1 -> 2` difficulty upgrade in `songselect_entry` when launching `tokonagi` from Song Select.
