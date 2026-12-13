@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.4` — 2026-12-13
+- **Patch 55 Fix: Dynamic Konzetsu `Path VI` Rotating Modifier Schedule (`0x00B70A5C`)**:
+  - Fixed `Path VI` (`VI: ???`) getting stuck without rotating modifiers on non-whitelisted songs: hooked `0x00B70A5C` (`HOOK_PATH6_SCHED`) in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) to dynamically generate 24 rotating `12s` windows (`4s..292s`) across **Paths I, II, III, and V** (deterministically seeded per `song_id` via DJB2 hash) whenever `0x00B70A5C` returns empty vectors (`arghena`, `cataclysmcry`, `rivenpilgrim`, and `un` retain their official schedules verbatim).
+  - Rebuilt **`arcelest_2.25.4_release.apk`**.
+
 ### `v2.25.3` — 2026-12-13
 - **Patch 55 UI SFX (`item_click.wav` / `item_click_alt.wav`) on `"C"` & Pause Practice Buttons**:
   - Added `fn_play_ui_sfx` in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) calling `SoundManager::playSound` (`0x0107B818`) via `[(*g_GameManager) + 0x10]` for every interactive button in the `"C"` 2-Tab modal, Song Select `"C"` trigger, and `PauseLayer` Practice trigger (`SFX 13 = item_click.wav` for steppers/tabs/toggles/open, `SFX 14 = item_click_alt.wav` for `RESET ALL` & `CLOSE`).
