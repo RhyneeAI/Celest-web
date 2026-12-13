@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.7` — 2026-12-13
+- **Partner Framing Option 1: Vanilla-Aligned Centering (`head_cx ~ 0.41`) for Sheila (`ID 105`)**:
+  - Updated `CUSTOM_PARTNERS` & `generate_partner_assets()` in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) to use `portrait_trim_left=165`, `portrait_feather_left=110` (110 px horizontal alpha fade on extreme-left hair wisps), `portrait_scale_mult=0.82`, `portrait_left_pad=0`, and `portrait_bottom_pad=20`, aligning Sheila's head center (`~0.41`) with Hikari/Tairitsu across both Partner Select & Result Screen without bottom hem cutoff.
+  - Rebuilt **`arcelest_2.25.7_release.apk`**.
+
 ### `v2.25.6` — 2026-12-13
 - **Partner Framing Polish: Re-center Sheila (`ID 105`) Full & Mini Portraits**:
   - Updated `CUSTOM_PARTNERS` & `generate_partner_assets()` in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) for `sheila` (`ID 105`, `portrait_scale_mult=0.80`, `portrait_left_pad=10`, `portrait_bottom_pad=120`) so her face/hat shifts left (~240 px inside the `1800x1800` canvas, `head_cx ~ 0.527`) instead of crowding the right screen edge.

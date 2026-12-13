@@ -169,7 +169,7 @@ celest-audit --bg
 
 # 6. Rebuild patched APK (Pre-build integrity hook will automatically run; bump version on songs/metadata/lib changes)
 cd /home/luhung/Documents/project/Celestl
-/home/luhung/.venvs/arcaea-server/bin/python ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.25.6_release.apk
+/home/luhung/.venvs/arcaea-server/bin/python ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.25.7_release.apk
 
 # 7. Connect ADB to Waydroid and install patched APK
 celest-apk-update
@@ -183,9 +183,9 @@ celest-server-stop
 
 ---
 
-## 4. Active Development Progress — Practice Mod & World Anomaly Client (`v2.25.6`)
+## 4. Active Development Progress — Practice Mod & World Anomaly Client (`v2.25.7`)
 
-- **Target Release**: **`arcelest_2.25.6_release.apk`** (Sheila `ID 105` portrait framing polish + `Patch 55` Path IV checkpoint preserve/song-lock `0x00BCB538` & upload block + dynamic `Path VI` rotating modifier schedule `0x00B70A5C` + native `item_click` SFX + Konzetsu Challenge Mode `Path I–VI` official titles & mechanic descriptions + 2-Tab `"C"` modal + restored `PauseLayer` Practice button `[x20+0x2F0] (640,224)` + `彁` `ka` `11.7->11.3`, `v2.4.23` Tokonagi PST/PRS `ChallengeDialog` unlock & `video.mp4` watermark removal, `v2.4.22` continuous `0.05s`-gap 6-wave 2D turbulent distortion & BYD `12.7->12.1`, `v2.4.20` Mode 1 liquid displacement + pre-start `100%` spotlight vignette tapering `1.0->0.75` up to `51.58s` vanish, `v2.4.18` `2:01–2:07` pure CA & smooth Reff 1 ramp, `v2.4.17` `shader_id`/`iTime`/`2:24` barrel Zoom-In/`0x01C0B700`/`2:02–2:07`/`144.52s` HUD visibility, `v2.4.15` HUD/Gauge `glitch_image_in.fsh`, `v2.4.14` BGA 60fps `1440×1080`/`960×720` anti-flicker `Cave E` sync, `v2.4.13` Galaxy Collapse `track: "pentiment"`, `v2.4.10` Patch 54 `"Galaxy"` difficulty alias, `v2.4.9` Patch 53 unlimited Stamina Refill UI, and Practice Mod M1–M4).
+- **Target Release**: **`arcelest_2.25.7_release.apk`** (Sheila `ID 105` Option 1 portrait centering `head_cx~0.41` + `Patch 55` Path IV checkpoint preserve/song-lock `0x00BCB538` & upload block + dynamic `Path VI` rotating modifier schedule `0x00B70A5C` + native `item_click` SFX + Konzetsu Challenge Mode `Path I–VI` official titles & mechanic descriptions + 2-Tab `"C"` modal + restored `PauseLayer` Practice button `[x20+0x2F0] (640,224)` + `彁` `ka` `11.7->11.3`, `v2.4.23` Tokonagi PST/PRS `ChallengeDialog` unlock & `video.mp4` watermark removal, `v2.4.22` continuous `0.05s`-gap 6-wave 2D turbulent distortion & BYD `12.7->12.1`, `v2.4.20` Mode 1 liquid displacement + pre-start `100%` spotlight vignette tapering `1.0->0.75` up to `51.58s` vanish, `v2.4.18` `2:01–2:07` pure CA & smooth Reff 1 ramp, `v2.4.17` `shader_id`/`iTime`/`2:24` barrel Zoom-In/`0x01C0B700`/`2:02–2:07`/`144.52s` HUD visibility, `v2.4.15` HUD/Gauge `glitch_image_in.fsh`, `v2.4.14` BGA 60fps `1440×1080`/`960×720` anti-flicker `Cave E` sync, `v2.4.13` Galaxy Collapse `track: "pentiment"`, `v2.4.10` Patch 54 `"Galaxy"` difficulty alias, `v2.4.9` Patch 53 unlimited Stamina Refill UI, and Practice Mod M1–M4).
 - **Architecture & Work Rundown**: See [CLIENT_PRACTICE_MOD_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_DOCUMENTATION.md) and [CLIENT_PRACTICE_MOD_RUNDOWN.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_RUNDOWN.md).
 - **Milestone Status**:
   - **Phase 0 & Milestone 1 (`M1` — Audio Speed, Pitch Lock, `MusicTimer` Sync)**: `[x]` Done (`M1.1`–`M1.5`) — Implemented in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) (`libfmodProvider` `0x05C000` bridge + `mainBGMGroup` capture + DSP delay scaling; `libcocos2dcpp` `0x01C00000` PitchShift DSP cascade & `MusicTimer::update` scaling).
