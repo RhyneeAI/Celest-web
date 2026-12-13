@@ -37,6 +37,73 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.4.23` — 2026-12-13
+- **Tokonagi (`▓`) Anomaly PST/PRS Unlock in `ChallengeDialog` & Cutscene Watermark Removal**:
+  - Updated [`Cave W`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py#L1862-L1895) in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py): removed the `cmp w23, #2; b.lt world_diff_hide` restriction in `world_diff_unlock` so **PST (`0`)** and **PRS (`1`)** are selectable alongside FTR (`2`) and INS/BYD (`3`) inside `ChallengeDialog`, and removed the forced `0/1 -> 2` difficulty upgrade in `songselect_entry` when launching `tokonagi` from Song Select.
+  - Removed the static top-right `"Cyaegha_Xu"` + Bilibili watermark (`x=1502..1883, y=35..96`) across all 1,304 frames of [`tokonagi/video.mp4`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/video.mp4) using glyph-masked Navier-Stokes inpainting (`INPAINT_NS`) with feathered compositing and re-synced server cache (`SongFileCache.sync_all()` + [`songlist`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/songlist) `"date"` bump).
+  - Rebuilt **`arcelest_2.4.23_release.apk`**.
+
+### `v2.4.22` — 2026-12-13
+- **Tokonagi (`▓`) Continuous `0.05s` Distortion Pulses, Batch 12 PST/PRS Import & BYD Constant `12.7 -> 12.1`**:
+  - Reduced all calm gaps between the `6` Mode 1 2D Turbulent Distortion waves (`1:45–2:01` and `2:07–2:24`) in [`Cave D` `timeline`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) to **`0.05s` (`50ms`)**, creating continuous rhythmic fluid distortion right into `2:24` Barrel Zoom-In.
+  - Imported [`tokonagi/0.aff`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/0.aff) (PST `6`, `6.0`, `Nbatam4`) and [`tokonagi/1.aff`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/1.aff) (PRS `9`, `9.4`, `Nbatam4`) from `Nbatam4.tokonagi.arcpkg` (normalized `AudioOffset:350 -> 0` to match `base.ogg`), while preserving FTR/BYD charts, audio, jackets, and BGA.
+  - Lowered `tokonagi` BYD (`ratingClass: 3`) from `12.7` (`12+`) to **`12.1` (`12`, `ratingPlus: false`)** across [`songlist`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/songlist), [`unlocks`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/unlocks) (`PST 60` / `PRS 94`), local DB, and live VPS DB (`recalculate_ratings.py` + `SongFileCache.sync_all()`).
+  - Rebuilt **`arcelest_2.4.22_release.apk`**.
+
+### `v2.4.21` — 2026-12-13
+- **Tokonagi (`▓`) Tighter Distortion Cadence (`~0.85–0.95s` Breathing Gaps)**:
+  - Tightened [`Cave D` `timeline`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) Mode 1 2D Turbulent Distortion cadence from `4` wide-spaced waves (`2.5s–4.2s` gaps) to **`6` rhythmic waves per section** with compact **`0.85s–0.95s` breathing gaps** across both **Distortion 1** (`105,000–121,000ms`) and **Distortion 2** (`127,000–144,020ms`, extending directly into the `2:24` Barrel Zoom-In), `56` entries (`1,120B`) at `0x01C0B700`.
+  - Rebuilt **`arcelest_2.4.21_release.apk`**.
+
+### `v2.4.20` — 2026-12-13
+- **Tokonagi (`▓`) 2D Turbulent Displacement Distortion (`1:45–2:01`, `2:07–2:24`) + Continuous Spotlight Vignette to `51.6s`**:
+  - Replaced Mode 1 in [`deinos_glitch_focus.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) (`params.x >= 2.0`) from 1D tear bands to smooth 3-octave domain-warped 2D turbulent fluid displacement (`vnoise2` + `turbDisp`) with curved RGB liquid dispersion (`disp * 0.24`) and luminance-gated crimson-magenta crest sheen matching [`FGbi8PZ7eq4.mp4`](https://www.youtube.com/watch?v=FGbi8PZ7eq4), retaining the 4-burst intermittent cadence with breathing gaps and extending Distortion 2 to `2:24` (`144,020ms`).
+  - Extended pre-start (`-10,000ms..23,860ms` `100%`) spotlight vignette & filmic post-processing (`shader_id = 2`) continuously through `24,211..51,579ms` (`51.6s`) across all calm stretches (`s10: 26 -> 25 -> 22 -> 21 -> 20`, a smooth ~25% `1.0 -> 0.75` taper with `s8 = 0`), vanishing cleanly at `51,579ms` into the 4-step Reff 1 transition (`48` segments = `960B` at `0x01C0B700`).
+  - Rebuilt **`arcelest_2.4.20_release.apk`**.
+
+### `v2.4.19` — 2026-12-13
+- **Tokonagi (`▓`) Pre-Start Spotlight Vignette, Intermittent Color Glitch Bursts (`1:45–2:01`, `2:07–2:24`) & Glitch 2 Extension**:
+  - Added signed pre-start (`-10,000ms..0ms`) and continuous intro (`0ms..23,860ms`) **Spotlight Vignette + Filmic Post-Processing** in `Cave D` (`0x01C0B700`, `46` segments = `920B`, `shader_id = 2`) and upgraded [`deinos_vignette.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) (`smoothstep(0.42, 1.48, r)`, `0.94` max strength, subtle filmic contrast/mood tint) so the screen already carries spotlight framing before the chart begins through the opening glitch burst.
+  - Restructured **Mode 1 Color Glitch** into intermittent rhythmic bursts (4 bursts with `2.5s–4.2s` calm breathing gaps in Glitch 1 `105,000–121,000ms` and Glitch 2 `127,000–144,020ms`), **extended Glitch 2 up to `2:24` (`144,020ms`)** directly into Mode 2 Zoom-In, and dialed back Mode 1 peak wave/tear/grade intensity in `deinos_glitch_focus.fsh`.
+  - Preserved `2:01–2:07` (`121,000–127,000ms`) pure Chromatic Aberration (`shader_id = 4`) and the smooth 5-segment `~51s` transition.
+  - Rebuilt **`arcelest_2.4.19_release.apk`**.
+
+### `v2.4.18` — 2026-12-13
+- **Tokonagi (`▓`) Luminance-Gated Mode 1 Glitch + `2:01–2:07` Pure CA + Smooth `~51s` Transition**:
+  - Replaced `v2.4.17`'s opaque 2D color-block grid in [`deinos_glitch_focus.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) Mode 1 with luminance-gated (`visMask = smoothstep(0.07, 0.38, lum)`) 1D thin horizontal VHS tear bands, diagonal datamosh channel remaps (`cCrimson`/`cCyan`/`cViolet`), organic liquid heat-wave, and beat-synced crimson-magenta grading so dark track interiors stay clear while arcs, notes, HUD, and edges carry crisp Tokonagi distortion (`s8 = 0`).
+  - Filled the `2:01–2:07` breather (`121,000–127,000ms`) in `Cave D` (`0x01C0B700`, `38` segments) with smooth `shader_id = 4` (`deinos_chromatic`) Chromatic Aberration (`0 -> 1250 -> 1250 -> 0`) flanked by smooth Mode 1 fade-outs/fade-ins (`120.2s–121.0s` & `127.0s–127.8s`).
+  - Replaced the abrupt `~51s` transition (`51,000–53,850ms`) with a continuous 5-segment focus/glitch buildup & feather-soft decay into Reff 1 `deinos_chromatic` (`700`), paired with `caBoost` convergence to `1.0x` in `deinos_glitch_focus.fsh`.
+  - Rebuilt **`arcelest_2.4.18_release.apk`**.
+
+### `v2.4.17` — 2026-12-13
+- **Tokonagi (`▓`) `shader_id` Fix + Real-Time `iTime` Color Glitch (`1:45–2:01`, `2:07–2:23`) & `2:24` Fisheye Zoom-In**:
+  - Fixed the `shader_id` swap in [`Cave D` `timeline`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) (`0x0F669FC` jump table `0x4456a6`: `1 = deinos_glitch`, `2 = deinos_vignette`, `3 = deinos_glitch_focus`, `4 = deinos_chromatic`), which previously mapped Mode 1 Color Glitch & Mode 2 Zoom-In to `deinos_vignette` instead of `deinos_glitch_focus.fsh`.
+  - Fixed `iTime` seconds scaling (`16.0` / `30.0` / `24.0` Hz & `17.907 rad/s` beat pulse; engine uploads `(t_ms - 541) / 1000.0f` at `0x00D54F28`) in [`deinos_glitch_focus.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) and tuned Mode 1 (`105,000–121,000ms` & `127,000–143,000ms`, `s8 = 0` ZERO horizontal CA) to affect both the gameplay lane and edges directly (liquid heat-wave, slice tear, crimson/magenta/cyan/violet blocks, spark flecks, and rhythmic pulse) as observed in [`FGbi8PZ7eq4.mp4`](https://www.youtube.com/watch?v=FGbi8PZ7eq4).
+  - Upgraded Mode 2 (`144,020–144,520ms`, `shader_id = 3`, `s8 = 0`, `s10: 4000 -> 5000`) to exponential zoom (`scale = mix(1.0, 0.46, zoomEase)`) + fisheye barrel curvature (`barrel = 1.0 - 0.42 * zoomEase * r2`) + 10-tap radial blur + climax white-magenta flash before snapping cleanly back to `1.0x` dark vignette at `144,520ms`.
+  - Relocated the timeline table from `0x01C0B600` to `0x01C0B700` (updating `Cave G` `0x0780A3C`) and updated `Patch 47b` (`0x01C0B420`) HUD visibility (`2:02–2:07` breather `122,456–126,950ms` at `1.45f`, clean HUD return `+1.0f` at `144,520ms`).
+  - Rebuilt **`arcelest_2.4.17_release.apk`**.
+
+### `v2.4.16` — 2026-12-13
+- **Tokonagi (`▓`) Sparse CA Restoration, Signature Color Glitch (`1:45–2:01`, `2:07–2:23`), & Built-in Zoom-In (`2:24`)**:
+  - Restored the clean sparse pre-`105s` CA/glitch timeline in [`Cave D` `timeline`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) (`30` entries = `600B` at `0x01C0B600`), eliminating the constant Chromatic Aberration across `29.8s–40.7s`, `42.5s–51.6s`, `63.5s–73.0s`, and `74.5s–96.8s`.
+  - Implemented **Tokonagi Color Glitch Mode 1** (`2.0 <= params.x < 4.0`, `s8 = 0` ZERO horizontal CA) in [`deinos_glitch_focus.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) + `Cave D` across `1:45–2:01` (`105,000–121,000ms`) and `2:07–2:23` (`127,000–143,000ms`), combining multi-scale crimson-magenta swap, blood-crimson posterize, dark-violet invert tiles, and cyan/crimson scanline slice glitches weighted toward screen edges.
+  - Implemented **Tokonagi Built-in Zoom-In Mode 2** (`params.x >= 4.0`, `s8 = 0`) at `2:24` (`144,050–144,561ms`) with quadratic UV zoom (`scale 1.0 -> 0.62` toward `(0.5, 0.52)`), 10-tap radial blur, and outer crimson-to-magenta radial edge streaks while leaving post-`144.561s` (`2.aff` final arc to `147.72s`) playable.
+  - Rebuilt **`arcelest_2.4.16_release.apk`**.
+
+### `v2.4.15` — 2026-12-13
+- **Tokonagi (`▓`) Full-Timeline Red/Distortion Coverage + Stronger HUD/Gauge Glitch (`glitch_image_in.fsh`)**:
+  - Expanded [`Cave D` `timeline`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py#L1475-L1519) (`42` BGA-aligned `20B` segments covering `23.86s..152.00s` continuously, filling all previously empty gaps `29.8s–40.7s`, `42.5s–51.6s`, `63.5s–73.0s`, `74.5s–96.8s`, `104.2s–110.5s`, `111.2s–122.0s`, `128.3s–133.3s` and upgrading Reff 1 `53.3s–63.2s` to `deinos_glitch_focus`) so repeated BGA crimson surges & distortions affect the gameplay `RenderTexture` and HUD/Gauge across the entire track.
+  - Lowered `safeRadius` to `0.35` (`0.085` lane tremor floor) in `deinos_glitch.fsh` & `deinos_glitch_focus.fsh`, and increased [`glitch_image_in.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) HUD/Gauge sensitivity (`0.026` slice shift, `0.005–0.015` RGB CA, crimson/cyan scanline pulse, and lower `tearMask` threshold) so the narrow Gauge bar (`#0x300`) and Score (`#0x2F8`) visibly glitch in sync.
+  - Rebuilt **`arcelest_2.4.15_release.apk`**.
+
+### `v2.4.14` — 2026-12-13
+- **Tokonagi (`▓`) BGA 60fps Anti-Flicker Overhaul + Lane/Side/HUD Distortion Shaders**:
+  - Re-encoded [`tokonagi`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/) videos for smooth native Android `MediaCodec` + `SurfaceView` playback: [`video_1080.mp4`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/video_1080.mp4) (`1440×1080` `4:3`, `60 fps` CFR, `H.264 Main@L4.2`, `bf=0`, `0.20s` GOP, `+faststart`), [`video_720.mp4`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/video_720.mp4) (`960×720` `4:3`, `60 fps` CFR, `H.264 Main@L4.1`, `bf=0`, `0.20s` GOP, `+faststart`), and [`video.mp4`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/tokonagi/video.mp4) (`1920×1080`, `30 fps`, `H.264 Main@L4.1`, `bf=0`, `0.50s` GOP, `+faststart`).
+  - Fixed `Cave E` (`bga_sync`, `0x0780B40`) in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py#L1673-L1760) to throttle `vp->getPosition()` JNI/Binder polling via `.bss` tick counter `0x1BFE60C` (once per 60 frames) and widen drift resync from `0.25s` (`1.0s` cooldown) to `0.75s` (`3.0s` cooldown), eliminating `SEEK_PREVIOUS_SYNC` keyframe flush/flicker loops.
+  - Upgraded [`deinos_glitch.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) & `deinos_glitch_focus.fsh` (`safeRadius = 0.36`, lane tremor floor `0.075`, stronger `38`-band horizontal/outer tear & CA via `edgeMask`) so distortion subtly touches the gameplay lane while impacting left/right edges strongly.
+  - Added **Patch 47b (`0x01C0B420` from `Cave H1` `0x0A46D7C`)** + [`glitch_image_in.fsh`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) upgrade so Score (`#0x2F8`), Gauge bar (`#0x300`), and Pause (`#0x308`) glitch/tear live in sync with active CA increments (`24.2s..28.5s`, `73.0s..73.7s`, `96.8s..98.2s`) and both Reffs (`51.6s..63.5s`, `96.8s..98.2s`) via `u_progress = 1.25f + g * 0.75f` before the `98.25s` wipe-out.
+  - Bumped `tokonagi` `date` in [`songlist`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/songlist), synced local & VPS `SongFileCache` (`139.190.96.194`), ran `celest-audit --fix`, and rebuilt **`arcelest_2.4.14_release.apk`**.
+
 ### `v2.4.13` — 2026-12-11
 - **Galaxy Collapse Track, 6K `enwidenlanes` Fix & World Map Step 75 Refinement**:
   - Updated `galaxycollapse` `"track"` in [`songlist`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/songs/songlist) from `"tempestissimo"` to **`"pentiment"`**.
