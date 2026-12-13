@@ -37,6 +37,12 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.2` — 2026-12-13
+- **Patch 55 Crash Fix (`PauseLayer` Dangling `PS_SS_TRIG_TXT` Pointer) & Official Path I–VI Titles**:
+  - Fixed `SIGABRT` (`Scudo ERROR: invalid chunk state`) when opening `PauseLayer` during gameplay: cleared `PS_SS_SCENE`, `PS_SS_TRIGGER`, `PS_SS_TRIG_TXT`, `PS_SS_TRIG_BG` in `hook_gamescene_ctor` (`0x0178E80C`), cleared `PS_PL_TRIG_TXT`/`UI_PAUSE_LAYER` in `hook_songselect_onenter` (`0x01934410`), and gated `fn_refresh_practice_ui` on `PS_IN_GAME` so `PS_SS_TRIG_TXT` and `PS_PL_TRIG_TXT` are never dereferenced outside their owning scene.
+  - Updated [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) `CHALLENGE` tab stepper & description labels to display official Path titles (`I: OBSCURE`, `II: TWISTING`, `III: VAST`, `IV: INCOMPLETE`, `V: INTANGIBLE`, `VI: ???`) and concise 1-line gimmick descriptions (`fsz 15.5`, stepper box `sx=0.45`), while keeping compact `PATH I`–`PATH VI` badges on Song Select & `PauseLayer`.
+  - Rebuilt **`arcelest_2.25.2_release.apk`**.
+
 ### `v2.25.1` — 2026-12-13
 - **Patch 55: Konzetsu Challenge Mode (`Path I–VI`), 2-Tab `"C"` Panel & Restored `PauseLayer` Practice Trigger + `彁` Constant (`11.3`)**:
   - **Challenge Mode (`OFF` / `PATH I`..`PATH VI`) on Any Song**: Upgraded the global `"C"` panel inside [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) (`0x01C00000` cave, `15,888B` / `32KB`) to a **2-Tab modal (`PRACTICE` | `CHALLENGE`)** when opened from Song Select (`PS_IN_GAME == 0`).
