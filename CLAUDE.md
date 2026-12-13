@@ -1206,7 +1206,7 @@ lalu profile dengan 4 play sungguhan menampilkan best play Extradimensional **13
 
 ## Mandatory Pre-Build Chart & Asset Integrity Workflow
 
-Whenever importing charts, fixing bugs, or updating assets/libraries before rebuilding the patched client APK (`arcelest_<X.Y.Z>_release.apk`, currently `arcelest_2.25.7_release.apk`), follow these mandatory rules (full details also in [AGENTS.md](file:///home/luhung/Documents/project/Celestl/AGENTS.md), [RELEASE_CHANGELOG.md](file:///home/luhung/Documents/project/Celestl/RELEASE_CHANGELOG.md), and `dokumentasi_fix_chart.md`):
+Whenever importing charts, fixing bugs, or updating assets/libraries before rebuilding the patched client APK (`arcelest_<X.Y.Z>_release.apk`, currently `arcelest_2.25.8_release.apk`), follow these mandatory rules (full details also in [AGENTS.md](file:///home/luhung/Documents/project/Celestl/AGENTS.md), [RELEASE_CHANGELOG.md](file:///home/luhung/Documents/project/Celestl/RELEASE_CHANGELOG.md), and `dokumentasi_fix_chart.md`):
 
 0. **Mandatory App Release Version Bump Rule**:
    - **Every change to `songs/`** (charts `.aff`, audio `.ogg`/`.wav`, jackets, backgrounds), **metadata** (`songlist`, `unlocks`, `packlist`), **and especially `lib` / APK patching** (`libcocos2dcpp.so`, `patch_arcaea.py`, manifest/resources) **MUST bump the app release version (`arcelest_<MAJOR.MINOR.PATCH>_release.apk`)**.
@@ -1251,17 +1251,17 @@ Whenever importing charts, fixing bugs, or updating assets/libraries before rebu
 
    # Rebuild APK (always bump release version on songs/metadata/lib changes):
    cd /home/luhung/Documents/project/Celestl
-   $VENV_PY ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.25.7_release.apk
+   $VENV_PY ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.25.8_release.apk
 
    # Install without incremental error:
-   adb install -r --no-incremental arcelest_2.25.7_release.apk
+   adb install -r --no-incremental arcelest_2.25.8_release.apk
    ```
 
 ---
 
-## Active Roadmap & Progress — Practice Mod & World Anomaly Client (`v2.25.7`)
+## Active Roadmap & Progress — Practice Mod & World Anomaly Client (`v2.25.8`)
 
-- **Target Release**: **`arcelest_2.25.7_release.apk`** (Sheila `ID 105` Option 1 portrait centering `head_cx~0.41` + `Patch 55` Path IV checkpoint preserve/song-lock `0x00BCB538` & upload block + dynamic `Path VI` rotating modifier schedule `0x00B70A5C` + native `item_click` SFX + Konzetsu Challenge Mode `Path I–VI` official titles & mechanic descriptions + 2-Tab `"C"` modal + restored `PauseLayer` Practice button `[x20+0x2F0] (640,224)` + `彁` `ka` `11.7->11.3`, `v2.4.23` Tokonagi PST/PRS `ChallengeDialog` unlock & `video.mp4` watermark removal, `v2.4.22` continuous `0.05s`-gap 6-wave 2D turbulent distortion & BYD `12.7->12.1`, `v2.4.20` Mode 1 liquid displacement + pre-start `100%` spotlight vignette tapering `1.0->0.75` up to `51.58s` vanish, `v2.4.18` `2:01–2:07` pure CA & smooth Reff 1 ramp, `v2.4.17` `shader_id`/`iTime`/`2:24` barrel Zoom-In/`0x01C0B700`/`2:02–2:07`/`144.52s` HUD visibility, `v2.4.15` HUD/Gauge `glitch_image_in.fsh`, `v2.4.14` BGA 60fps `1440×1080`/`960×720` anti-flicker `Cave E` sync, `v2.4.13` Galaxy Collapse `track: "pentiment"`, `v2.4.10` Patch 54 `"Galaxy"` difficulty alias, `v2.4.9` Patch 53 unlimited Stamina Refill UI, and Practice Mod M1–M4).
+- **Target Release**: **`arcelest_2.25.8_release.apk`** (Sheila `ID 105` Option C2 portrait framing `top=131, head_cx~0.45` + `Patch 55` Path IV checkpoint preserve/song-lock `0x00BCB538` & upload block + dynamic `Path VI` rotating modifier schedule `0x00B70A5C` + native `item_click` SFX + Konzetsu Challenge Mode `Path I–VI` official titles & mechanic descriptions + 2-Tab `"C"` modal + restored `PauseLayer` Practice button `[x20+0x2F0] (640,224)` + `彁` `ka` `11.7->11.3`, `v2.4.23` Tokonagi PST/PRS `ChallengeDialog` unlock & `video.mp4` watermark removal, `v2.4.22` continuous `0.05s`-gap 6-wave 2D turbulent distortion & BYD `12.7->12.1`, `v2.4.20` Mode 1 liquid displacement + pre-start `100%` spotlight vignette tapering `1.0->0.75` up to `51.58s` vanish, `v2.4.18` `2:01–2:07` pure CA & smooth Reff 1 ramp, `v2.4.17` `shader_id`/`iTime`/`2:24` barrel Zoom-In/`0x01C0B700`/`2:02–2:07`/`144.52s` HUD visibility, `v2.4.15` HUD/Gauge `glitch_image_in.fsh`, `v2.4.14` BGA 60fps `1440×1080`/`960×720` anti-flicker `Cave E` sync, `v2.4.13` Galaxy Collapse `track: "pentiment"`, `v2.4.10` Patch 54 `"Galaxy"` difficulty alias, `v2.4.9` Patch 53 unlimited Stamina Refill UI, and Practice Mod M1–M4).
 - **Full Specs & Rundown**: [CLIENT_PRACTICE_MOD_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_DOCUMENTATION.md) | [CLIENT_PRACTICE_MOD_RUNDOWN.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_RUNDOWN.md)
 - **Progress Snapshot**:
   - **Phase 0 & Milestone 1 (`M1`)**: `[x]` Done (`M1.1`–`M1.5`) — Shared `PracticeState`/`UIState` (`0x01BFE700..`), `libfmodProvider.so` bridge (`0x05C000`) + `mainBGMGroup` capture + DSP delay scaling, `FMOD_DSP_TYPE_PITCHSHIFT` cascade, and `MusicTimer` scaling.

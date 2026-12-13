@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.25.8` — 2026-12-13
+- **Partner Framing Option C2 (`top=131`, `head_cx ~ 0.45`) for Sheila (`ID 105`)**:
+  - Updated `sheila` (`ID 105`) portrait parameters in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) to `portrait_trim_left=185`, `portrait_feather_left=115`, `portrait_scale_mult=0.94`, `portrait_left_pad=0`, and `portrait_bottom_pad=15`, reducing the large top gap above Sheila's hat (`top_y: 337 -> 131`) while leaving clean breathing room under top UI bars in Partner Select & Result Screen without bottom cutoff (`head_cx_norm ~ 0.45`).
+  - Rebuilt **`arcelest_2.25.8_release.apk`**.
+
 ### `v2.25.7` — 2026-12-13
 - **Partner Framing Option 1: Vanilla-Aligned Centering (`head_cx ~ 0.41`) for Sheila (`ID 105`)**:
   - Updated `CUSTOM_PARTNERS` & `generate_partner_assets()` in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) to use `portrait_trim_left=165`, `portrait_feather_left=110` (110 px horizontal alpha fade on extreme-left hair wisps), `portrait_scale_mult=0.82`, `portrait_left_pad=0`, and `portrait_bottom_pad=20`, aligning Sheila's head center (`~0.41`) with Hikari/Tairitsu across both Partner Select & Result Screen without bottom hem cutoff.
