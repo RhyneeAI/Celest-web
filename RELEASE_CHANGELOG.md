@@ -37,6 +37,16 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.6.5` — 2026-12-14
+- **Custom Partners `Illot` (`ID 106`) & `Suisei` (`ID 107`) + Batch 14 Mapping Documentation**:
+  - **Added 2 New Partners ([`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py))**:
+    - **`106` `illot` (`Illot`)**: Balanced `char_type: 1` (`44/53/47` @ Lv.1 → `68/84/72` @ Lv.20), normal skill (`skill_id: ""`), assets generated from [`ArcaeaServerFork/database/partners/illot/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/partners/illot).
+    - **`107` `suisei` (`Suisei`)**: Balance `char_type: 0` (`52/58/43` @ Lv.1 → `81/92/67` @ Lv.20), normal skill (`skill_id: ""`), assets generated from [`ArcaeaServerFork/database/partners/suisei/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/database/partners/suisei).
+  - **Expanded ARM64 Partner Hooks (`Patch 40` & `Patch 40b`)**: Bumped `CharacterManager` iteration limit at `0x8A354C` (`cmp w21, #0x6c`, 108) and registered `106: "Illot"` / `107: "Suisei"` in the `0x01C0A000` localized-name resolver cave (`<= 0x100` bytes).
+  - **Non-Destructive Database Registration**: Inserted `106` and `107` into `character`, `item`, and `user_char` on both local SQLite DB and live VPS (`139.190.96.194`) with full VPS backup before migration (`17` users & `490` scores preserved).
+  - **Batch 14 Mapping Documentation**: Audited all `21` archives (`22` charts) in [`identifikasi_chart_batch14.md`](file:///home/luhung/Documents/project/Celestl/identifikasi_chart_batch14.md) ahead of `v2.7.0` import.
+  - Rebuilt signed **`arcelest_2.6.5_release.apk`**.
+
 ### `v2.6.4` — 2026-12-14
 - **Pack Fix (`World Extend 1` Banners), `rotaeno` Download Loop Fix, `Stellar Stellar` & `KiraKira` Jackets & `Dream` Assignments**:
   - **Restored `World Extend 1` (`extend`) Pack Assets ([`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py))**: Kept `1080_select_extend.png`, `1080_small_extend.png`, and `1080_small_extend_selected.png` inside `is_pack_banner` so `World Extend 1` renders cleanly under the `"Arcaea"` pack section (`base` → `extend`).
