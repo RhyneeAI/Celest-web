@@ -37,6 +37,14 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.6.4` — 2026-12-14
+- **Pack Fix (`World Extend 1` Banners), `rotaeno` Download Loop Fix, `Stellar Stellar` & `KiraKira` Jackets & `Dream` Assignments**:
+  - **Restored `World Extend 1` (`extend`) Pack Assets ([`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py))**: Kept `1080_select_extend.png`, `1080_small_extend.png`, and `1080_small_extend_selected.png` inside `is_pack_banner` so `World Extend 1` renders cleanly under the `"Arcaea"` pack section (`base` → `extend`).
+  - **Fixed `rotaeno` Infinite Download Loop ([`core/download.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/download.py))**: Removed the `placeholder` diff skip in `SonglistParser.parse_one` so `quadruplicity` serves all declared charts (`['0', '1', '2', '3', '4']`) matching APK `assets/songs/songlist` while keeping `rating_byn = -10, rating_etr = -10` in SQLite `chart`; also registered `extend` and `hololive` in `DYNAMIC_PRICE_PACKS`.
+  - **Regenerated Cover Jackets**: Converted user-replaced WebP `1080_base.jpg` files for `stellarstellar` (`860×860`) and `kirakira` (`1000×1000`) into clean RGB JPEG sets (`1080_base.jpg`, `base.jpg`, `1080_base_256.jpg`, `base_256.jpg`) and bumped `date`.
+  - **New `Dream` Assignments**: Switched Future (`ratingClass: 2`) on `reendofadream` (`Re : End of a Dream`) and `hakujitsumukirisame` to `"Dream"` (`legacyftr: "dream"`, `ratingClassAlias: 2`).
+  - Rebuilt signed **`arcelest_2.6.4_release.apk`** and synced updated assets, `core/download.py`, and `SongFileCache` to VPS (`139.190.96.194`).
+
 ### `v2.6.3` — 2026-12-14
 - **UI Polish: `Dream` Aurora Veil, Pastel Mist & Bokeh Bubbles (No Stars)**:
   - Redesigned [`_generate_dream_selector_assets`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) and [`_generate_dream_ui_polish_assets`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) to replace 4-point star glints with an ethereal dream theme (flowing pastel aurora silk ribbon, billowing lavender/cyan mist wisps, and glowing hollow dream bubbles) across `difficulty_selector_d*.png`, `song_cell_corner_d.png`, `cutoff_dia_d.png`, and `max-recall-drm.png`, keeping star glitter exclusive to **`Stella`**.

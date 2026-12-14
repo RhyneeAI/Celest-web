@@ -1206,7 +1206,7 @@ lalu profile dengan 4 play sungguhan menampilkan best play Extradimensional **13
 
 ## Mandatory Pre-Build Chart & Asset Integrity Workflow
 
-Whenever importing charts, fixing bugs, or updating assets/libraries before rebuilding the patched client APK (`arcelest_<X.Y.Z>_release.apk`, currently `arcelest_2.6.3_release.apk`), follow these mandatory rules (full details also in [AGENTS.md](file:///home/luhung/Documents/project/Celestl/AGENTS.md), [RELEASE_CHANGELOG.md](file:///home/luhung/Documents/project/Celestl/RELEASE_CHANGELOG.md), and `dokumentasi_fix_chart.md`):
+Whenever importing charts, fixing bugs, or updating assets/libraries before rebuilding the patched client APK (`arcelest_<X.Y.Z>_release.apk`, currently `arcelest_2.6.4_release.apk`), follow these mandatory rules (full details also in [AGENTS.md](file:///home/luhung/Documents/project/Celestl/AGENTS.md), [RELEASE_CHANGELOG.md](file:///home/luhung/Documents/project/Celestl/RELEASE_CHANGELOG.md), and `dokumentasi_fix_chart.md`):
 
 0. **Mandatory App Release Version Bump Rule**:
    - **Every change to `songs/`** (charts `.aff`, audio `.ogg`/`.wav`, jackets, backgrounds), **metadata** (`songlist`, `unlocks`, `packlist`), **and especially `lib` / APK patching** (`libcocos2dcpp.so`, `patch_arcaea.py`, manifest/resources) **MUST bump the app release version (`arcelest_<MAJOR.MINOR.PATCH>_release.apk`)**.
@@ -1251,17 +1251,17 @@ Whenever importing charts, fixing bugs, or updating assets/libraries before rebu
 
    # Rebuild APK (always bump release version on songs/metadata/lib changes):
    cd /home/luhung/Documents/project/Celestl
-   $VENV_PY ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.6.3_release.apk
+   $VENV_PY ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.6.4_release.apk
 
    # Install without incremental error:
-   adb install -r --no-incremental arcelest_2.6.3_release.apk
+   adb install -r --no-incremental arcelest_2.6.4_release.apk
    ```
 
 ---
 
 ## Active Roadmap & Progress — Batch 13 Expansion & Custom Difficulty Client (`v2.6.1`)
 
-- **Target Release**: **`arcelest_2.6.3_release.apk`** (`Patch 56` Starlight Gold `"Stella"` `legacyftr: "stella"` difficulty `#9B6210`/`#4A2C06` on `stellarstellar`/`kapukapu`/`stellardream`/`stellarfragment`/`starcape` `4->2` + `"Dream"` `legacyftr: "dream"` expansion + new `hololive` pack [`13` songs, `select_hololive`, `fof_light`/`fof_conflict`, generated `anemone_hololive` Towa BG] + `9` chart merges [`spinel`/`aleajactaest`/`heavenscage`/`aloneintelligence`/`xenolith`/`adastraperaspera`/`tsukiyomininaru`/`anima`/`amethyst`] + `quadruplicity` placeholder `[3, 4]` + `levelone ("Level 1")`/`level2`/`level3`/`stagefive` & `32` standalone charts; builds on `v2.25.8` Sheila `ID 105` Option C2, `Patch 55` Konzetsu Challenge Mode `Path I–VI`, `v2.4.23` Tokonagi anomaly, `Patch 53–54`, and Practice Mod M1–M4).
+- **Target Release**: **`arcelest_2.6.4_release.apk`** (`Patch 56` Starlight Gold `"Stella"` `legacyftr: "stella"` difficulty `#9B6210`/`#4A2C06` on `stellarstellar`/`kapukapu`/`stellardream`/`stellarfragment`/`starcape` `4->2` + `"Dream"` `legacyftr: "dream"` expansion + new `hololive` pack [`13` songs, `select_hololive`, `fof_light`/`fof_conflict`, generated `anemone_hololive` Towa BG] + `9` chart merges [`spinel`/`aleajactaest`/`heavenscage`/`aloneintelligence`/`xenolith`/`adastraperaspera`/`tsukiyomininaru`/`anima`/`amethyst`] + `quadruplicity` placeholder `[3, 4]` + `levelone ("Level 1")`/`level2`/`level3`/`stagefive` & `32` standalone charts; builds on `v2.25.8` Sheila `ID 105` Option C2, `Patch 55` Konzetsu Challenge Mode `Path I–VI`, `v2.4.23` Tokonagi anomaly, `Patch 53–54`, and Practice Mod M1–M4).
 - **Full Specs & Rundown**: [CLIENT_PRACTICE_MOD_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_DOCUMENTATION.md) | [CLIENT_PRACTICE_MOD_RUNDOWN.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_RUNDOWN.md)
 - **Progress Snapshot**:
   - **Phase 0 & Milestone 1 (`M1`)**: `[x]` Done (`M1.1`–`M1.5`) — Shared `PracticeState`/`UIState` (`0x01BFE700..`), `libfmodProvider.so` bridge (`0x05C000`) + `mainBGMGroup` capture + DSP delay scaling, `FMOD_DSP_TYPE_PITCHSHIFT` cascade, and `MusicTimer` scaling.
