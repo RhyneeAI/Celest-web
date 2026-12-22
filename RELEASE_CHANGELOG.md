@@ -37,6 +37,11 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.9` — 2026-12-22
+- **Sealed-Skill Gate for `Asmodeus` & `Devil's Whispering` Anomaly Shaders (`Patch 58`)**:
+  - Updated `tf_ext` (`0x01C05000`, [patch_arcaea.py](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py)) so all three runtime shader anomalies — **`tokonagi` (`mode = 1`)**, **`asmodeus` (`mode = 2`, Gothic)**, and **`devilswhispering` (`mode = 3`, Heavenly + Bloom + Flash)** — share a single `_emit_check_partner_sealed` gate (`is_skill_sealed != 0`). Playing `asmodeus` or `devilswhispering` with an active/unsealed partner skill now plays without the anomaly shader; sealing the partner skill activates it.
+  - Bumped `APP_VERSION_NAME` → `7.1.279` (`DEFAULT_OUTPUT_APK = arcelest_2.7.9_release.apk`), added `'7.1.279'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.7.9_release.apk` (`api.celest.my.id`)**.
+
 ### `v2.7.8` — 2026-12-22
 - **`Patch 57` Shutter Lag Fix, `Patch 58` Runtime Anomaly Shaders (`Asmodeus` & `Devil's Whispering`), & `OpenWorld` BYD Constant Adjustment**:
   - **Fixed `Patch 57` Custom Shutter Lag (`0x01C04400`)**: `*(void**)0x1B91430` updates *after* `TransitionLayer` opens, causing song starts to render the previous song's (or vanilla) shutter. Updated `hook_songselect_play` (`0x00BCB538`, [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py)) to copy `Song*->id` into `.bss` `0x01BFE620` (up to 63 chars + NUL) alongside `ratingClass` (`0x01BFE610`), and updated `Patch 57` (relocated to `0x01C04400..0x01C05000`, `1211B`) to read `0x01BFE620` first with fallback to `*(void**)0x1B91430`.
