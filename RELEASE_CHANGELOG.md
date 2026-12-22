@@ -37,6 +37,34 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.8` — 2026-12-23
+- **`Patch 58` — Devil's Whispering (`devilswhispering`) Text Bugfix & Post-Processing (`7.1.288`)**:
+  - Fixed root-cause bug in `dw_text_create` (`0x01C05700`): `vtable + 0x80` on `cocos2d::Sprite` is `setScale(float)` (not `setGlobalZOrder`), so passing `3100.0f` previously scaled `dw_whisper.png` to ~3.1M px wide (`_scaleZ = 3100.0f`). Now sets `_scaleX=_scaleY=_scaleZ=baseScale` cleanly on `z=110`.
+  - Upgraded `dw_whisper.png` rim/aura contrast (`Noto Serif Display SemiBold`, darker obsidian core + crisp silver-lilac double rim) and tuned hold (`150ms` in, `750ms` hold, `200ms` out, still 100% gone at **`38359ms`**, 100ms before `38459ms`).
+  - Added continuous filmic **`postProc`** layer (S-curve contrast, dreamy grain, chroma boost, subtle lens halo) automatically dialed down on dark sections (`0.72–0.85` bright/normal vs `0.16` dark).
+- **`Patch 58` — Tokonagi (`tokonagi`) Audio-Synced 1:1 Timing & Lane Distortion (`7.1.288`)**:
+  - Cross-correlated `base.ogg` against reference MP4 (`REF - BASE = 14,445ms` zero drift, fixing ~445–470ms lateness across Drop 1 `27950–28550ms`, wake-up `23600ms`, Reff 1 flare `51580–52400ms`, climax `99550–104800ms`, `122400ms` peak, final zoom `143900–144550ms`, and blackout `144550ms+`).
+  - Enabled **lane-affecting** distortion (`dFloor=0.56`), horizontal glitch tears (`gFloor=0.68`), CA splits (`caFloor=0.58`), and whole-frame micro-shake on Tokonagi (`isToko`) only — leaving Asmodeus/DW lane-safe.
+  - Replaced static `127000–143900ms` waves with dynamic 171 BPM beat-pulsing surges + climax glow + lane ripple/shake.
+
+### `v2.8.7` — 2026-12-22
+- **`Patch 58` — Tokonagi (`tokonagi`) 1:1 Multi-Layer Migration (`7.1.287`)**:
+  - Migrated `tokonagi` from sequential single-shader table (`0x01C0B700`) into composable `renderMultiLayer(40.0, tMs)` while preserving `tokonagi/video.mp4` BGA sync and `Patch 47b` HUD/Gauge wipe (`sh_dispatch` branches directly to `0x0A46D7C` keeping `s10=40.0` & `s11=t_sec` intact).
+  - Added edge-only domain-warped **`redWave`** swirling red-black fluid backdrop across `29825–51579ms`, `74500–96767ms` (closing the previous 22s empty gap), `104211–121000ms`, `121000–127000ms` (vibrant + CA shimmer), and `127000–144020ms`.
+  - Added 1:1 signature moments from `(In Falsus Final Boss) - ∞ [FBD 15]`: Drop 1 black blink (`28467–28900ms`) → red burst (`28900–29825ms`), horizontal red tear at `43950–45100ms`, BPM 0 dark stop (`98245–99550ms`), neon red-magenta/white **`climaxGlow`** overdrive (`99550–103860ms`), curved barrel zoom-in (`144020–144560ms`), and instant blackout (`144560ms+`).
+  - Zero visual impact on `asmodeus` (`20.0`) or `devilswhispering` (`30.0`).
+
+### `v2.8.6` — 2026-12-22
+- **`Patch 58` — Devil's Whispering (`devilswhispering`) Dark Serif Overlay & Shader Additions (`7.1.286`)**:
+  - Added Aegleseeker-style dark obsidian-plum serif phrase sprite (`assets/img/dw_whisper.png`, `Noto Serif Display SemiBold`, `1024×192`, lilac rim + whisper mist + diamond flourish), created safely in `bga_ext` (`0x01C05700`) and animated in `sh_dispatch` (`0x01C05880`) via dedicated BSS slots (`0x1BFE690..0x1BFE69C`, cleared on every `TriggerFactory` entry).
+  - **`37259–38359ms`** (completing cleanly **100ms before `38459ms`**): smooth normal → medium dark vignette (`-0.68`) framing `"Devil's Whisper"` text (fade-in `200ms`, hold `650ms`, fade-out `250ms`), returning cleanly to normal by `38359ms`.
+  - **`27659–28859ms`**: added Tokonagi-style turbulent wave distortion (`distort = 0.78`) layered additively without interrupting the base dissolve/bloom/white-vignette.
+  - **`76859–77159ms`**: added smooth transition from normal (`0.28`) to medium-dark vignette (`-0.82`) flowing seamlessly into the `77159–80159ms` breakdown.
+- **`Patch 58` — Asmodeus (`asmodeus`) Extreme Chromatic Aberration Boost (`7.1.286`)**:
+  - Raised `renderMultiLayer()` composite `caEff` clamp (`1.3 → 2.4`) with nonlinear prism surge above `1.2` while keeping earlier moderate sections identical.
+  - Boosted **`151200–154800ms`** CA buildup (`0.45→0.98` ⇒ **`0.65→1.55`**) and **`154500–154800ms`** extreme CA burst (`+1.85`, smooth tail fade `154800–155700ms`).
+- **Verification**: Unicorn ARM64 emulation passed all `dw_text_update` timestamps (`37000..38459ms`, `x22` preserved); Capstone verified zero collisions/bad opcodes.
+
 ### `v2.8.5` — 2026-12-22
 - **Fine-Tuned Multi-Layer Timestamps & Visible Dissolve (`Devil's Whispering` & `Asmodeus`)**:
   - **`devilswhispering` (`mode = 30.0`)**:
