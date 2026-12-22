@@ -37,6 +37,18 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.2` — 2026-12-22
+- **Batch 16 Wave 2 (`19` New Songs across `single` & `cytusii`, `665` Songs Total)**:
+  - Imported via [`execute_import_batch16_wave2.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_batch16_wave2.py) (skipping duplicate `nightseeker.arcpkg`, `v1.8` `corr=0.9993`):
+    - **`cytusii` pack**: `thewholerest` (`9.5`, `cytus_conflict`/`cytus_light`, `side: 1`).
+    - **`single` pack (`18` songs)**:
+      - Shared `natural_light` / vibrant magenta `natural_conflict_b16` (preserving `cagliostrosutopia`'s `natural_conflict.jpg`): `imaginaryarcadia` (`9.8`, `side: 0`), `memoryatangelslanding` (`BYD 10.6`, `side: 0`), `repurification` (`10.2` **`"Stella"`**, `side: 1`), `lumina` (`BYD 9.8`, `side: 1`).
+      - Custom-BG `StaringSky`/`StarrySky`/`options`: `issokonomamade` (`10.2`), `aoharu` (`9.9`), `shadesofgradienttree` (`9.3` **`"Dream"`**), `eos` (`9.9`), `eastward` (`10.6`), `isysmonahy` (`PRS 8.9` + `FTR 10.9`), `vespera` (`PRS 9.3` + `FTR 11.3`), `w1ntertrance` (`9.9` **`"Dream"`**, `side: 0`), `options` (`8.9`).
+      - Vanilla/special: `dyscontrolledgalaxy` (`10.9`, `observer_conflict`/`light`), `openworld` (`FTR 10.9` + **`BYD 12+ 12.9`**, `side: 2`, reused `arccreate_base_colorless`, fixed `2× enwidenlane -> enwidenlanes`), `bpm1` (`10.6`, `side: 1`, `bg: "pentiment"`, `track: "dark"`), `lostpetalswander` (`10.8`, `nijuusei2_conflict`/`light`), `badliar` (`8.9`, `yugamu`).
+  - Applied `7` audio loudness boosts (`vespera +7.60 dB`, `bpm1 +5.50 dB`, `options +4.30 dB`, etc.), `7` `Swin2SR 4×` jacket upscales, and `10` `1920×1440` custom/shared BGs (`0` missing).
+  - Kept `DEFAULT_SERVER_HOST = "139.190.96.194:8765"` pending DNS/SSL activation of `api.celest.my.id`.
+  - Passed `check_chart_integrity.py --fix`, rebuilt signed **`arcelest_2.7.2_release.apk` (`2017.27 MB`, `666` songs incl. offline, `2090` unlocks, `0` `ratingClass: 3`)**, and synced assets + non-destructive DB migration to live VPS.
+
 ### `v2.7.1` — 2026-12-22
 - **Batch 16 (`milthm` + `orzmic`, `646` Songs), Partner `Luweiya` (`ID 108`), & Lv. 12+ `>= 12.6` Rule**:
   - **Custom Partner `Luweiya` (`ID 108`, `露薇娅`)**: Added high-stat `char_type: 3` (`65/95/85` @ Lv.1 → `110/155/140` @ Lv.20) with `skill_id: "skill_fatalis"`, diamond-masked `luweiya_icon.png`, expanded **`Patch 40`** (`0x8A354C`: `cmp w21, #0x6d` [`109`]) & **`Patch 40b`** (`0x01C0A000` cave), registered on local & live VPS DB.
