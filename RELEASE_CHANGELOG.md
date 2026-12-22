@@ -37,6 +37,13 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.4` — 2026-12-22
+- **Illot (`ID 106`) Portrait Framing, `Misogi` Pack Move, & Web Partner Sync (`106`–`108`)**:
+  - Shifted `Illot` (`ID 106`) portrait left (`portrait_left_pad: 35`, `portrait_bottom_pad: 15`, moving head centroid `1140.5 → 816.5 / 1800` [`45.4%`] to match `Sheila` C2 & `Suisei`).
+  - Moved **`misogi` (`禊`, `Nhato`)** from pack `beatmania` → **`sdvx`** (`SOUND VOLTEX`) in `songlist` & synced local/VPS cache and pack prices.
+  - Added `Illot` (`106`), `Suisei` (`107`), and `Luweiya` (`108`) to `web_nuxt/server/data/characters_meta.json` and uploaded their `_icon.png` + `1080/*.png` assets to VPS `celest-web` storage (confirmed all 3 were already registered & unlocked for all 17 players in live VPS game DB).
+  - Kept `DEFAULT_SERVER_HOST = "api.celest.my.id"` and rebuilt signed **`arcelest_2.7.4_release.apk`**.
+
 ### `v2.7.3` — 2026-12-22
 - **Domain Migration (`api.celest.my.id` HTTPS) & Dual GitHub Actions CI/CD**:
   - Updated `DEFAULT_SERVER_HOST` in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) from `139.190.96.194:8765` → **`api.celest.my.id`** (`16` chars, `https://api.celest.my.id`, port `443`, Let's Encrypt TLS via `sefeo-nginx` reverse proxy; legacy `:8765` kept alive for older APKs).

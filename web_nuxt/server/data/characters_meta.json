@@ -2966,5 +2966,73 @@
       "sheila",
       "Sheila"
     ]
+  },
+  {
+    "character_id": 106,
+    "base_character": true,
+    "name": "illot",
+    "char_type": 1,
+    "is_available": true,
+    "is_previewable": true,
+    "base_frag": 44,
+    "base_prog": 53,
+    "base_over": 47,
+    "max_frag": 68,
+    "max_prog": 84,
+    "max_over": 72,
+    "skill_id": "",
+    "skill_unlock_level": 0,
+    "uncap_cores": [],
+    "version_from": "0.0.0",
+    "search_strings": [
+      "illot",
+      "Illot"
+    ]
+  },
+  {
+    "character_id": 107,
+    "base_character": true,
+    "name": "suisei",
+    "char_type": 0,
+    "is_available": true,
+    "is_previewable": true,
+    "base_frag": 52,
+    "base_prog": 58,
+    "base_over": 43,
+    "max_frag": 81,
+    "max_prog": 92,
+    "max_over": 67,
+    "skill_id": "",
+    "skill_unlock_level": 0,
+    "uncap_cores": [],
+    "version_from": "0.0.0",
+    "search_strings": [
+      "suisei",
+      "Suisei",
+      "星街すいせい"
+    ]
+  },
+  {
+    "character_id": 108,
+    "base_character": true,
+    "name": "luweiya",
+    "char_type": 3,
+    "is_available": true,
+    "is_previewable": true,
+    "base_frag": 65,
+    "base_prog": 95,
+    "base_over": 85,
+    "max_frag": 110,
+    "max_prog": 155,
+    "max_over": 140,
+    "skill_id": "skill_fatalis",
+    "skill_unlock_level": 0,
+    "uncap_cores": [],
+    "version_from": "0.0.0",
+    "search_strings": [
+      "luweiya",
+      "Luweiya",
+      "露薇娅"
+    ]
   }
 ]
