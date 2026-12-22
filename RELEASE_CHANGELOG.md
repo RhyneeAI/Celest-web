@@ -37,6 +37,17 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.4` — 2026-12-22
+- **Composable Multi-Layer Shader Engine (`Patch 58` v2) — Exact Millisecond User Timestamps (`Asmodeus` & `Devil's Whispering`)**:
+  - **Architectural Upgrade**: Upgraded `sh_dispatch` (`0x01C051C0`, `504B`) to pass exact song time directly (`params.x = 20.0` Asmodeus / `30.0` Devil's Whispering, `params.y = float(w20) * 0.001` seconds) into `renderMultiLayer()` inside `assets/img/deinos_glitch_focus.fsh`. Every effect layer (`vig`, `redV`, `dissolve`, `bloom`, `zoom`, `distort`, `glitch`, `ca`, `cGlitch`, `hueLight`, `laugh`) now **composites simultaneously without interrupting or canceling ongoing base layers**.
+  - **Unified Bipolar Vignette Scale**: `-1.0` (deep black) ↔ `0.0` (neutral) ↔ `+1.0` (bright white), keeping the center play lane legible at all times.
+  - **`devilswhispering` (`mode = 30.0`, exact timestamps + audio-measured 4× piano hits)**:
+    - `0–2963ms`: white → deep dark vignette; `2963–17778ms`: deep dark; `17778–19259ms`: 4× piano step (`-0.50 → -0.25 → 0 → +0.25 → +0.50`) + `200ms` pre-zoom & bloom burst at `19259ms`.
+    - Restrained `effect biasa` (soft white dissolve + edge bloom + light white vig), `51659–52109` light color-hue, `56459` light glitch, `57659–76859` Reff, `77159–80159` dark vig, `80159–81659` dark → bright + `200ms` pre-zoom & bloom burst at `81659`, `90059–90960` Tokonagi distortion, `128740–133709` color glitch + thick hue (stops cleanly at `133709`), `157259–158459` distortion, `158459–166859` build-up light → medium white vig, `166859–168059` white → dark medium.
+  - **`asmodeus` (`mode = 20.0`, exact timestamps + audio-measured clock tick / hardbass / laugh beats)**:
+    - `0–1200` deep black vig; `1200–2400` dark → redV + dissolve + light distort; `2400–21000` redV + `600ms` clock-tick pulse (aligned `2440ms`) + subtle glitch; `21600–22800` CA fade closing earlier layers into light black vig (`22800–38400`); `38400–40800` build-up 1; `40800–41185` & `43200–43585` zoom + CA + glitch + dark vig (`41185–43200` CA fade); `43585–48000` build-up 2; `48000–49950` color-glitch + thick hue + distort + CA + dissolve; overlapping glitches (`49800–50400`, `52800–53175`, `57600–58125`, `126750–126900`, `127050–127200`, `136875–137175`, `141600–142124`); `71700–86400` & `119700–129400` light Reff; `86400–91275`, `129400–134400`, `151200–154800` intense Reff build; `91275–103200` breakdown gothic vig fade-out; `115200–119700` high outer vig + `300ms` hardbass bloom (aligned `115230ms`); `154500–155700` intense glitch (cuts `154800`) + CA fade into gothic outro + dissolve through `178752`; **`176352–178752`** evil-laugh crimson-violet flicker (`290ms` bursts aligned `176340ms`).
+  - Bumped `APP_VERSION_NAME` → `7.1.284` (`DEFAULT_OUTPUT_APK = arcelest_2.8.4_release.apk`), added `'7.1.284'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.8.4_release.apk` (`api.celest.my.id`)**.
+
 ### `v2.8.3` — 2026-12-22
 - **Restrained Moment-Focused Anomaly Timelines (`Asmodeus` & `Devil's Whispering`), Color-Glitch Break, & `Vitro Vitae` Unlock**:
   - **Clean Normal Gameplay Sections (`shader_id = 4`, `s8 = 0`)**: Replaced full-song shader saturation with native pass-through sections so both charts play cleanly between iconic boss moments (matching *Deinos*/*Testify* pacing).
