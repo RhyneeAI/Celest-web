@@ -37,6 +37,17 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.5` — 2026-12-22
+- **Patch 57 Custom Opening Shutters, `versionName: 7.1.275`, & `deinosphainein` Launcher Icons**:
+  - **Custom Opening Shutters (`Patch 57`)** hooked at `0x0C6AF5C` / `0x0C6ABFC` → RX cave `0x01C0BB60` (`1008B`) with `Stella`/`Dream` ID lists at `0x01C0A4B0` (`457B`: `7` Stella, `26` Dream) and active `ratingClass` latched into free `.bss` `0x01BFE610` inside `hook_songselect_play` (`0x00BCB538`, [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py)):
+    - **Default** (`shutter_{l,r}.png`): Mixed Midnight + Obsidian (`finale`-style starry indigo-obsidian left, frosted silver-ice right, cyan-obsidian chevron).
+    - **Per-song**: `tokonagi` (sharp `1080_base.jpg` jacket over `tokonagi.jpg`), `asmodeus` (`original.jpg` blended with `asmodeus.jpg`), `galaxycollapse` (`1080_base.jpg` blended with `touhou_boss.jpg` + `54px` obsidian-gold divider), and `deinosphainein` (vanilla `img/1080/shutter_{l,r}_deinosphainein.png` forced active without requiring anomaly trigger).
+    - **Per-difficulty**: `Dream` (`legacyftr: "dream"`, `rc == 2`, pearlescent lavender-blush × twilight plum-violet), `Stella` (`legacyftr: "stella"`, `rc == 2`, Starlight Gold × champagne-ivory), and `Beyond` (`rc == 3`, `undyingmacula × tokonagi` without `marenol` or top diamond).
+    - Quantized all 14 custom PNGs (`FASTOCTREE`, 256-color RGBA) into `ArcaeaServerFork/database/shutters/` (`1.25 MB` total).
+  - **`AndroidManifest.xml` `versionName` → `7.1.275`**: Added `patch_manifest_version_name()` updating the AXML UTF-16LE StringPool (`raw_delta=+2B, chunk_delta=+0B`, verified all 185 strings & tail intact). Added `'7.1.275'` cross-version alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) and synced/restarted live VPS `celest-arcaea-server` (keeping `ALLOW_APPVERSION = []` so existing `7.1.0c` APKs stay online).
+  - **Launcher Icon Replacement**: Replaced all 15 obfuscated `res/*.webp` icons (round, rounded-square legacy, and adaptive foreground) with a face/halo crop of `deinosphainein/1080_base.jpg` preserving exact vanilla alpha masks and bounding boxes.
+  - Built, aligned, signed, and verified **`arcelest_2.7.5_release.apk` (`2017.11 MB`, `30.89 MB` ZIP32 headroom, `https://api.celest.my.id`)** after passing `check_chart_integrity.py --fix`.
+
 ### `v2.7.4` — 2026-12-22
 - **Illot (`ID 106`) Portrait Framing, `Misogi` Pack Move, & Web Partner Sync (`106`–`108`)**:
   - Shifted `Illot` (`ID 106`) portrait left (`portrait_left_pad: 35`, `portrait_bottom_pad: 15`, moving head centroid `1140.5 → 816.5 / 1800` [`45.4%`] to match `Sheila` C2 & `Suisei`).
