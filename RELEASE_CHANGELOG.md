@@ -37,6 +37,14 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.6` — 2026-12-22
+- **`Irradiant Afterglow` Pack (`7` Songs, Batch 16 Final) & `versionName: 7.1.276`**:
+  - Imported full 7-song pack **`irradiantafterglow`** (`section: "sidestory"`, placed immediately to the right of `wanderlust`, `700` Memories) via [`execute_import_irradiantafterglow.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_irradiantafterglow.py):
+    - `polarnorth` (`8+`, `8.7`), `tsukiyomininaru_ag` (`10`, `10.3`, unique ID alongside existing `single/tsukiyomininaru`, removed 2 corrupted `NaN` duplicate trace arcs at lines 1052/1055), `devilswhispering` (`10+`, `10.9`, re-encoded `base_2.ogg` at `-q:a 6`), `lightspark` (`9`, `9.6`, `+3.0 dB` boost), `perfection` (`9`, `9.4`, `+4.5 dB` boost), `howling` (`10`, `10.4`, converted `L` jacket to RGB), and `vitrovitae` (`9+`, `9.9`).
+  - **Custom Standard Pack Banner (`1080_select_irradiantafterglow.png` / `select_irradiantafterglow.png`)**: Reshaped `Document.png` to the standard beveled octagon frame matching `Wanderlust Eternal` (`378×754` & `252×503`) with Arcaea's `Exo-SemiBold`/`Exo-Medium` header (`Irradiant Afterglow` / `Arcthesia SSP #5`), keeping the angel statue silhouette and Japanese quote unobstructed.
+  - **Dark/Conflict Variant for `Afterglow_Base`**: Generated `afterglow_base_conflict.jpg` (`1920×1440` midnight-indigo/obsidian geometry-matched inversion) paired with `afterglow_base.jpg` (`bg_inverse`) on `polarnorth`, `tsukiyomininaru_ag`, `lightspark`, and `perfection`. Kept `afterglow_whispering`, `afterglow_howling`, and `afterglow_vitro` Light-only (`side: 0`).
+  - Bumped `APP_VERSION_NAME` → `7.1.276` (`DEFAULT_OUTPUT_APK = arcelest_2.7.6_release.apk`), added `'7.1.276'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py), updated [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) pack insertion/banner bundling, synced assets & non-destructive DB migration to live VPS (`chart: 667 → 674`), and built signed **`arcelest_2.7.6_release.apk` (`2025.43 MB`, `api.celest.my.id`)**.
+
 ### `v2.7.5` — 2026-12-22
 - **Patch 57 Custom Opening Shutters, `versionName: 7.1.275`, & `deinosphainein` Launcher Icons**:
   - **Custom Opening Shutters (`Patch 57`)** hooked at `0x0C6AF5C` / `0x0C6ABFC` → RX cave `0x01C0BB60` (`1008B`) with `Stella`/`Dream` ID lists at `0x01C0A4B0` (`457B`: `7` Stella, `26` Dream) and active `ratingClass` latched into free `.bss` `0x01BFE610` inside `hook_songselect_play` (`0x00BCB538`, [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py)):
