@@ -37,6 +37,29 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.3` — 2026-12-22
+- **Restrained Moment-Focused Anomaly Timelines (`Asmodeus` & `Devil's Whispering`), Color-Glitch Break, & `Vitro Vitae` Unlock**:
+  - **Clean Normal Gameplay Sections (`shader_id = 4`, `s8 = 0`)**: Replaced full-song shader saturation with native pass-through sections so both charts play cleanly between iconic boss moments (matching *Deinos*/*Testify* pacing).
+  - **`asmodeus` (`20` rows / `400B`)**: Eliminated constant red-vignette overuse so every effect completes cleanly (`zoom`, `glitch`, `warp`, `gothic`) and fades back to normal (`0–39.2s`, `41.48–48s`, `50.65–92.4s`, `103.3–131s`, `136.5–144s`, `158.2–185s` normal). Opened `innerR` (`mix(0.62, 0.34, vigAmt)`) and softened crimson rim (`0.55 → 0.26`) so the `92.4–102.3s` breakdown keeps thick outer vignette without obscuring notes.
+  - **`devilswhispering` (`21` rows / `420B`)**:
+    - Kept **only 1 radial zoom** at the opening transition (`18.66–19.26s`), removing later zooms at `51.3s`, `119.3s`, and `135.3s`.
+    - Reduced Reff (`52.4–76.86s`), Peak 1 (`120.4–128.74s`), and Final Climax (`136.35–153.66s`) white-vignette/bloom intensity (`vigAlpha` cap `0.90 → 0.58`, `bloomWeight` `0.95 → 0.54`).
+    - Switched **Breakdown (`76.86–91.26s`)** to a **pure dark obsidian vignette** (`caAmt = 0` → cool dark edge, zero crimson glare).
+    - Added **Thick Hue / Color-Glitch Mode (`params.x = 10.0..11.0`)** on **Dramatic Break (`128.74–135.8s`)**: smooth hue rotation, high-saturation boost, RGB prism split, and outer magenta/cyan glitch bars.
+  - **`vitrovitae [2]` Unlock Rule (`2094` total)**: Added `type: 2` (`perfection`, `song_difficulty: 2`) to `database/songs/unlocks` locally and on live VPS (requiring `Perfection` to be played first).
+  - Bumped `APP_VERSION_NAME` → `7.1.283` (`DEFAULT_OUTPUT_APK = arcelest_2.8.3_release.apk`), added `'7.1.283'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.8.3_release.apk` (`api.celest.my.id`)**.
+
+### `v2.8.2` — 2026-12-22
+- **18 New Custom Opening Shutters (`Patch 57` Data-Driven Table) & `fragmentofmemories` BG Update**:
+  - **Refactored `Patch 57` (`0x01C04400` + table @ `0x01C05C00`)** to scan a null-terminated `(song_id, left_path, right_path)` triple table supporting unlimited custom song shutters with zero extra code bloat (`23` song mappings across `22` custom PNG pairs + `deinosphainein` vanilla `1080` + `byd`/`stella`/`dream`).
+  - **Added 18 New Full-Frame Custom Shutters (`MEDIANCUT` + Floyd-Steinberg, bold dual-edge obsidian chevron divider)**:
+    - **5 Phigros Wiki Full-Layer Wide Artworks (`2048×1080` / `2048×1076`)**: `desultorysignals`, `exoplanetarymirage`, `happyend` (`Happy_ending_AT` / *Amor fati*), `message`, and `merikurilostinthesnowstorm`.
+    - **2 Diamondless Full Backgrounds**: `petrichor` and `reworld`.
+    - **10 Full-Frame Rectangular Jackets**: `avataar` (no title text), `fragmentofmemories` (`4326×4326` source), `marenolfinal` (also mapped to `marenol` prototype), `mysticlightquest`, `c0pyf0x`, `immaculate`, `quadruplicity`, `traxxendenza` (`3200×3200` source), `abyssgazer` (`ABYSSGAZERR.png` `1280×1280`), and `xaleidoscopix` (full jacket only, `1080×1080`).
+    - **1 Dual-Portrait Fusion**: `somioncernullset` (`somniomancer` slug — Lemuen pink on `shutter_l`, Exusiai face/halo/wings framed `TOP-RIGHT` on `shutter_r`).
+  - **`fragmentofmemories` Background Update**: Changed `bg: "prelude_light"` / `bg_inverse: "prelude_conflict"` → **`bg: "amorta_light"` / `bg_inverse: "amorta_conflict"`** (`side: 0`, no `"track"` override) locally and on live VPS (`SongFileCache` synced).
+  - Bumped `APP_VERSION_NAME` → `7.1.282` (`DEFAULT_OUTPUT_APK = arcelest_2.8.2_release.apk`), added `'7.1.282'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.8.2_release.apk` (`api.celest.my.id`)**.
+
 ### `v2.8.1` — 2026-12-22
 - **Boss-Tier `Asmodeus` & `Devil's Whispering` Anomaly Shaders (Reusing Native Glitch/Zoom/Warp/CA Passes)**:
   - Relocated timeline tables to free RX space: `asmo_tl` (`0x01C05700`, `21` rows / `420B`) and `dw_tl` (`0x01C05900`, `24` rows / `480B`), reusing `id = 1` (`deinos_glitch.fsh` + heavy CA), `id = 3` (`2.0..3.0` turbulent chromatic warp + directional blur), and `id = 3` (`4.0..5.0` radial zoom-tunnel + speed streaks) alongside the custom boss modes.
