@@ -37,6 +37,18 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.0` — 2026-12-22
+- **`Patch 58` Runtime Shader Fix (3 Bugs), Audio-Synced Timelines, & `Beef` `devilswhispering` Lock Test**:
+  - **Fixed 3 Root-Cause Bugs Preventing `Asmodeus` / `Devil's Whispering` Shaders From Rendering**:
+    1. Added `cond_ext` (`0x01C05600`, hooked at `0x0080B0C8`) so `DeinosFirstPlay::onEnter` sets `[this + 0x2f5] = 1` for `g_anomalyMode != 0` (`asmodeus` / `devilswhispering`) when partner skill is sealed (previously `0x00780F28` only checked `g_tokonagiActive`, causing immediate return on frame 0).
+    2. Added `bga_ext` (`0x01C05648`, hooked at `0x0080B0D8`) so `g_anomalyMode != 0` skips `createVideoPlayer("deinosphainein")` (`[this + 0x310] = NULL`, `[sp + 0x28] = 0`) and continues straight to `0x080B160` (`img/white.png`, `img/bluenoise.png`, and post-processing pipeline init).
+    3. Fixed swapped `params` vec4 channel mapping in `asmo_tl` (`0x01C05300`) and `dw_tl` (`0x01C05400`) to match native `vec4(s10, s11, s9, s8)` (`0x00D54F68..0x00D54F78`): mode selector moved from `s8` (`params.w`) → **`s10` (`params.x`)**, `bloomAmt` on `s11_c` (`params.y`), and `dw` `flashAmt` switched from `params.z` → **`params.w` (`s8`)** in `deinos_glitch_focus.fsh` for smooth linear `1.0 → 0.0` fade.
+  - **Audio/Chart-Synced Timelines**:
+    - `asmodeus` (`179.8s`, Dark/Gothic): 8 segments mapped to RMS energy & BPM transitions (`0–20–40–92.4–103.2–132–156–185s`).
+    - `devilswhispering` (`193.8s`, Light/Heavenly + 12-tap Bloom + Flash): 18 segments mapped to RMS energy, stops, and BPM transitions, including opening flash (`0–1.4s`) and brief chorus flashes (`19.26s`, `52.00s`, `100.26s`, `120.00s`, `136.00s`).
+  - **VPS Lock Test**: Removed `(2000000, 'devilswhispering', 'single', 1)` from live VPS `user_item` (backup: `/tmp/arcaea_db_bak_dwlock_1797943196.db`; existing `asmodeus` score `9891157` preserved).
+  - Bumped `APP_VERSION_NAME` → `7.1.280` (`DEFAULT_OUTPUT_APK = arcelest_2.8.0_release.apk`), added `'7.1.280'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.8.0_release.apk` (`api.celest.my.id`)**.
+
 ### `v2.7.9` — 2026-12-22
 - **Sealed-Skill Gate for `Asmodeus` & `Devil's Whispering` Anomaly Shaders (`Patch 58`)**:
   - Updated `tf_ext` (`0x01C05000`, [patch_arcaea.py](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py)) so all three runtime shader anomalies — **`tokonagi` (`mode = 1`)**, **`asmodeus` (`mode = 2`, Gothic)**, and **`devilswhispering` (`mode = 3`, Heavenly + Bloom + Flash)** — share a single `_emit_check_partner_sealed` gate (`is_skill_sealed != 0`). Playing `asmodeus` or `devilswhispering` with an active/unsealed partner skill now plays without the anomaly shader; sealing the partner skill activates it.
