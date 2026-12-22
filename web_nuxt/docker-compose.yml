@@ -1,0 +1,15 @@
+services:
+  celest-web:
+    image: ghcr.io/rhyneeai/celestl-web:latest
+    container_name: celest-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3005:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./storage:/app/storage:ro
+      - ./packlist.json:/app/data/packlist.json:ro
+      - /home/sefeo-english/celest-server/database:/app/ArcaeaServerFork/database:ro
+    mem_limit: 256m

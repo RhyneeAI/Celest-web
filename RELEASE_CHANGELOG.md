@@ -37,6 +37,12 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.3` — 2026-12-22
+- **Domain Migration (`api.celest.my.id` HTTPS) & Dual GitHub Actions CI/CD**:
+  - Updated `DEFAULT_SERVER_HOST` in [`patch_arcaea.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/patch_arcaea.py) from `139.190.96.194:8765` → **`api.celest.my.id`** (`16` chars, `https://api.celest.my.id`, port `443`, Let's Encrypt TLS via `sefeo-nginx` reverse proxy; legacy `:8765` kept alive for older APKs).
+  - Verified `lib/arm64-v8a/libcocos2dcpp.so` inside **`arcelest_2.7.3_release.apk` (`2017.27 MB`)** contains `https://api.celest.my.id\0` and both pinner rodata slots with zero leftover hardcoded IP references.
+  - Added `celest.my.id` (`web_nuxt` Nuxt 4 Docker deployment + Let's Encrypt SSL + `/storage/` Nitro route) and GitHub Actions CI/CD workflows (`.github/workflows/deploy-web.yml` & `ArcaeaServerFork/.github/workflows/docker-publish.yml`, strictly excluding live DB & song assets) with dedicated Ed25519 deploy secrets.
+
 ### `v2.7.2` — 2026-12-22
 - **Batch 16 Wave 2 (`19` New Songs across `single` & `cytusii`, `665` Songs Total)**:
   - Imported via [`execute_import_batch16_wave2.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_batch16_wave2.py) (skipping duplicate `nightseeker.arcpkg`, `v1.8` `corr=0.9993`):
