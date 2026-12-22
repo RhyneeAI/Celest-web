@@ -37,6 +37,17 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.8` — 2026-12-22
+- **`Patch 57` Shutter Lag Fix, `Patch 58` Runtime Anomaly Shaders (`Asmodeus` & `Devil's Whispering`), & `OpenWorld` BYD Constant Adjustment**:
+  - **Fixed `Patch 57` Custom Shutter Lag (`0x01C04400`)**: `*(void**)0x1B91430` updates *after* `TransitionLayer` opens, causing song starts to render the previous song's (or vanilla) shutter. Updated `hook_songselect_play` (`0x00BCB538`, [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py)) to copy `Song*->id` into `.bss` `0x01BFE620` (up to 63 chars + NUL) alongside `ratingClass` (`0x01BFE610`), and updated `Patch 57` (relocated to `0x01C04400..0x01C05000`, `1211B`) to read `0x01BFE620` first with fallback to `*(void**)0x1B91430`.
+  - **Enabled `Patch 58` Runtime Anomaly Shaders (`556B @ 0x01C05000`)**:
+    - Wired `TriggerFactory` (`Cave B @ 0x004F2E14 → tf_ext @ 0x01C05000`), `tf_clear_both` (`0x00A85640 → 0x01C05100`, clearing `0x600` & `0x614`), `video_null_guard` (`0x00D54A24 → 0x01C052B8`, skipping all 16 `videoPlayer` calls when `g_anomalyMode != 0` or `NULL`), and `sh_dispatch` (`0x00D54D34 → 0x01C051C0`) using `g_anomalyMode` at `.bss` `0x01BFE614`.
+    - **`asmodeus` (`mode = 2`)**: Dark/Gothic crimson-obsidian vignette + climax chromatic aberration (`asmo_tl @ 0x01C05300`).
+    - **`devilswhispering` (`mode = 3`)**: Light/Heavenly + 12-tap dual-ring bloom + opening white flash (`dw_tl @ 0x01C05400`, fixed `deinos_glitch_focus.fsh` flash uniform `params.w → params.z`).
+    - Restored `Cave G` (`0x0780A3C`) verbatim to avoid colliding with `patch_dream_difficulty` (`0x0780B14`).
+  - **`openworld` BYD Constant Adjustment (`12.9 → 12.3`)**: Updated `openworld` (`ratingClass: 3`) to `rating: 12`, `ratingPlus: false`, `constant: 12.3` in `database/songs/songlist`, local SQLite DB (`rating_byn=123`), and live VPS (`SongFileCache` synced; `0` existing scores).
+  - Bumped `APP_VERSION_NAME` → `7.1.278` (`DEFAULT_OUTPUT_APK = arcelest_2.7.8_release.apk`), added `'7.1.278'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.7.8_release.apk` (`2025.51 MB`, `22.49 MB` ZIP32 headroom, `https://api.celest.my.id`)**.
+
 ### `v2.7.7` — 2026-12-22
 - **`Devil's Whispering` Crash Fix, `Irradiant Afterglow` Unlocks, `Ilot`/`Luweiya` Partner Polish, & Custom Shutters/Shaders**:
   - **Fixed `devilswhispering/2.aff` Chart Load Crash**: Repaired `timing(0,81.00,0.00);` → `4.00` beats, moved/clamped `scenecontrol(-9999,hidegroup,0.00,1);` → `scenecontrol(0,hidegroup,0.00,1);` after `timing(0,200.00,4.00);`, deduplicated 3 colliding `timing()` timestamps (`27659`, `28859`, `168059`), bumped `date`, and synced VPS `SongFileCache`.
