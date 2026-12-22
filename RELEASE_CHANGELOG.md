@@ -37,6 +37,21 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.5` — 2026-12-22
+- **Fine-Tuned Multi-Layer Timestamps & Visible Dissolve (`Devil's Whispering` & `Asmodeus`)**:
+  - **`devilswhispering` (`mode = 30.0`)**:
+    - Boosted **dual-octave pearlescent white dissolve** visibility (`clamp(dm * 0.72, 0.0, 0.46)`) so it clearly pairs with the light white vignette throughout gameplay.
+    - Added **dark vignette (`-0.78`)** during dramatic color-glitch break **`128159–133709`**, fading back smoothly to bright/normal across `133709–134459`.
+    - Added **100ms fantastic bloom burst (`133709–133809`)** + **full-duration CA (`133709–134159`)** on the `133709` note hit.
+    - Raised light white vignette from `134459` (`0.42`) and added slow-part **medium white vignette (`0.56`)** at **`153959–156959`**.
+  - **`asmodeus` (`mode = 20.0`)**:
+    - Extended light subtle glitch **`2400–21000` → `2400–38400`**.
+    - Extended & thickened CA + zoom (`40800–41400`, `41185–43800`, peak `1.15`).
+    - Switched `71700–86400` & `119700–129400` to **light CA (`0.30`) + gothic vibes**.
+    - Thickened CA + added **per-hardbass `bloom` (`300ms` beat)** on `86400–91275` (CA tail fade `91200–92400`), `129400–134400` (CA tail fade `134400–135600`), and `151200–154800`.
+    - Kept the **`176352+` evil-laugh gothic finale** active until track end (removed early `178752` cutoff).
+  - Bumped `APP_VERSION_NAME` → `7.1.285` (`DEFAULT_OUTPUT_APK = arcelest_2.8.5_release.apk`), added `'7.1.285'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.8.5_release.apk` (`api.celest.my.id`)**.
+
 ### `v2.8.4` — 2026-12-22
 - **Composable Multi-Layer Shader Engine (`Patch 58` v2) — Exact Millisecond User Timestamps (`Asmodeus` & `Devil's Whispering`)**:
   - **Architectural Upgrade**: Upgraded `sh_dispatch` (`0x01C051C0`, `504B`) to pass exact song time directly (`params.x = 20.0` Asmodeus / `30.0` Devil's Whispering, `params.y = float(w20) * 0.001` seconds) into `renderMultiLayer()` inside `assets/img/deinos_glitch_focus.fsh`. Every effect layer (`vig`, `redV`, `dissolve`, `bloom`, `zoom`, `distort`, `glitch`, `ca`, `cGlitch`, `hueLight`, `laugh`) now **composites simultaneously without interrupting or canceling ongoing base layers**.
