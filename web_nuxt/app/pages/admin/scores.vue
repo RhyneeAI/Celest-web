@@ -3,7 +3,7 @@
     <!-- Top Cathedral Atmosphere Banner (Arcaea base_conflict.jpg) -->
     <div class="relative h-64 sm:h-72 w-full overflow-hidden">
       <img
-        src="/storage/backgrounds/base_conflict.jpg"
+        :src="'/storage/backgrounds/base_conflict.jpg'"
         alt="Arcaea Conflict Cathedral"
         class="h-full w-full object-cover object-top filter brightness-90 opacity-75"
         @error="onBgError"

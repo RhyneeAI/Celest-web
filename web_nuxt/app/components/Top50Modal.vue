@@ -131,7 +131,7 @@
             <!-- Background Layer: Desaturated Key-art with Vignette -->
             <div class="bg-layer">
               <img
-                src="/storage/backgrounds/base_light.jpg"
+                :src="'/storage/backgrounds/base_light.jpg'"
                 alt="Arcaea Atmosphere Wallpaper"
                 class="bg-img"
                 crossorigin="anonymous"
