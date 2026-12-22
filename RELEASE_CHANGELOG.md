@@ -37,6 +37,21 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.7` — 2026-12-22
+- **`Devil's Whispering` Crash Fix, `Irradiant Afterglow` Unlocks, `Ilot`/`Luweiya` Partner Polish, & Custom Shutters/Shaders**:
+  - **Fixed `devilswhispering/2.aff` Chart Load Crash**: Repaired `timing(0,81.00,0.00);` → `4.00` beats, moved/clamped `scenecontrol(-9999,hidegroup,0.00,1);` → `scenecontrol(0,hidegroup,0.00,1);` after `timing(0,200.00,4.00);`, deduplicated 3 colliding `timing()` timestamps (`27659`, `28859`, `168059`), bumped `date`, and synced VPS `SongFileCache`.
+  - **Partner Fixes (`Ilot` `106` & `Luweiya` `108`)**:
+    - Fixed missing `user_char_full` rows for `106..108` on live VPS & local DB (resolving `"Preview"` badge under `CHARACTER_FULL_UNLOCK = True`).
+    - Renamed `Illot` → **`Ilot`** (`ID 106`) in `Patch 40b`, `CUSTOM_PARTNERS`, local/VPS DB, and `web_nuxt/server/data/characters_meta.json`, and added `"base_character": true, "is_available": true, "is_previewable": true` to `106..108`.
+    - Shifted `Luweiya` (`ID 108`) portrait left (`portrait_left_pad: 140`, `portrait_bottom_pad: 15`; `head_cx: 56.6% → 45.9%`, matching `Sheila 45.7%` & `Ilot 46.5%`).
+  - **`Irradiant Afterglow` Unlocks (`2093` total)**:
+    - `lightspark [2]`: `type: 2` (`polarnorth [2]`).
+    - `howling [2]`: (`tsukiyomininaru_ag [2]` 10× AA OR 1× EX) AND (`vitrovitae [2]` 5× EX OR 1× EX+) AND play `perfection [2]` AND play `lightspark [2]`.
+    - `devilswhispering [2]`: `type: 2` (`asmodeus [2]`).
+  - **Custom `devilswhispering` Shutters (`Patch 57`, relocated cave → `0x01C04300`)**: Background-only seamless 2D-feathered crimson roses + frosted white triangular prisms (`76.6 KB` total, no text/jacket/brackets).
+  - **Shader Modes (`assets/img/deinos_glitch_focus.fsh`)**: Added `Asmodeus` Dark/Gothic (`params.x >= 6.0`) and `Devil's Whispering` Light/Heavenly + 12-tap dual-ring bloom + opening white flash (`params.x >= 8.0`). *(Note: runtime trigger wiring to invoke `DeinosFirstPlay` shader pass without `video.mp4` is kept disabled in `v2.7.7` to guarantee zero crash risk pending Waydroid test.)*
+  - Bumped `APP_VERSION_NAME` → `7.1.277`, added `'7.1.277'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py), synced to VPS, and built signed **`arcelest_2.7.7_release.apk` (`2025.51 MB`, `api.celest.my.id`)**.
+
 ### `v2.7.6` — 2026-12-22
 - **`Irradiant Afterglow` Pack (`7` Songs, Batch 16 Final) & `versionName: 7.1.276`**:
   - Imported full 7-song pack **`irradiantafterglow`** (`section: "sidestory"`, placed immediately to the right of `wanderlust`, `700` Memories) via [`execute_import_irradiantafterglow.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_irradiantafterglow.py):
