@@ -37,6 +37,13 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.1` — 2026-12-22
+- **Boss-Tier `Asmodeus` & `Devil's Whispering` Anomaly Shaders (Reusing Native Glitch/Zoom/Warp/CA Passes)**:
+  - Relocated timeline tables to free RX space: `asmo_tl` (`0x01C05700`, `21` rows / `420B`) and `dw_tl` (`0x01C05900`, `24` rows / `480B`), reusing `id = 1` (`deinos_glitch.fsh` + heavy CA), `id = 3` (`2.0..3.0` turbulent chromatic warp + directional blur), and `id = 3` (`4.0..5.0` radial zoom-tunnel + speed streaks) alongside the custom boss modes.
+  - **`asmodeus` (`Dark / Gothic`, `params.x = 6.0..7.0`)**: Upgraded with `params.y = vigAmt` tunnel squeeze, edge scanline glitch jitter, aggressive radial+H chromatic aberration, blood-violet contrast grade, heartbeat crimson rim, and dark outer film grain. Breakdown **`92.4s–102.3s`** set to **`vigAmt = 1.00`** for an extra-thick oppressive tunnel vignette before tearing out into Build-up 2 (`102.3s–103.2s`).
+  - **`devilswhispering` (`Light / Heavenly` — *Testify*-style, `params.x = 8.0..9.0`)**: Reworked to protect the center play lane (`trackMask`) so notes stay razor-sharp at all timestamps — replacing full-screen bloom washout with a **pearlescent white framing vignette**, **strictly edge-masked 12-tap bloom**, **radial prismatic chromatic aberration**, **outer-edge flicker/god-rays/seraphic motes**, crisp brief chorus flashes (`0.68–0.88`), and glitch/zoom transitions on BPM gimmicks/drops.
+  - Bumped `APP_VERSION_NAME` → `7.1.281` (`DEFAULT_OUTPUT_APK = arcelest_2.8.1_release.apk`), added `'7.1.281'` alias in [`core/bundle.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/core/bundle.py) (synced & restarted on VPS), and built signed **`arcelest_2.8.1_release.apk` (`api.celest.my.id`)**.
+
 ### `v2.8.0` — 2026-12-22
 - **`Patch 58` Runtime Shader Fix (3 Bugs), Audio-Synced Timelines, & `Beef` `devilswhispering` Lock Test**:
   - **Fixed 3 Root-Cause Bugs Preventing `Asmodeus` / `Devil's Whispering` Shaders From Rendering**:
