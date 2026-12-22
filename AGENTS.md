@@ -36,7 +36,7 @@ Before packaging the APK or pushing server updates, verify these 5 core requirem
   (1000,1);
   ```
 - **Prohibit ratingClass: 3 in `unlocks`**: Never declare entries for `ratingClass: 3` (Beyond) in `database/songs/unlocks`. Beyond difficulty has no native fragment purchase UI; declaring it in `unlocks` locks the 4th difficulty diamond, forces label to `"?"`, and hides unplayed charts from the BEYOND tab in Song Select.
-- **`ratingPlus` Threshold Rule**: For `rating < 11` (Lv. 1–10) and `rating >= 12` (Lv. 12+), set `"ratingPlus": true` when the constant decimal is `>= .7` (e.g. `10.7` → `10+`, `12.7` → `12+`, `12.6` → `12`); for `rating == 11` (Lv. 11), set `"ratingPlus": true` only when the constant decimal is `>= .8` (e.g. `11.7` → `11`, `11.8` → `11+`). See [CHART_FIX_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/CHART_FIX_DOCUMENTATION.md#L58-L68).
+- **`ratingPlus` Threshold Rule**: For `rating < 11` (Lv. 1–10), set `"ratingPlus": true` when the constant decimal is `>= .7` (e.g. `10.7` → `10+`); for `rating == 11` (Lv. 11), set `"ratingPlus": true` only when `>= .8` (e.g. `11.7` → `11`, `11.8` → `11+`); for `rating >= 12` (Lv. 12+), set `"ratingPlus": true` when `>= .6` (e.g. `12.5` → `12`, `12.6` → `12+`, `12.7` → `12+`). See [CHART_FIX_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/CHART_FIX_DOCUMENTATION.md#L58-L68).
 
 ### Check 2: Song Asset Structure
 Every song folder in `ArcaeaServerFork/database/songs/<song_id>/` must contain:
@@ -169,7 +169,7 @@ celest-audit --bg
 
 # 6. Rebuild patched APK (Pre-build integrity hook will automatically run; bump version on songs/metadata/lib changes)
 cd /home/luhung/Documents/project/Celestl
-/home/luhung/.venvs/arcaea-server/bin/python ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.7.0_release.apk
+/home/luhung/.venvs/arcaea-server/bin/python ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.7.1_release.apk
 
 # 7. Connect ADB to Waydroid and install patched APK
 celest-apk-update

@@ -37,6 +37,15 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.7.1` — 2026-12-22
+- **Batch 16 (`milthm` + `orzmic`, `646` Songs), Partner `Luweiya` (`ID 108`), & Lv. 12+ `>= 12.6` Rule**:
+  - **Custom Partner `Luweiya` (`ID 108`, `露薇娅`)**: Added high-stat `char_type: 3` (`65/95/85` @ Lv.1 → `110/155/140` @ Lv.20) with `skill_id: "skill_fatalis"`, diamond-masked `luweiya_icon.png`, expanded **`Patch 40`** (`0x8A354C`: `cmp w21, #0x6d` [`109`]) & **`Patch 40b`** (`0x01C0A000` cave), registered on local & live VPS DB.
+  - **Batch 16 Song Imports** via [`execute_import_batch16.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_batch16.py) (keeping existing `milthm` pack banner):
+    - **`milthm` pack**: `ameonna` (`0:3.0`, `1:5.0`, `2:9.7`, `mirai_light`/`conflict`), `contrastyangeles` (`0:7.8`, `1:9.7`, `2:10.6`, `3:11.3`, `track: "tempestissimo"`, custom BGs `[0..2]` & `[3]`), `regnaissance` (`0:7.0`, `1:9.1`, `2:10.4` **`"Dream"`**, `3:11.1`, `side: 3` Lephon), `brokenconviction` (`0:5.0`, `1:8.6`, `2:10.7`, `3:10.9`, `mirai_light`/`conflict`), `raincity` (`0:1.5`, `1:4.5`, `2:7.8`), plus `hypermemories` merge (`0:7.5`, `1:9.5`, `2:10.9` w/ `audioOverride: true` & custom `3.png`/`4.png` BGs alongside `E1ego` `ETR 11.3`).
+    - **`orzmic` pack**: `deadangel` (`Repeatpump` FTR `10.7` + `Tefrish` ETR `11.2`, `touhou_conflict`/`light`, offset `+47ms`), `saintelmo` (FTR `11.4`, `side: 0`, `single_light`/`conflict`).
+  - **Lv. 12+ Threshold Rule (`>= 12.6` → `12+`) & Constant Adjustments**: Updated `calc_rating_plus` (`execute_import_batch8.py`), `AGENTS.md`, and `CHART_FIX_DOCUMENTATION.md`; set `tokonagi [3]` `12.1 → 12.6 (12+)`, `finorza [4]` `12.6 → 12+`, `kousokusoryushi [3]` `12.6 → 12+`, `villainvirus [4]` `12.7 → 12+`, `calamitytempest [2]` `12.3 → 12.2`, `mixxion [3]` `12.2 → 12.1`, `apocalypserebellion [2]` `12.1 → 12.2`, `merikurilostinthesnowstorm [3]` `12.1 → 12.0`, and `hate [3]` `12.0 → 11.9 (11+)`.
+  - Synced `songlist` (`646` songs), `unlocks`, local & live VPS DB, and rebuilt signed **`arcelest_2.7.1_release.apk`**.
+
 ### `v2.7.0` — 2026-12-14
 - **Batch 14 (`21` Arsip) + Batch 15 (`20` Arsip) Mega Expansion (`639` Songs Total)**:
   - **Batch 14 (`20` New `single` Songs + `snooze` FTR `9+` Merge)** via [`execute_import_batch14.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_batch14.py):
