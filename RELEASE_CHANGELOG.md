@@ -37,6 +37,15 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.12` — 2026-12-23 (hotfix)
+- **Critical Crash Fix — Normal Songs Unplayable (`Patch 58`/`59`, `7.1.2812`)**:
+  - Root cause: duplicate `_CaveAsm` label `tf_ret` inside `patch_anomaly_shaders_cave()` overwrote the normal return exit (`0x0A85F64`) with `tf_clear_both` (`ldr x19, [x0, #0x308]; b 0x00A85644`). Every non-themed/normal song branching to `tf_ret` dereferenced `&song_id + 0x308` on `GLThread` → immediate `SIGSEGV` (`null pointer dereference`).
+  - Removed the duplicate `tf_ret` label so all normal exits jump cleanly back to `0x0A85F64`, added an `assert name not in self.labels` guard to `_CaveAsm.label()`, and fixed `tf_fallback` to zero `x11` before scanning, guard `len == 8`, and reload `x12` from `[x10]` after `bl 0x01C06300`.
+- **Gothic HUD Ribbon Emblem (`asmodeus`, `devilswhispering`)**:
+  - Replaced the static left ribbon diamond at `(66, 159)` with a 4×-supersampled gothic cathedral cross-flory emblem on `asmodeus` and `devilswhispering`.
+  - Preserved exact vanilla alpha channel (`0` alpha diff pixels) on all 7 `uiright.png` cards.
+- **Server**: added `7.1.2812` alias to `core/bundle.py`.
+
 ### `v2.8.11` — 2026-12-23
 - **`Patch 59` — Geometry-Exact Custom HUD Cards (`cutoff_dia_2.png`) & DW Contrast (`7.1.2811`)**:
   - Restored vanilla `uiright.png` alpha chevron cutout, baked `SCORE` label, crisp white jacket frame backing (`x=97..226, y=172..301`), full-width seamless artwork (no `x=227` seam), and exact `49 px` ribbon band (`y=135..184`) aligned flush with native `cutoff_dia_2.png` (`226×49 @ x=390..615, y=135..183`).
