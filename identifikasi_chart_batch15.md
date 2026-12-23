@@ -1,5 +1,7 @@
+# Identifikasi & Audit Teknis Chart Batch 15 (`/home/luhung/Documents/Chart/1batch15`) — Rencana Impor `v2.7.1` / Gabungan `v2.7.0`
 # Identifikasi & Audit Teknis Chart Batch 15 (`/home/luhung/Documents/Chart/1batch15`) — Rencana Impor `v2.7.0`
 
+> **Status Dokumen:** **MENUNGGU KONFIRMASI** *(pemetaan & audit teknis lengkap `19` arsip `.arcpkg` di `/home/luhung/Documents/Chart/1batch15` terhadap `624` lagu `songlist` lokal; **BELUM diimpor**).*
 > **Status Dokumen:** **TERIMPOR LOKAL & TERVERIFIKASI (`v2.7.0`)** *(seluruh `20` arsip `.arcpkg` termasuk tambahan `YuVX-ahyhy.tenjoutenge.arcpkg` diimpor via [`execute_import_batch15.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/execute_import_batch15.py); `check_chart_integrity.py --fix` `[PASSED]` `639` lagu; sinkronisasi ke VPS Biznet ditahan sementara hingga VPS kembali online).*
 > **Ringkasan Temuan Utama:**
 > - **Total Isi Direktori:** **`19` arsip `.arcpkg`** (`22` chart di dalam arsip: `1` sudah eksis identik di server, **`4` kandidat MERGE kuat** ke lagu server `corr 0.55..0.99`, dan `14` lagu baru termasuk `3` bertema Hololive & `5` ber-rating `>= 11.0`).
@@ -45,8 +47,29 @@
 
 ---
 
+## 2. Poin Konfirmasi User Sebelum Eksekusi Impor Batch 15
 ## 2. Keputusan Terapan (`1..14` + `madoromi` + `tenjoutenge`)
 
+Mohon konfirmasi untuk poin-poin berikut sebelum skrip impor Batch 15 dibuat/dijalankan:
+
+1. **`4` Kandidat Merge & `1` Duplikat:**
+   - **`Zenth.WHITENIGHT.arcpkg`**: Sudah ada di server (`whitenight`, `4.aff` ETR `9.8`) — **dilewati (skip)**?
+   - **`Verglas.gypsophila.arcpkg`**: Di-merge ke **`gypsophila`** (`lanota`, mengisi slot `2` FTR `9.9` `9+` di samping BYD `10.4`)?
+   - **`triteleia.worldsendloneliness.arcpkg`**: Di-merge ke **`worldsendloneliness`** (`kurumi`, mengisi slot `2` FTR `10.7` `10+` di samping BYD `11.4`)?
+   - **`Usagreifer.Selfish_Dazzling.arcpkg`**: Di-merge ke **`dazzling`** (`hololive` — mengisi `0.aff` PST `3.0`, `1.aff` PRS `5.0`, dan `4.aff` ETR `9.7` `9+`), atau dibuat lagu baru terpisah di `single`/`hololive`?
+   - **`Usagreifer.Anemone.arcpkg`** (`PST 6`, `PRS 9.6`, `FTR 11.6`, lagu Towa yang sama): Di-merge ke **`anemone_hololive`** (`0.aff` `6.0`, `1.aff` `9.6`, `4.aff` ETR `11.6` dengan `4.ogg` override), atau dibuat lagu terpisah? *(Jika dipisah, karena `11.6` tanpa BG kustom, mohon sekalian tentukan BG & `side`-nya.)*
+2. **Konfirmasi Chart $\ge 11.0$ yang BG/`side`-nya Belum Jelas (`AGENTS.md` Check 2):**
+   - **`ZydeKun.villainvirus.arcpkg` (`ETR 12.7`, `side: 1`):** Jacket tidak diset di `.arcproj` — pakai **`Scenecontrol/jacket.jpg` (`500×500`)**? Lalu untuk BG-nya (karena bawaan hanya `arccreate_single2_light.jpg` yang kurang cocok dengan `side: 1`), mau pakai **`Scenecontrol/DarkBG.jpg`** atau **`Scenecontrol/Finale.jpg`** atau BG lain (`tempestissimo` / `pentiment`) + perlu `"track"` khusus?
+   - **`beane.GHOST.arcpkg` (`FTR 11.4`, `side: 1`, `track: tempestissimo`):** Arsip memakai vanilla `vs_conflict`. Mau tetap `vs_conflict` *(atau tanpa/dengan `bg_inverse` — ingat bila memakai `"track": "tempestissimo"`, `bg_inverse` tidak boleh diset)*, atau ganti BG/pack?
+   - **`Arthas.EchoesofMemoria.arcpkg` (`FTR 12.1` + `BYD 12.9`, custom `echoes.jpg`):** `skin: None` $\to$ dipasangkan **`side`** berapa (`1` Conflict / `2` Colorless / `4`) dan perlu `"track"` tertentu?
+3. **Lagu Bertema Hololive & Collab Lainnya:**
+   - **`Madoromi`** (`Amane Kanata, Tokoyami Towa`, `FTR 9.5`): Masukkan ke pack **`hololive`** (pakai `fof_conflict`/`fof_light`, atau tetap `vs_conflict` tanpa `track` / dengan `track: "conflictvs"`), atau masuk **`single`**?
+   - **`Tokugawa Cup Noodle Kinshirei`** (`W×S × Vocaloid`): Masuk **`single`** atau **`proseka`**, tetap pakai `maimai_light`/`maimai_conflict`?
+   - **`聖夜讃歌` (`SeiyaSanka`, `ETR 10.8`)**: Masuk **`single`** atau **`virtualsingers`**?
+4. **Lain-lain (`cc = 9.8`, `UTF-8000000000`, dll.):**
+   - **`Verglas.aitai.arcpkg`** (`あいたい`): Custom BG di arsip bernama `endtime.jpg` (beda gambar dengan `endtime/endtime.jpg` server) $\to$ di-rename menjadi `aitai.jpg` (`side: 1`)?
+   - **`triteleia.utf8bil.arcpkg`**: Tetap ikuti `.arcproj` pakai `side: 1` & `"track": "black"`?
+   - **`beane.GHOST` (`9× zero_arc_at`), `Artemis.SeiyaSanka` (`10× zero_arc_at`), `Verglas.gypsophila` (`2× zero_arc_at`), `triteleia.utf8bil` (`105× zero_arc_at`)**: Semuanya aman dinormalisasi `+1ms` oleh `sanitize_aff_b12` + `check_chart_integrity.py --fix`.
 1. **`arccreate_*` Vanilla Substitution:** `littletoastoybox` (`chunithmthird_conflict`/`light`), `madoromi` (`vs_conflict`/`light`), `youmakemylife1up` (`musedash_light`/`conflict`), `tenjoutenge` (`prelude_conflict`/`light`).
 2. **Track & Side Kustom:** `seiyasanka` (`side: 2`, `track: "colorless"`), `echoesofmemoria` (`side: 3` Lephon), `feelsseasickness` (`side: 0`, `track: "dark"`), `villainvirus` (`side: 4`, `track: "dark_vs"` + `Scenecontrol/jacket.jpg` + `DarkBG.jpg`), `utf8billion` (`side: 1`, `track: "black"`).
 3. **BG Kustom & Rename:** `newpage` (`bg: "newpage"`), `aitai` (`bg: "aitai"`, `side: 2`, **`Dream 9+` `9.8`**), `whitenight` (`side: 2`, `4.aff` $\to$ `2.aff` **`Dream 9+` `9.8`**).

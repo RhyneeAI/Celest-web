@@ -20,3 +20,5 @@
 /*.idsig
 /database/
 __pycache__/
+*.mp4
+/opencode.json
