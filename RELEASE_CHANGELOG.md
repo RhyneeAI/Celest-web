@@ -37,6 +37,14 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.11` — 2026-12-23
+- **`Patch 59` — Geometry-Exact Custom HUD Cards (`cutoff_dia_2.png`) & DW Contrast (`7.1.2811`)**:
+  - Restored vanilla `uiright.png` alpha chevron cutout, baked `SCORE` label, crisp white jacket frame backing (`x=97..226, y=172..301`), full-width seamless artwork (no `x=227` seam), and exact `49 px` ribbon band (`y=135..184`) aligned flush with native `cutoff_dia_2.png` (`226×49 @ x=390..615, y=135..183`).
+  - Cleared all left-side ribbon motifs well left of the `cutoff_dia_2.png` 45° slant (`tokonagi` glitch slits end at `x=372–382`, `asmodeus` diamond chain ends at `dx=345`, `devilswhispering` wing feathers shifted down to `y=192+`).
+  - Deepened **`devilswhispering`** card to smoky burgundy-plum velvet (`(94,48,66)→(42,16,30)`) with wine-plum ribbon (`(118,42,66)`), antique-gold halo/rim, luminous pearl-to-crimson feathers, and vivid rose petals so it separates sharply from DW's bright white floral background while keeping white HUD text crisp.
+  - Kept `7.1.2810` uint16 relative-offset pointer relocation fix and `tf_ext` anomaly fallback untouched.
+  - Server: added `7.1.2811` alias to `core/bundle.py`.
+
 ### `v2.8.10` — 2026-12-23 (hotfix)
 - **`Patch 59` crash fix — un-relocated absolute pointers in theme tables (`7.1.2810`)**:
   - Root cause of repeated SIGSEGV (translated `signal 11` → abort `Cannot process signal 11` on `GLThread`, tombstone frame `[anon:.bss]`) when entering any themed song (first reported on `tokonagi` FTR, crash ~11 s after song select):
