@@ -37,6 +37,21 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.14` — 2026-12-23
+- **Themed `Asmodeus` & `Devil's Whispering` HUD Emblems, Filigree & Gauges (`Patch 59`, `7.1.2814`)**:
+  - **`devilswhispering`**: replaced left ribbon emblem with a 4×-supersampled blooming crimson-ivory rose with antique-gold leaves (`crimson_rose`) and added a subtle thorny rose-vine filigree along the left ribbon; redesigned gauges with vertical thorny rose-vine + blooming crimson roses (swapped Normal ↔ Clear per user preference so Normal uses the brighter rose-gold bar and Clear uses deep wine-plum/burgundy).
+  - **`asmodeus`**: replaced left ribbon emblem with a 4×-supersampled gothic crescent-crown + fleur-de-lis spire sigil (`asmodeus_sigil`), replaced the monotonous ribbon diamond row with amethyst lancet-eyelet & cross-spire filigree, and redesigned gauges with gothic lancet cathedral arches + miniature crescent-crown sigils (swapped Normal ↔ Clear so Normal uses luminous magenta-violet and Clear uses deep obsidian-indigo/royal plum).
+  - Includes `v2.8.13`'s `setGlobalZOrder(5000.0f)` fix for the `"Devil's Whisper"` text overlay.
+- **Server**: added `7.1.2814` alias to `core/bundle.py`.
+
+### `v2.8.13` — 2026-12-23
+- **`Devil's Whispering` Text Overlay Visibility Fix (`Patch 58`, `7.1.2813`)**:
+  - Root cause: `dw_text_create()` added `img/dw_whisper.png` with only `localZOrder = 110` and `globalZOrder = 0.0f`, so Cocos2d-x drew it behind gameplay/shader layers that use positive `globalZOrder`.
+  - Added `Node::setGlobalZOrder(5000.0f)` via verified `Sprite` vtable slot `+0x040` (`0x00CC5248`) inside `dw_text_create()`, while keeping `setScale(baseScale)` (`vtable+0x080`) intact.
+- **`Devil's Whispering` Gauge Contrast Redesign (`Patch 59`)**:
+  - Replaced washed-out white top gradients on `devilswhispering/hp_bar.png` (`238,218,228` → `120,39,66`) and `hp_bar_clear.png` (`255,248,250` → `158,98,78`) with rich wine-plum/burgundy and crimson-rosewood → burnished antique rose-gold gradients plus antique-gold ticks and top digit scrim so `"99"` and diamond markers stay crisp all the way to 100%.
+- **Server**: added `7.1.2813` alias to `core/bundle.py`.
+
 ### `v2.8.12` — 2026-12-23 (hotfix)
 - **Critical Crash Fix — Normal Songs Unplayable (`Patch 58`/`59`, `7.1.2812`)**:
   - Root cause: duplicate `_CaveAsm` label `tf_ret` inside `patch_anomaly_shaders_cave()` overwrote the normal return exit (`0x0A85F64`) with `tf_clear_both` (`ldr x19, [x0, #0x308]; b 0x00A85644`). Every non-themed/normal song branching to `tf_ret` dereferenced `&song_id + 0x308` on `GLThread` → immediate `SIGSEGV` (`null pointer dereference`).
