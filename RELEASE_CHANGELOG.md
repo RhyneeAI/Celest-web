@@ -37,6 +37,14 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.15` — 2026-12-23
+- **Smooth Human-Like Autoplay Arc & Hold Tracking (`practice_mod.py` M3, `7.1.2815`)**:
+  - Updated `ap_arc_body` and `ap_try_hold` in `fn_autoplay_tick` to evaluate the full `[t_start, t_end]` window **before** `isDone()`, keeping playable arcs and holds visibly held/lit with continuous sky cursor & lane-hit feedback through the very end of the note — including 0-tick / non-countable arc segments and after the last countable tick has already been judged.
+  - Native `vtable[0x60]` judgement/hitsound calls are still guarded by `isDone() == 0` so there is zero risk of double-scoring or extra SFX.
+  - Visual hold flags (`[arc+0x64..0x65] = 0x0101`, `[render+0x10..0x12] = 1`, `[render+0x14] = chartTime + 250.0f`) are now refreshed unconditionally during `[t_start, t_end]` even when `LogicArcNote::vtable[0x60]` returns early during hand-ownership handoffs.
+  - Past `t_end`, notes remain held only during the `+50ms` final-tick grace when `isDone() == 0`, then release cleanly.
+- **Server**: added `7.1.2815` alias to `core/bundle.py`.
+
 ### `v2.8.14` — 2026-12-23
 - **Themed `Asmodeus` & `Devil's Whispering` HUD Emblems, Filigree & Gauges (`Patch 59`, `7.1.2814`)**:
   - **`devilswhispering`**: replaced left ribbon emblem with a 4×-supersampled blooming crimson-ivory rose with antique-gold leaves (`crimson_rose`) and added a subtle thorny rose-vine filigree along the left ribbon; redesigned gauges with vertical thorny rose-vine + blooming crimson roses (swapped Normal ↔ Clear per user preference so Normal uses the brighter rose-gold bar and Clear uses deep wine-plum/burgundy).
