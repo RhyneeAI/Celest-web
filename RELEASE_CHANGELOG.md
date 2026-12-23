@@ -37,6 +37,28 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.10` — 2026-12-23 (hotfix)
+- **`Patch 59` crash fix — un-relocated absolute pointers in theme tables (`7.1.2810`)**:
+  - Root cause of repeated SIGSEGV (translated `signal 11` → abort `Cannot process signal 11` on `GLThread`, tombstone frame `[anon:.bss]`) when entering any themed song (first reported on `tokonagi` FTR, crash ~11 s after song select):
+    - The three Patch 59 lookup tables (`hud_tbl`/`hp_tbl`/`hpc_tbl` @ `0x01C069B0`/`0x01C069E8`/`0x01C06A20`) stored **absolute virtual addresses** (`struct.pack("<Q", 0x01C06700…)`) for the 21 path strings.
+    - Cave bytes live outside `.rela.dyn`, so the dynamic linker never relocates them: at runtime `ldr x20, [x10, x9, lsl #3]` yielded the raw VA `0x01C06700` instead of `load_base + 0x01C06700`, and `std::string(const char*)` dereferenced unmapped low memory → SIGSEGV inside `nativeRender`.
+  - Fix: tables now store `uint16` offsets relative to the string base `0x01C06700` (all 21 path strings span < `0x1000` bytes); the three hook sites (`hud_uiright_hook`, `hp_bar_hook`, `hpc_bar_hook`) resolve the runtime address PC-relatively via `adrp x10, 0x01C067000` + `add x10, x10, #0x700` + `ldrh wN, [x10, x9, lsl #1]` + `add xN, x10, xN`. All other Patch 57/58 data references were already PC-relative (`adrp`+`add`) and unaffected.
+  - Server: added `7.1.2810` to the Arcelest client version alias list (`core/bundle.py`).
+  - No chart, metadata, or asset changes — `2.8.9` HUD/gauge artwork and `tokonagi/3.aff` remain identical.
+
+### `v2.8.9` — 2026-12-23
+- **`Patch 59` — Custom In-Game HUD (`uiright_1`) & Normal-Partner Gauge Themes (`7.1.289`)**:
+  - Added 7 custom HUD + gauge asset sets (`assets/layouts/ingame/{hud,hp,hpc}_<slug>.png`), leaving normal songs on untouched vanilla HUD:
+    - **`tokonagi`**: crimson shatter + glowing vector `∞` watermark + obsidian smoke fractures + fractured red-black gauge.
+    - **`asmodeus`**: gothic purple-black velvet + rose-window mandala + lancet arch tracery + stained-glass diamond gauge.
+    - **`devilswhispering`**: heavenly pearl-ivory + golden sun-halo + feather-wing curves + floating crimson-rose petals + rose-gold gauge.
+    - **`galaxycollapse`**: cosmic nebula + starfield gauge.
+    - **`dream` / `stella` / `galaxy`** (`ratingClass == 2` via `song_meta_map`): HUD & Normal-partner gauge recolored cleanly (Hard/Easy/Fatalis/Insight gauges preserved untouched).
+  - Hooks: `hud_theme_resolve @ 0x01C06300` (called in `tf_ext` before sealed check, cleared on `TriggerFactory` entry), `hud_uiright_hook @ 0x00F2703C` (`Sprite::setTexture` `vtable + 0x518`), `hp_bar_hook @ 0x00D4D6B4`, `hpc_bar_hook @ 0x00D4D6F4`.
+- **`tokonagi` Chart & Early Window Sync (`7.1.289`)**:
+  - Updated `database/songs/tokonagi/3.aff` from `tokonagi.askira/3.aff` (adds 20 missing 0ms arcs across `86140–96490ms`, preserves all `48/48` green arcs in `99649–103860ms`).
+  - Applied exact ArcCreate note-beat early windows: `23860–28070ms`, `28070–28771ms`, `28771–29473ms`, `29473–51579ms`.
+
 ### `v2.8.8` — 2026-12-23
 - **`Patch 58` — Devil's Whispering (`devilswhispering`) Text Bugfix & Post-Processing (`7.1.288`)**:
   - Fixed root-cause bug in `dw_text_create` (`0x01C05700`): `vtable + 0x80` on `cocos2d::Sprite` is `setScale(float)` (not `setGlobalZOrder`), so passing `3100.0f` previously scaled `dw_whisper.png` to ~3.1M px wide (`_scaleZ = 3100.0f`). Now sets `_scaleX=_scaleY=_scaleZ=baseScale` cleanly on `z=110`.
