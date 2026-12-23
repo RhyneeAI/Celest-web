@@ -45,6 +45,9 @@ Before distributing or installing a new build:
   - Fix: tables now store `uint16` offsets relative to the string base `0x01C06700` (all 21 path strings span < `0x1000` bytes); the three hook sites (`hud_uiright_hook`, `hp_bar_hook`, `hpc_bar_hook`) resolve the runtime address PC-relatively via `adrp x10, 0x01C067000` + `add x10, x10, #0x700` + `ldrh wN, [x10, x9, lsl #1]` + `add xN, x10, xN`. All other Patch 57/58 data references were already PC-relative (`adrp`+`add`) and unaffected.
   - Server: added `7.1.2810` to the Arcelest client version alias list (`core/bundle.py`).
   - No chart, metadata, or asset changes — `2.8.9` HUD/gauge artwork and `tokonagi/3.aff` remain identical.
+- **`Patch 59` HUD redesign + tokonagi theme fallback (`7.1.2810`)**:
+  - Redesigned all 7 `database/hud_themes/<slug>/uiright.png` cards to match vanilla geometry: the difficulty-label band is a solid full-width strip at **y=135..171 (x29..615)** + separator highlight y=171..183, so the in-game `difficultyLabel-fullnolocalize` ("FUTURE 10+") text always sits on a clean readable strip; theme-specific generative motifs (fracture/gothic/halo/rings/clouds/stars/spiral) render in the upper area only. Old arts (`uiright_v1_backup.png`) kept per theme folder. Generator: `ArcaeaServerFork/tools/redesign_hud_themes.py`.
+  - Fixed tokonagi/asmodeus anomaly entry path (ChallengeDialog → `TriggerFactory` with empty stack `song_id`): `tf_ext` now falls back to the saved SongSelect song_id C-string at `0x01BFE620` (written by Practice Mod `hook_songselect_play` before TransitionLayer opens), length-scans up to 63 chars, calls `hud_theme_resolve` (`0x01C06300`) to set `g_hudTheme`, and matches `tokonagi`/`asmodeus` before the partner-sealed gate — so HUD/gauge theme swap now also applies during anomaly (BGA capstone) play.
 
 ### `v2.8.9` — 2026-12-23
 - **`Patch 59` — Custom In-Game HUD (`uiright_1`) & Normal-Partner Gauge Themes (`7.1.289`)**:
