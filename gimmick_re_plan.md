@@ -1,0 +1,92 @@
+# Draft R&D Plan: Native ArcCreate Gimmick Porting via `AffParser` (`Arcaea 7.1.0c`)
+
+## 1. Can the Current Model Handle This?
+**Yes — incrementally**, especially when paired with the existing disassembly + Unicorn ARM64 + Waydroid loop.
+What Bilibili/CN modders ship for "native ArcCreate gimmicks in Arcaea" generally falls into **3 architectural patterns** (in ascending effort):
+
+1. **AffParser Extension + Lightweight SceneControl Dispatcher** (camera shake, overlay images/text, shaders, post-processing, track tint/alpha).
+2. **Per-`TimingGroup` Transform Injection** (`movegroup`, `notemove`, `groupalpha`, dynamic scale/skew without touching touch hitboxes for `noinput` groups).
+3. **Full Lane-Split / Fake-Track Renderer** (`lanesplit`, `laneshift_addkey` — replacing the monolithic track mesh with 4 independent scrolling quads + synchronized note & hitbox X-offsets).
+
+A stronger/longer-reasoning model mainly helps during **Phase 3 (multi-function 3D mesh/projection math)** to reduce trial-and-error, not because the current model cannot reverse-engineer the binary. With small, verifiable milestones and Unicorn tests per hook, **Phases 0–2 are well within current capability**.
+
+---
+
+## 2. Local `.lua` & `bgchange` Reference Corpus & Priority Data
+All references are deduplicated cleanly under `ArcaeaServerFork/docs/re_scenecontrol_refs/`:
+- **Deduplicated flat `.lua` scripts (SHA-256)**: [`lua/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/lua) — **`190` unique `.lua` files** *(from `256` total, `569.8 KB`)*.
+- **Full `Scenecontrol/` image+lua assets (`bgchange` songs only)**: [`bgchange_assets/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/bgchange_assets) — **`16` songs / `213` files** (`56.22 MB`).
+- Full inventory & grouped command table: [CUSTOM_GIMMICK_CHARTS.md](file:///home/luhung/Documents/project/Celestl/CUSTOM_GIMMICK_CHARTS.md)
+
+Top ROI custom commands found across the library (**`78` unique commands**):
+1. **`groupalpha`** — **97 charts / 5,483 calls** *(built-in ArcCreate; highest single payoff!)*
+2. **BG / Overlay Pack** (`bgcreate` ×18, `bgsetlayer` ×14, `bgshow` ×13, `bgalpha` ×4, `black` ×3, `changetrackskin` ×7)
+3. **Post-FX / Shader Pack** (`vignette` ×8, `bloom` ×7, `chroma` ×2, `chromaticaberration` ×1, `lensdistortion` ×1, `glitch` ×2, `fxhit` ×4) — *reuses existing `Patch 58` shaders!*
+4. **UI / HUD / Info Pack** (`setdiff` ×9, `changeinfo` ×9, `disableui` ×7, `enableui` ×7, `comboalpha` ×6, `combochange` ×6, `pausealpha` ×4, `rainbowdiff` ×4, `hudalpha` ×3, `lyrics` ×3, `jacket` ×3)
+5. **High-Complexity Mesh/Transform** (`movegroup`, `shaky`, `lanesplit`, `laneshift_addkey`, `angle`)
+
+---
+
+## 3. Known Native Anchors (`libcocos2dcpp.so` `7.1.0c`)
+
+| Subsystem | Verified Address / Hook | Notes |
+| :--- | :--- | :--- |
+| SceneControl name → enum | `0x0184B9B4` (`0x0184BA20..0x0184BB5C`) | Currently maps `redline`..`enwidenlanes` (`1..6`). |
+| SceneControl loader gate | `0x00862170`, `0x00862620`, `0x00862924`, `0x00862A28` | Non-AF charts allow `hidegroup` (4), `enwidencamera` (5), `enwidenlanes` (6). |
+| SceneControl struct (`0x70B`) | `SceneControl::init` @ `0x00A18164` | `+0x64` type, `+0x68` float `p3`, `+0x6c` int `p4`; vtable `0x01B28700`. |
+| SceneControl runtime dispatcher | `0x00E124A4` (`0x00E124D8..0x00E12554`) | Called from `0x00A46020` when `now > event.t`. |
+| `enwidencamera` / `enwidenlanes` | `0x00D5CCB4`, `0x008A1C0C..0x008A1D48` | Fully independent fields (`+0x54..0x64` vs `+0x68..0x74`). |
+| `camera(...)` unlock (Patch 36) | `0x00861E98`, `0x00B40EF8`, `0x010FBF00`, `0x01A56428` | Already active on charts with `camera(...)` events. |
+| Camera update | `0x00B40EC0` | Reads `camera_events`, does **not** read `cam_scale` (`+0x60`). |
+| Touch hitbox lane mapping | `0x01A56428..0x01A56640` | Gates lanes `0`/`5` on `cam_scale > 1.0 && lane_prog > 0.0`. |
+| Post-processing & overlay cave | `Patch 58` @ `0x01C05000+` | Already supports shaders, vignette, glitch, bloom, `ui::Text` overlays. |
+
+---
+
+## 4. Staged Prototyping Roadmap
+
+### Phase 0 — Parser Grammar & Safe Custom Command Channel *(Low Risk)*
+**Goal**: Allow custom `scenecontrol(...)` commands inside `.aff` without crashing `AffParser` or tripping `ChartLoadError`.
+- Hook `0x0184B9B4` to recognize a small allowlist of new enum IDs (`>= 7`), **or** overload a namespaced `scenecontrol(t, <cmd>, p3, p4)` format with strict numeric arguments so existing `parseSceneControl` needs zero heap/string-vector layout changes.
+- Verify:
+  - Unknown commands still fail cleanly or no-op safely in `celest-audit`.
+  - Unicorn ARM64 test for enum mapping (`1..6` vanilla preserved + `7+` custom).
+  - Existing official & fanmade charts load unchanged.
+
+### Phase 1 — Global Visual / Camera Gimmicks via `AffParser` *(Low–Medium Risk)*
+**Goal**: Reproduce `shaky`, `bg_darken`, `error1..4`, `freezescreen`, `endkill`, `spinworld`, `rotateramp`.
+- Wire enum `7+` inside `0x00E124D8` to a lightweight state table in BSS (active timer, duration, intensity, mode) consumed inside `Patch 58`'s per-frame shader/overlay tick.
+- `shaky` / `rotateramp`: add transient offset to camera transform after `0x00B40EC0` without corrupting persistent `camera(...)` state.
+- `bg_darken` / `error` / `endkill`: reuse the verified `Sprite` + `setGlobalZOrder` overlay pattern from `dw_text_create()`.
+- **Exit gate**: `villainvirus` `intro`, `err`, `shaky`, and `endkiller` moments playable end-to-end with zero Scudo OOM / NaN / `Autoplay` regressions.
+
+### Phase 2 — Per-`TimingGroup` Transform & Alpha (`movegroup`, `notemove`, `groupalpha`) *(Medium Risk)*
+**Goal**: Move or fade individual `TimingGroup`s from `.aff` events.
+- Reverse-engineer the `TimingGroup` struct in `LogicChart` (offset for `noinput`, `fadingholds`, `anglex`, `angley`) and where `anglex`/`angley` matrices are applied to notes/holds/arcs.
+- Start strictly with **`noinput` groups** first (zero hitbox impact!), storing `(dx, dy, dz, alpha)` per group ID in a small BSS array.
+- Extend to playable groups **only after** visual offsets match projected touch coordinates on Waydroid.
+- **Exit gate**: Test chart with 2 groups moving independently + stable 60 FPS + accurate `Autoplay` and manual touch.
+
+### Phase 3 — True `lanesplit` / `laneshift_addkey` Prototype *(High Risk — Separate Branch)*
+**Goal**: Evaluate feasibility of `666.lua`-style 4-lane splitting natively.
+1. Locate the track mesh renderer & UV scroll state (`0x008A1E60..0x008A1F14` neighborhood) and `criticalLine1..4` / `divideLine12/23` child nodes.
+2. Prototype a **4-channel offset table** (`lane_dx[0..5]`, `lane_alpha[0..5]`) driven by simple linear/cubic keyframe events (`laneshift`).
+3. Hide the monolithic vanilla track quad **only when** `any(abs(lane_dx[i]) > 0.001)`, rendering 4 cloned track strips with matching texture UVs.
+4. Inject `lane_dx[lane]` into:
+   - Tap / Hold / Arc / Flick vertex X-position,
+   - Critical line / divide line X-position,
+   - Touch hitbox lane lookup (`0x01A56428..0x01A565B0`).
+5. **Kill-switch rule**: Keep Phase 3 on a **separate git branch** so `main` stays clean and easy to migrate to Arcaea `v7.2` (where UI/track layout offsets will change).
+
+---
+
+## 5. Recommended Testing Protocol Before Any Feature Lands
+- **Unicorn ARM64 unit tests**: boundary cases (`dur == 0`, negative timestamps, enum `0..6` vanilla invariance, `lane_dx == 0` fast path).
+- **Automated chart audit (`celest-audit`)**: add explicit feature flags in `tests/context.py` so custom commands pass only on opted-in charts.
+- **Waydroid playtest matrix**: vanilla chart, `enwiden` + `camera` chart (`villainvirus`), `Autoplay` on/off, pause/resume/restart/seek safety (reset BSS state on every `TriggerFactory` entry `0x00A85640`).
+
+## 6. Immediate Next Step (Low-Effort Win)
+We are already on the separate branch **`feat/custom-sc-re`** in `ArcaeaServerFork`. Highest-ROI vertical slice to prototype first:
+1. **Option A (Widest Impact — 97 charts)**: `groupalpha` inside Phase 0 + Phase 2 (starting with `noinput` groups).
+2. **Option B (Fastest Visual Win — 18 charts)**: `bgcreate`/`bgsetlayer`/`bgshow` + `vignette`/`bloom`/`chroma`/`glitch` reusing `Patch 58` shaders & sprite overlay pattern from `dw_text_create()`.
+3. Inspect the deduplicated reference scripts inside [`lua/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/lua) and multi-BG assets in [`bgchange_assets/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/bgchange_assets) before designing each command's exact argument schema.
