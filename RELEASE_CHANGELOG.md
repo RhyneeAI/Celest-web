@@ -37,6 +37,23 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v2.8.17` — 2026-12-25
+- **Chart Constant Adjustments (`songlist` + `chart` table + rating recalculation, `7.1.2817`)**:
+  - `assthetiktonartificiel` (FTR `rc=2`): `11.7` → `11.5` (`11`)
+  - `dollmadness` (FTR `rc=2`): `11.2` → `11.3` (`11`)
+  - `nanodeath` (FTR `rc=2`): `11.4` → `11.6` (`11`)
+  - `emma` (FTR `rc=2`): `11.7` → `11.4` (`11`)
+  - `leporteurdombre` (ETR `rc=4`): `11.7` → `11.6` (`11`)
+  - `millionpp` (BYD `rc=3`): `12.9` → `12.8` (`12+`)
+- **Server**: added `7.1.2817` alias to `core/bundle.py`.
+
+### `v2.8.16` — 2026-12-25
+- **`tokonagi` Anomaly/BGA HUD Fix, `"∞"` Gauge Label & Boss Gauge Redesign (`Patch 59`, `7.1.2816`)**:
+  - **Root cause of missing theme during BGA/anomaly**: `tf_prepopulated` (`patch_tokonagi_anomaly`) set `g_tokonagiActive = 1` (`0x600`) and jumped to `0x00A85930`, bypassing `tf_ext` / `hud_theme_resolve()` so `g_hudTheme` (`0x6A0`) remained `0`. `hud_uiright_hook`, `hp_bar_hook`, `hpc_bar_hook`, and `toko_hp_label_hook` now all fall back to theme `1` whenever `g_tokonagiActive != 0` (keeping `Cave A` within its exact 256B budget).
+  - **`"∞"` Gauge Display**: added zero-stack tail-call hook `toko_hp_label_hook` at both `HealthBar::update` `hpLabel->setString` sites (`0x017A036C` and `0x017A0980`) returning a static read-only libc++ SSO `std::string("∞")` (verified `U+221E` present in `Fonts/Exo-SemiBold.ttf`) while keeping real HP% clear/fail math intact underneath.
+  - **Gauge Redesign**: replaced `tokonagi`'s diagonal pink/grey stripes in `hp_bar.png` and `hp_bar_clear.png` with an abstract obsidian-crimson ink-wave boss gauge featuring a fractured glowing core vein, shatter shards, subtle glitch slits, centered glowing `∞` lemniscates, and a dark top scrim behind `"∞"`.
+- **Server**: added `7.1.2816` alias to `core/bundle.py`.
+
 ### `v2.8.15` — 2026-12-23
 - **Smooth Human-Like Autoplay Arc & Hold Tracking (`practice_mod.py` M3, `7.1.2815`)**:
   - Updated `ap_arc_body` and `ap_try_hold` in `fn_autoplay_tick` to evaluate the full `[t_start, t_end]` window **before** `isDone()`, keeping playable arcs and holds visibly held/lit with continuous sky cursor & lane-hit feedback through the very end of the note — including 0-tick / non-countable arc segments and after the last countable tick has already been judged.
