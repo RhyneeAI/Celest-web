@@ -3,11 +3,11 @@
     <!-- Split Layout: Master (Song List) & Detail (Song & Chart Info) -->
     <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(400px,1fr)]">
       <!-- Left Panel: Custom songs List -->
-      <section class="overflow-hidden rounded-2xl bg-[#1a1d32] border border-[#16133e] shadow-xl flex flex-col max-h-[calc(100vh-140px)]">
+      <section class="overflow-hidden rounded-2xl bg-card border border-line shadow-xl flex flex-col max-h-[calc(100vh-140px)]">
         <!-- Panel Head -->
-        <div class="flex flex-wrap items-center gap-2.5 px-4 py-[13px] border-b border-[#16133e] shrink-0">
-          <h2 class="text-[15px] font-semibold text-[#fffafa] font-brand">Custom charts</h2>
-          <span class="rounded-full bg-[#1e203a] px-[9px] py-[2px] text-[11px] font-bold text-[#9a99a8]">
+        <div class="flex flex-wrap items-center gap-2.5 px-4 py-[13px] border-b border-line shrink-0">
+          <h2 class="text-[15px] font-semibold text-text ">Custom charts</h2>
+          <span class="rounded-md bg-card-alt px-[9px] py-[2px] text-[11px] font-bold text-muted">
             {{ filtered.length }} / {{ songs.length }} songs
           </span>
           <span class="ml-auto flex items-center gap-2">
@@ -16,12 +16,12 @@
               type="button"
               :disabled="recalculating"
               @click="recalculateAllRatings"
-              class="flex items-center gap-1.5 rounded-lg bg-[#272a48] hover:bg-[#34375e] text-[#ffd76a] hover:text-[#fffafa] border border-[#ffd76a]/30 px-2.5 py-1.5 text-xs font-semibold transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex items-center gap-1.5 rounded-lg bg-[#272a48] hover:bg-[#34375e] text-warn hover:text-text border border-warn/30 px-2.5 py-1.5 text-xs font-semibold transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               title="Recalculate all chart constants, score ratings, and player PTT using modern B50 formula"
             >
               <svg
                 v-if="recalculating"
-                class="h-3.5 w-3.5 animate-spin text-[#ffd76a]"
+                class="h-3.5 w-3.5 animate-spin text-warn"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -30,7 +30,7 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
               <!-- FontAwesome fa-bolt -->
-              <svg v-else class="size-3 text-[#ffd76a]" viewBox="0 0 384 512" fill="currentColor">
+              <svg v-else class="size-3 text-warn" viewBox="0 0 384 512" fill="currentColor">
                 <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
               </svg>
               <span>{{ recalculating ? 'Recalculating…' : 'Recalculate PTT (B50)' }}</span>
@@ -39,7 +39,7 @@
             <!-- Sort By Select -->
             <select
               v-model="sortBy"
-              class="rounded-lg bg-[#1e203a] px-2.5 py-1.5 text-xs font-semibold text-[#fffafa] border border-[#3f3c68]/40 focus:outline-none focus:ring-1 focus:ring-[#f768dd] cursor-pointer"
+              class="rounded-lg bg-card-alt px-2.5 py-1.5 text-xs font-semibold text-text border border-line focus:outline-none focus:ring-1 focus:ring-lav cursor-pointer"
             >
               <option value="title">Title (A–Z)</option>
               <option value="pack">Pack / Set</option>
@@ -64,16 +64,16 @@
             :class="[
               'mx-4 mt-2.5 flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold border shadow-sm shrink-0',
               recalcNotification.type === 'success'
-                ? 'bg-[#acff82]/10 text-[#acff82] border-[#acff82]/30'
-                : 'bg-[#e14763]/10 text-[#e14763] border-[#e14763]/30'
+                ? 'bg-prs/10 text-prs border-prs/30'
+                : 'bg-byd/10 text-byd border-byd/30'
             ]"
           >
             <div class="flex items-center gap-2">
               <!-- FontAwesome fa-circle-check / fa-triangle-exclamation -->
-              <svg v-if="recalcNotification.type === 'success'" class="size-3.5 text-[#acff82]" viewBox="0 0 512 512" fill="currentColor">
+              <svg v-if="recalcNotification.type === 'success'" class="size-3.5 text-prs" viewBox="0 0 512 512" fill="currentColor">
                 <path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/>
               </svg>
-              <svg v-else class="size-3.5 text-[#e14763]" viewBox="0 0 512 512" fill="currentColor">
+              <svg v-else class="size-3.5 text-byd" viewBox="0 0 512 512" fill="currentColor">
                 <path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/>
               </svg>
               <span>{{ recalcNotification.text }}</span>
@@ -94,11 +94,11 @@
             v-model="query"
             type="search"
             placeholder="Search id, title, artist, set…"
-            class="min-w-[160px] flex-1 rounded-lg bg-[#1e203a] px-3 py-1.5 text-[12.5px] text-[#fffafa] placeholder:text-[#6f6e80] border border-[#3f3c68]/30 focus:border-[#f768dd] focus:outline-none transition-colors"
+            class="min-w-[160px] flex-1 rounded-lg bg-card-alt px-3 py-1.5 text-[12.5px] text-text placeholder:text-dim border border-line focus:border-lav focus:outline-none transition-colors"
           />
           <span
             v-if="packFilter"
-            class="flex items-center gap-1.5 rounded-[9px] bg-[#16133e] px-3 py-1.5 text-[11.5px] font-bold text-[#acff82] border border-[#acff82]/30"
+            class="flex items-center gap-1.5 rounded-[9px] bg-violet px-3 py-1.5 text-[11.5px] font-bold text-prs border border-prs/30"
           >
             Set: {{ packFilter }}
             <button
@@ -115,8 +115,8 @@
         <!-- Scrollable Song List -->
         <div class="flex-1 min-h-0 overflow-y-auto">
           <!-- Empty State -->
-          <div v-if="filtered.length === 0" class="p-9 text-center text-[#9a99a8]">
-            <b class="mb-1 block text-[#fffafa] font-brand">No custom charts match</b>
+          <div v-if="filtered.length === 0" class="p-9 text-center text-muted">
+            <b class="mb-1 block text-text ">No custom charts match</b>
             Change the search text or set filter.
           </div>
 
@@ -131,22 +131,22 @@
             @keydown.enter.self="selectedId = song.id"
             @keydown.space.prevent.self="selectedId = song.id"
             :class="[
-              'flex w-full items-center gap-3 border-t border-[#0c0c22] px-4 py-2.5 text-left first:border-t-0 hover:bg-[#1e203a] transition-colors cursor-pointer group',
-              song.id === selectedId ? 'bg-[#16133e] border-l-2 border-l-[#f768dd]' : ''
+              'flex w-full items-center gap-3 border-t border-bg px-4 py-2.5 text-left first:border-t-0 hover:bg-card-alt transition-colors cursor-pointer group',
+              song.id === selectedId ? 'bg-violet border-l-2 border-l-ftr' : ''
             ]"
           >
             <!-- Jacket Thumbnail (38px) -->
             <div
-              class="size-[38px] flex-none rounded-[10px] bg-cover bg-center shadow-sm border border-white/5 overflow-hidden"
+              class="size-[38px] flex-none rounded-[10px] bg-cover bg-center shadow-sm border border-line overflow-hidden"
               :style="{ background: artworkBackground(song.jacket, song.title) }"
             />
 
             <!-- Title & Artist -->
             <div class="min-w-0 flex-1">
-              <b class="block overflow-hidden text-[14.5px] font-bold text-ellipsis whitespace-nowrap text-[#fffafa]">
+              <b class="block overflow-hidden text-[14.5px] font-bold text-ellipsis whitespace-nowrap text-text">
                 {{ song.title }}
               </b>
-              <span class="block overflow-hidden text-[12px] text-ellipsis whitespace-nowrap text-[#9a99a8]">
+              <span class="block overflow-hidden text-[12px] text-ellipsis whitespace-nowrap text-muted">
                 {{ song.artist }}
               </span>
             </div>
@@ -160,8 +160,8 @@
                   :title="parseFloat(d.constant) > 0 ? `Constant: ${d.constant}` : 'Unrated placeholder'"
                   :class="[
                     'text-[11.5px] font-bold font-mono',
-                    i > 0 ? 'border-l border-[#6f6e80]/40 pl-1.5' : '',
-                    parseFloat(d.constant) === 0 ? 'text-[#6f6e80]/50' : getDiffColor(d.difficulty)
+                    i > 0 ? 'border-l border-dim/40 pl-1.5' : '',
+                    parseFloat(d.constant) === 0 ? 'text-dim/50' : getDiffColor(d.difficulty)
                   ]"
                 >
                   {{ parseFloat(d.constant) === 0 ? '-' : d.level }}
@@ -172,7 +172,7 @@
               <button
                 type="button"
                 @click.stop="openSonglistModal(song)"
-                class="size-6 rounded-lg bg-[#1e203a] hover:bg-[#ffd76a] text-[#ffd76a] hover:text-[#0c0c22] border border-white/5 flex items-center justify-center text-[10px] font-mono font-bold transition-all opacity-0 group-hover:opacity-100 shrink-0 ml-1 cursor-pointer"
+                class="size-6 rounded-lg bg-card-alt hover:bg-warn text-warn hover:text-bg border border-line flex items-center justify-center text-[10px] font-mono font-bold transition-all opacity-0 group-hover:opacity-100 shrink-0 ml-1 cursor-pointer"
                 title="Lihat potongan songlist JSON"
               >
                 { }
@@ -183,8 +183,8 @@
       </section>
 
       <!-- Right Panel: Selected Custom Song Details -->
-      <section class="overflow-hidden rounded-2xl bg-[#1a1d32] border border-[#16133e] shadow-xl lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
-        <div v-if="!selected" class="p-10 text-center text-[13px] text-[#9a99a8]">
+      <section class="overflow-hidden rounded-2xl bg-card border border-line shadow-xl lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
+        <div v-if="!selected" class="p-10 text-center text-[13px] text-muted">
           No custom song selected
         </div>
 
@@ -194,7 +194,7 @@
             <button
               type="button"
               @click="lightboxBg = artworkBackground(currentBannerJacket, selected.title)"
-              class="aspect-video w-full cursor-zoom-in rounded-2xl bg-cover bg-center shadow-lg border border-white/10 hover:brightness-105 transition-all overflow-hidden"
+              class="aspect-video w-full cursor-zoom-in rounded-2xl bg-cover bg-center shadow-lg border border-line hover:brightness-105 transition-all overflow-hidden"
               :style="{ background: artworkBackground(currentBannerJacket, selected.title) }"
               title="Click to view full artwork"
             />
@@ -207,7 +207,7 @@
               <button
                 type="button"
                 @click.stop="selectedDiffRc = null"
-                class="hover:text-[#f768dd] ml-1 text-xs cursor-pointer"
+                class="hover:text-text ml-1 text-xs cursor-pointer"
                 title="Reset to default jacket"
               >
                 ✕
@@ -219,10 +219,10 @@
           <div class="mb-3.5 flex flex-col gap-0.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
-                <h1 class="text-2xl leading-[1.2] font-bold text-[#fffafa] font-brand">
+                <h1 class="text-2xl leading-[1.2] font-bold text-text ">
                   {{ selected.title }}
                 </h1>
-                <span class="text-[13.5px] text-[#9a99a8]">
+                <span class="text-[13.5px] text-muted">
                   {{ selected.artist }}
                 </span>
               </div>
@@ -233,20 +233,20 @@
                 <button
                   type="button"
                   @click="openSonglistModal(selected)"
-                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1e203a] hover:bg-[#3f3c68] text-xs font-bold text-[#ffd76a] border border-[#ffd76a]/30 hover:border-[#ffd76a]/60 transition-colors cursor-pointer shadow-sm"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-warn border border-warn/30 hover:border-warn/60 transition-colors cursor-pointer shadow-sm"
                   title="Lihat potongan JSON songlist untuk lagu ini"
                 >
-                  <span class="font-mono text-sm leading-none font-black">{ }</span>
+                  <span class="font-mono text-sm leading-none font-semibold">{ }</span>
                   <span>Songlist JSON</span>
                 </button>
 
                 <!-- Remote DL Status Pill -->
                 <span
                   :class="[
-                    'px-2.5 py-1 rounded-full text-[11px] font-bold font-mono shrink-0 shadow-sm border',
+                    'px-2.5 py-1 rounded-md text-[11px] font-bold font-mono shrink-0 shadow-sm border',
                     selected.remoteDl
-                      ? 'bg-[#acff82]/15 text-[#acff82] border-[#acff82]/30'
-                      : 'bg-[#e14763]/15 text-[#e14763] border-[#e14763]/30'
+                      ? 'bg-prs/15 text-prs border-prs/30'
+                      : 'bg-byd/15 text-byd border-byd/30'
                   ]"
                 >
                   {{ selected.remoteDl ? 'remote_dl' : 'offline' }}
@@ -261,10 +261,10 @@
                 :key="label"
                 class="flex flex-col gap-0.5"
               >
-                <span class="text-[10.5px] font-bold tracking-[0.08em] text-[#9a99a8] uppercase">
+                <span class="text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase">
                   {{ label }}
                 </span>
-                <b class="text-[13px] font-semibold text-[#fffafa]">
+                <b class="text-[13px] font-semibold text-text">
                   {{ value ?? '—' }}
                 </b>
               </div>
@@ -272,14 +272,14 @@
           </div>
 
           <!-- Difficulty Charts Table with Constant Tuner -->
-          <div class="overflow-x-auto rounded-xl border border-[#16133e] mt-4">
+          <div class="overflow-x-auto rounded-xl border border-line mt-4">
             <table class="w-full min-w-[540px] border-collapse text-[13.5px]">
               <thead>
                 <tr>
                   <th
                     v-for="h in ['Diff', 'Level', 'Constant', 'Chart designer', 'Action']"
                     :key="h"
-                    class="bg-[#1e203a] px-2.5 py-[7px] text-left text-[10.5px] tracking-[0.06em] text-[#6f6e80] uppercase font-bold"
+                    class="bg-card-alt px-2.5 py-[7px] text-left text-[10.5px] tracking-[0.06em] text-dim uppercase font-bold"
                   >
                     {{ h }}
                   </th>
@@ -291,34 +291,34 @@
                   :key="d.difficulty"
                   @click="selectedDiffRc = selectedDiffRc === d.ratingClass ? null : d.ratingClass"
                   :class="[
-                    'border-t border-[#0c0c22] hover:bg-[#1e203a]/50 transition-colors cursor-pointer',
-                    selectedDiffRc === d.ratingClass ? 'bg-[#16133e] ring-1 ring-inset ring-[#f768dd]' : '',
+                    'border-t border-bg hover:bg-card-alt/50 transition-colors cursor-pointer',
+                    selectedDiffRc === d.ratingClass ? 'bg-violet ring-1 ring-inset ring-lav' : '',
                     parseFloat(d.constant) === 0 ? 'opacity-60' : ''
                   ]"
                 >
-                  <td :class="['px-2.5 py-2 font-bold font-mono flex items-center gap-1.5', parseFloat(d.constant) === 0 ? 'text-[#6f6e80]' : getDiffColor(d.difficulty)]">
+                  <td :class="['px-2.5 py-2 font-bold font-mono flex items-center gap-1.5', parseFloat(d.constant) === 0 ? 'text-dim' : getDiffColor(d.difficulty)]">
                     <span>{{ d.difficulty }}</span>
                     <span
                       v-if="parseFloat(d.constant) === 0"
-                      class="px-1.5 py-0.5 rounded text-[9.5px] font-sans font-semibold bg-[#1e203a] text-[#9a99a8] border border-white/5"
+                      class="px-1.5 py-0.5 rounded text-[9.5px] font-sans font-semibold bg-card-alt text-muted border border-line"
                     >
                       Placeholder
                     </span>
                     <span
                       v-else-if="d.jacketOverride"
-                      class="px-1.5 py-0.5 rounded text-[10px] font-sans font-bold bg-[#f768dd]/20 text-[#f768dd] border border-[#f768dd]/40"
+                      class="px-1.5 py-0.5 rounded text-[10px] font-sans font-bold bg-card-alt text-text border border-lav"
                       title="Custom jacket override active"
                     >
                       Jacket
                     </span>
                   </td>
-                  <td class="px-2.5 py-2 tabular-nums font-bold" :class="parseFloat(d.constant) === 0 ? 'text-[#6f6e80]' : 'text-[#fffafa]'">
+                  <td class="px-2.5 py-2 tabular-nums font-bold" :class="parseFloat(d.constant) === 0 ? 'text-dim' : 'text-text'">
                     {{ parseFloat(d.constant) === 0 ? '—' : d.level }}
                   </td>
-                  <td class="px-2.5 py-2 tabular-nums font-mono font-black" :class="parseFloat(d.constant) === 0 ? 'text-[#6f6e80]' : 'text-[#ffd76a]'">
+                  <td class="px-2.5 py-2 tabular-nums font-mono font-semibold" :class="parseFloat(d.constant) === 0 ? 'text-dim' : 'text-warn'">
                     {{ parseFloat(d.constant) === 0 ? '0.0 (Unrated)' : d.constant }}
                   </td>
-                  <td class="px-2.5 py-2 text-xs text-[#9a99a8]">
+                  <td class="px-2.5 py-2 text-xs text-muted">
                     {{ d.chart_designer || 'uncredited' }}
                   </td>
                   <td class="px-2.5 py-2 text-right">
@@ -326,11 +326,11 @@
                       <button
                         type="button"
                         @click.stop="openAffModal(selected, d.ratingClass)"
-                        class="rounded-lg bg-[#1e203a] hover:bg-[#3f3c68] px-2.5 py-1 text-xs font-bold text-[#acff82] border border-[#3f3c68]/40 transition-colors cursor-pointer shadow-sm flex items-center gap-1.5"
+                        class="rounded-lg bg-card-alt hover:bg-lav px-2.5 py-1 text-xs font-bold text-prs border border-line transition-colors cursor-pointer shadow-sm flex items-center gap-1.5"
                         title="View & Edit chart .aff file"
                       >
                         <!-- FontAwesome fa-pen-to-square -->
-                        <svg class="size-3 text-[#acff82]" viewBox="0 0 512 512" fill="currentColor">
+                        <svg class="size-3 text-prs" viewBox="0 0 512 512" fill="currentColor">
                           <path d="M471.6 21.7c-21.9-21.9-57.3-21.9-79.2 0L362.3 51.7l97.9 97.9 30.1-30.1c21.9-21.9 21.9-57.3 0-79.2L471.6 21.7zm-299.2 220c-6.1 6.1-10.8 13.6-13.5 21.9l-29.6 88.8c-2.9 8.6-.6 18.1 5.8 24.6s15.9 8.7 24.6 5.8l88.8-29.6c8.2-2.7 15.7-7.4 21.9-13.5L437.7 172.3 339.7 74.3 172.4 241.7zM96 64C43 64 0 107 0 160L0 416c0 53 43 96 96 96l256 0c53 0 96-43 96-96l0-96c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 96c0 17.7-14.3 32-32 32L96 448c-17.7 0-32-14.3-32-32l0-256c0-17.7 14.3-32 32-32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L96 64z"/>
                         </svg>
                         <span>Chart (.aff)</span>
@@ -338,7 +338,7 @@
                       <button
                         type="button"
                         @click.stop="openEditModal(selected, d.ratingClass)"
-                        class="rounded-lg bg-[#3f3c68]/50 hover:bg-[#f768dd] hover:text-[#0c0c22] px-2.5 py-1 text-xs font-bold text-[#fffafa] transition-colors cursor-pointer shadow-sm"
+                        class="rounded-lg bg-lav/50 hover:bg-text hover:text-bg px-2.5 py-1 text-xs font-bold text-text transition-colors cursor-pointer shadow-sm"
                       >
                         Edit Constant
                       </button>
@@ -363,12 +363,12 @@
           type="button"
           aria-label="Close"
           @click="lightboxBg = null"
-          class="fixed top-[22px] right-[26px] z-[51] flex size-[38px] items-center justify-center rounded-xl bg-[#1e203a] hover:bg-[#3f3c68] text-white transition-colors cursor-pointer"
+          class="fixed top-[22px] right-[26px] z-[51] flex size-[38px] items-center justify-center rounded-xl bg-card-alt hover:bg-lav text-white transition-colors cursor-pointer"
         >
           ✕
         </button>
         <div
-          class="aspect-square w-[min(74vw,560px)] rounded-[22px] bg-cover bg-center shadow-[0_24px_64px_-16px_rgba(0,0,0,.6)] border border-white/10 overflow-hidden"
+          class="aspect-square w-[min(74vw,560px)] rounded-[22px] bg-cover bg-center  border border-line overflow-hidden"
           :style="{ background: lightboxBg }"
         />
       </div>
@@ -381,20 +381,20 @@
         class="fixed inset-0 z-50 flex items-center justify-center bg-[#06060f]/85 p-5 backdrop-blur-[3px] animate-in fade-in duration-150"
         @click.self="editingSong = null"
       >
-        <div class="max-h-[calc(100vh-40px)] w-full max-w-[440px] overflow-y-auto rounded-[24px] bg-[#1a1d32] px-6 py-[22px] border border-[#16133e] text-[#fffafa] shadow-2xl">
+        <div class="max-h-[calc(100vh-40px)] w-full max-w-[440px] overflow-y-auto rounded-[24px] bg-card px-6 py-[22px] border border-line text-text shadow-2xl">
           <div class="mb-0.5 flex items-center gap-2.5">
-            <h2 class="flex-1 text-[17px] font-bold font-brand">Tune Chart Constant</h2>
+            <h2 class="flex-1 text-[17px] font-bold ">Tune Chart Constant</h2>
             <button
               type="button"
               aria-label="Close"
               @click="editingSong = null"
-              class="flex size-6 flex-none items-center justify-center rounded-[7px] border border-[#3f3c68] bg-[#1e203a] text-sm hover:border-[#fffafa] text-[#9a99a8] hover:text-[#fffafa] transition-colors cursor-pointer"
+              class="flex size-6 flex-none items-center justify-center rounded-[7px] border border-line bg-card-alt text-sm hover:border-text text-muted hover:text-text transition-colors cursor-pointer"
             >
               ✕
             </button>
           </div>
-          <p class="mb-3.5 text-xs text-[#9a99a8]">
-            Mengubah rating level & constant untuk chart song <span class="font-bold text-[#f768dd] font-mono">{{ editingSong.id }}</span>. Perubahan langsung disimpan ke server songlist.
+          <p class="mb-3.5 text-xs text-muted">
+            Mengubah rating level & constant untuk chart song <span class="font-bold text-text font-mono">{{ editingSong.id }}</span>. Perubahan langsung disimpan ke server songlist.
           </p>
 
           <!-- Difficulty Tab Selector -->
@@ -408,7 +408,7 @@
                 'px-3 py-1 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border',
                 selectedRatingClass === d.ratingClass
                   ? 'bg-white text-slate-900 border-white shadow-md'
-                  : 'bg-[#1e203a] text-[#9a99a8] border-[#3f3c68]/30 hover:text-white'
+                  : 'bg-card-alt text-muted border-line hover:text-white'
               ]"
             >
               {{ getDiffCode(d.ratingClass) }}
@@ -418,7 +418,7 @@
           <!-- Edit Inputs -->
           <div class="space-y-3">
             <div>
-              <label class="block text-[10.5px] font-bold tracking-[0.08em] text-[#9a99a8] uppercase mb-1">
+              <label class="block text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase mb-1">
                 Base Rating (Display Level)
               </label>
               <input
@@ -426,7 +426,7 @@
                 type="number"
                 min="1"
                 max="20"
-                class="w-full rounded-xl bg-[#0c0c22] px-3 py-2 text-sm text-[#fffafa] border border-[#3f3c68]/40 focus:border-[#f768dd] focus:outline-none"
+                class="w-full rounded-xl bg-bg px-3 py-2 text-sm text-text border border-line focus:border-lav focus:outline-none"
               />
             </div>
 
@@ -435,15 +435,15 @@
                 id="editPlus"
                 v-model="diffForm.ratingPlus"
                 type="checkbox"
-                class="rounded border-[#3f3c68] bg-[#0c0c22] text-[#f768dd] focus:ring-0 cursor-pointer h-4 w-4"
+                class="rounded border-line bg-bg text-text focus:ring-0 cursor-pointer h-4 w-4"
               />
-              <label for="editPlus" class="text-xs font-bold text-[#fffafa] cursor-pointer">
+              <label for="editPlus" class="text-xs font-bold text-text cursor-pointer">
                 Rating Plus ('+') e.g. 9+, 10+, 11+
               </label>
             </div>
 
             <div>
-              <label class="block text-[10.5px] font-bold tracking-[0.08em] text-[#9a99a8] uppercase mb-1">
+              <label class="block text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase mb-1">
                 Internal Chart Constant (e.g. 9.6, 10.8, 11.4)
               </label>
               <input
@@ -452,29 +452,29 @@
                 step="0.1"
                 min="1"
                 max="25"
-                class="w-full rounded-xl bg-[#0c0c22] px-3 py-2 text-sm text-[#ffd76a] font-mono font-bold border border-[#3f3c68]/40 focus:border-[#f768dd] focus:outline-none"
+                class="w-full rounded-xl bg-bg px-3 py-2 text-sm text-warn font-mono font-bold border border-line focus:border-lav focus:outline-none"
               />
             </div>
 
-            <div class="rounded-xl bg-[#101222] p-2.5 border border-[#3f3c68]/30 text-xs text-[#acff82] flex items-center gap-1.5">
+            <div class="rounded-xl bg-[#101222] p-2.5 border border-line text-xs text-prs flex items-center gap-1.5">
               <!-- FontAwesome fa-bolt -->
-              <svg class="size-3 text-[#acff82] shrink-0" viewBox="0 0 384 512" fill="currentColor">
+              <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
                 <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
               </svg>
               <span>Otomatis sinkron ke server VPS (celest-server) & trigger client Hot Reload.</span>
             </div>
           </div>
 
-          <div v-if="saveError" class="mt-3 text-xs text-[#e14763] font-semibold">
+          <div v-if="saveError" class="mt-3 text-xs text-byd font-semibold">
             {{ saveError }}
           </div>
 
           <!-- Actions -->
-          <div class="mt-5 flex items-center justify-end gap-2 border-t border-dashed border-[#0c0c22] pt-3.5">
+          <div class="mt-5 flex items-center justify-end gap-2 border-t border-dashed border-bg pt-3.5">
             <button
               type="button"
               @click="editingSong = null"
-              class="rounded-[11px] bg-[#1e203a] px-3.5 py-2 text-[12.5px] font-semibold text-[#9a99a8] hover:bg-[#0c0c22] transition-colors cursor-pointer"
+              class="rounded-[11px] bg-card-alt px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:bg-bg transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -482,7 +482,7 @@
               type="button"
               :disabled="saving"
               @click="saveChartConstant"
-              class="rounded-[11px] bg-[#f768dd] px-4 py-2 text-[12.5px] font-bold text-[#0c0c22] hover:bg-[#f768dd]/90 transition-colors cursor-pointer disabled:opacity-50"
+              class="rounded-[11px] bg-text px-4 py-2 text-[12.5px] font-bold text-bg hover:bg-text/90 transition-colors cursor-pointer disabled:opacity-50"
             >
               {{ saving ? 'Saving…' : 'Save Constant' }}
             </button>
@@ -498,19 +498,19 @@
         class="fixed inset-0 z-50 flex items-center justify-center bg-[#06060f]/85 p-4 backdrop-blur-[3px] animate-in fade-in duration-150"
         @click.self="closeAffModal"
       >
-        <div class="flex flex-col h-[90vh] max-h-[850px] w-full max-w-[840px] rounded-[24px] bg-[#1a1d32] border border-[#16133e] text-[#fffafa] shadow-2xl overflow-hidden">
+        <div class="flex flex-col h-[90vh] max-h-[850px] w-full max-w-[840px] rounded-[24px] bg-card border border-line text-text shadow-2xl overflow-hidden">
           <!-- Modal Header -->
-          <div class="flex items-center justify-between border-b border-[#0c0c22] px-6 py-4 bg-[#141628]">
+          <div class="flex items-center justify-between border-b border-bg px-6 py-4 bg-[#141628]">
             <div class="flex items-center gap-3">
-              <span class="rounded-lg bg-[#0c0c22] px-2.5 py-1 text-xs font-mono font-bold text-[#f768dd] border border-[#3f3c68]/30">
+              <span class="rounded-lg bg-bg px-2.5 py-1 text-xs font-mono font-bold text-text border border-line">
                 {{ getDiffCode(selectedAffRc) }} · {{ selectedAffRc }}.aff
               </span>
               <div>
-                <h2 class="text-base font-bold font-brand text-[#fffafa]">
+                <h2 class="text-base font-bold  text-text">
                   {{ editingAffSong.title }}
                 </h2>
-                <div class="flex items-center gap-2 text-xs text-[#9a99a8]">
-                  <span>Song ID: <span class="font-mono text-[#ffd76a]">{{ editingAffSong.id }}</span></span>
+                <div class="flex items-center gap-2 text-xs text-muted">
+                  <span>Song ID: <span class="font-mono text-warn">{{ editingAffSong.id }}</span></span>
                 </div>
               </div>
             </div>
@@ -518,7 +518,7 @@
               <button
                 type="button"
                 @click="copyAffToClipboard"
-                class="rounded-lg bg-[#1e203a] hover:bg-[#3f3c68] px-2.5 py-1 text-xs font-semibold text-[#fffafa] transition-colors cursor-pointer border border-[#3f3c68]/40"
+                class="rounded-lg bg-card-alt hover:bg-lav px-2.5 py-1 text-xs font-semibold text-text transition-colors cursor-pointer border border-line"
                 title="Copy AFF content"
               >
                 {{ copied ? 'Copied!' : 'Copy' }}
@@ -526,7 +526,7 @@
               <button
                 type="button"
                 @click="downloadAffFile"
-                class="rounded-lg bg-[#1e203a] hover:bg-[#3f3c68] px-2.5 py-1 text-xs font-semibold text-[#fffafa] transition-colors cursor-pointer border border-[#3f3c68]/40"
+                class="rounded-lg bg-card-alt hover:bg-lav px-2.5 py-1 text-xs font-semibold text-text transition-colors cursor-pointer border border-line"
                 title="Download .aff file"
               >
                 Download
@@ -535,7 +535,7 @@
                 type="button"
                 aria-label="Close"
                 @click="closeAffModal"
-                class="flex size-7 items-center justify-center rounded-[8px] border border-[#3f3c68] bg-[#1e203a] text-sm hover:border-[#fffafa] text-[#9a99a8] hover:text-[#fffafa] transition-colors cursor-pointer"
+                class="flex size-7 items-center justify-center rounded-[8px] border border-line bg-card-alt text-sm hover:border-text text-muted hover:text-text transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -543,8 +543,8 @@
           </div>
 
           <!-- Difficulty switcher inside modal -->
-          <div class="flex items-center gap-2 px-6 py-2.5 bg-[#101222] border-b border-[#0c0c22]">
-            <span class="text-xs text-[#6f6e80] font-bold">DIFFICULTY:</span>
+          <div class="flex items-center gap-2 px-6 py-2.5 bg-[#101222] border-b border-bg">
+            <span class="text-xs text-dim font-bold">DIFFICULTY:</span>
             <button
               v-for="d in editingAffSong.difficulties"
               :key="d.ratingClass"
@@ -554,12 +554,12 @@
                 'px-2.5 py-0.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer border',
                 selectedAffRc === d.ratingClass
                   ? 'bg-white text-slate-900 border-white shadow-sm'
-                  : 'bg-[#1e203a] text-[#9a99a8] border-[#3f3c68]/30 hover:text-white'
+                  : 'bg-card-alt text-muted border-line hover:text-white'
               ]"
             >
               {{ getDiffCode(d.ratingClass) }}
             </button>
-            <div class="ml-auto text-xs text-[#9a99a8] font-mono">
+            <div class="ml-auto text-xs text-muted font-mono">
               {{ affLineCount }} lines · {{ affNoteCount }} approx notes · {{ (affContent.length / 1024).toFixed(1) }} KB
             </div>
           </div>
@@ -567,34 +567,34 @@
           <!-- Editor Body -->
           <div class="flex-1 relative overflow-hidden p-4 bg-[#0a0a1a]">
             <div v-if="loadingAff" class="absolute inset-0 flex items-center justify-center bg-[#0a0a1a]/80 backdrop-blur-sm z-10">
-              <span class="text-sm font-semibold text-[#f768dd] animate-pulse">Loading chart file from server…</span>
+              <span class="text-sm font-semibold text-text animate-pulse">Loading chart file from server…</span>
             </div>
             <textarea
               v-model="affContent"
-              class="w-full h-full resize-none rounded-xl bg-[#080816] p-4 text-xs font-mono text-[#fffafa] border border-[#222442] focus:border-[#f768dd] focus:outline-none leading-relaxed"
+              class="w-full h-full resize-none rounded-xl bg-[#080816] p-4 text-xs font-mono text-text border border-[#222442] focus:border-lav focus:outline-none leading-relaxed"
               spellcheck="false"
               placeholder="AudioOffset:0&#10;-&#10;timing(0,180.00,4.00);&#10;..."
             ></textarea>
           </div>
 
           <!-- Modal Footer -->
-          <div class="flex items-center justify-between border-t border-[#0c0c22] px-6 py-3.5 bg-[#141628]">
+          <div class="flex items-center justify-between border-t border-bg px-6 py-3.5 bg-[#141628]">
             <div class="flex items-center gap-2 text-xs">
-              <span class="text-[#acff82] flex items-center gap-1.5 font-semibold">
+              <span class="text-prs flex items-center gap-1.5 font-semibold">
                 <!-- FontAwesome fa-bolt -->
-                <svg class="size-3 text-[#acff82] shrink-0" viewBox="0 0 384 512" fill="currentColor">
+                <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
                   <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
                 </svg>
                 <span>Auto-sync ke VPS (celest-server) & client Hot Reload</span>
               </span>
-              <span v-if="affSaveSuccess" class="text-[#acff82] font-bold ml-2">✓ {{ affSaveSuccess }}</span>
-              <span v-if="affSaveError" class="text-[#e14763] font-bold ml-2">✕ {{ affSaveError }}</span>
+              <span v-if="affSaveSuccess" class="text-prs font-bold ml-2">✓ {{ affSaveSuccess }}</span>
+              <span v-if="affSaveError" class="text-byd font-bold ml-2">✕ {{ affSaveError }}</span>
             </div>
             <div class="flex items-center gap-2">
               <button
                 type="button"
                 @click="closeAffModal"
-                class="rounded-[11px] bg-[#1e203a] px-3.5 py-2 text-[12.5px] font-semibold text-[#9a99a8] hover:bg-[#0c0c22] transition-colors cursor-pointer"
+                class="rounded-[11px] bg-card-alt px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:bg-bg transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -602,14 +602,14 @@
                 type="button"
                 :disabled="savingAff || validatingAff || loadingAff"
                 @click="runChartAudit()"
-                class="rounded-[11px] bg-[#1e203a] hover:bg-[#282a4d] border border-[#3f3c68]/50 px-3.5 py-2 text-[12.5px] font-semibold text-[#fffafa] transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                class="rounded-[11px] bg-card-alt hover:bg-[#282a4d] border border-line px-3.5 py-2 text-[12.5px] font-semibold text-text transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 title="Cek integritas chart terhadap Poin 3, 4, dan 5"
               >
                 <svg v-if="validatingAff" class="size-3 animate-spin text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 <!-- FontAwesome fa-magnifying-glass -->
-                <svg v-else class="size-3 text-[#fffafa]" viewBox="0 0 512 512" fill="currentColor">
+                <svg v-else class="size-3 text-text" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
                 </svg>
                 <span>{{ validatingAff ? 'Memeriksa Poin 3, 4, 5…' : 'Preview Test (Poin 3, 4, 5)' }}</span>
@@ -618,9 +618,9 @@
                 type="button"
                 :disabled="savingAff || validatingAff || loadingAff"
                 @click="handleSaveAndDeploy"
-                class="rounded-[11px] bg-[#acff82] px-4 py-2 text-[12.5px] font-bold text-[#0c0c22] hover:bg-[#acff82]/90 transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                class="rounded-[11px] bg-prs px-4 py-2 text-[12.5px] font-bold text-bg hover:bg-prs/90 transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               >
-                <svg v-if="savingAff" class="size-3 animate-spin text-[#0c0c22]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg v-if="savingAff" class="size-3 animate-spin text-bg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 <span>{{ savingAff ? 'Deploying to VPS…' : 'Save & Deploy to VPS' }}</span>
@@ -639,25 +639,25 @@
       >
         <div class="w-full max-w-2xl rounded-2xl border border-[#222442] bg-[#101222] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden">
           <!-- Header -->
-          <div class="flex items-center justify-between border-b border-[#0c0c22] px-6 py-4 bg-[#141628]">
+          <div class="flex items-center justify-between border-b border-bg px-6 py-4 bg-[#141628]">
             <div>
               <div class="flex items-center gap-2">
                 <!-- FontAwesome fa-shield-halved -->
                 <svg class="size-4 text-[#38bdf8]" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.7 82.8c22 9.3 38.4 31 38.3 57.2c-.5 99.2-41.3 280.7-213.6 363.2c-16.7 8-36.1 8-52.8 0C57.3 420.7 16.5 239.2 16 140c-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.9 1 251.4 0 256 0zm0 66.8V444.8C394 378 431.1 230.1 432 141.4L256 66.8z"/>
                 </svg>
-                <h3 class="text-base font-bold text-[#fffafa]">
+                <h3 class="text-base font-bold text-text">
                   Audit Integritas Chart (Poin 3, 4, 5)
                 </h3>
               </div>
-              <p class="text-xs text-[#9a99a8] mt-0.5">
+              <p class="text-xs text-muted mt-0.5">
                 {{ editingAffSong?.title }} · <span class="font-mono font-bold">{{ getDiffCode(selectedAffRc) }}</span>
               </p>
             </div>
             <button
               type="button"
               @click="showAuditModal = false"
-              class="flex size-7 items-center justify-center rounded-[8px] border border-[#3f3c68] bg-[#1e203a] text-sm text-[#9a99a8] hover:text-[#fffafa] hover:border-[#fffafa] transition-colors cursor-pointer"
+              class="flex size-7 items-center justify-center rounded-[8px] border border-line bg-card-alt text-sm text-muted hover:text-text hover:border-text transition-colors cursor-pointer"
             >
               ✕
             </button>
@@ -667,12 +667,12 @@
           <div :class="[
             'px-6 py-3 border-b text-xs font-semibold flex items-center justify-between',
             auditResult.valid
-              ? 'bg-[#152e20] text-[#acff82] border-[#224430]'
+              ? 'bg-[#152e20] text-prs border-[#224430]'
               : 'bg-[#381622] text-[#ff6880] border-[#552030]'
           ]">
             <div class="flex items-center gap-2">
               <!-- FontAwesome Status Icon -->
-              <svg v-if="auditResult.valid" class="size-4 text-[#acff82] shrink-0" viewBox="0 0 512 512" fill="currentColor">
+              <svg v-if="auditResult.valid" class="size-4 text-prs shrink-0" viewBox="0 0 512 512" fill="currentColor">
                 <path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/>
               </svg>
               <svg v-else class="size-4 text-[#ff6880] shrink-0" viewBox="0 0 512 512" fill="currentColor">
@@ -695,45 +695,45 @@
             <div class="grid grid-cols-3 gap-3">
               <!-- Point 3 -->
               <div class="rounded-xl border border-[#222442] bg-[#0c0d18] p-3 flex flex-col justify-between">
-                <div class="text-[11px] font-bold text-[#9a99a8]">Poin 3: Aff Syntax</div>
+                <div class="text-[11px] font-bold text-muted">Poin 3: Aff Syntax</div>
                 <div class="mt-2 text-xs font-mono font-bold" :class="{
-                  'text-[#acff82]': auditResult.point3.status === 'PASSED',
-                  'text-[#e14763]': auditResult.point3.status === 'FAILED',
+                  'text-prs': auditResult.point3.status === 'PASSED',
+                  'text-byd': auditResult.point3.status === 'FAILED',
                   'text-[#ffc83b]': auditResult.point3.status === 'WARNING',
                 }">
                   [{{ auditResult.point3.status }}]
                 </div>
-                <div class="text-[10.5px] text-[#6f6e80] mt-1 leading-tight">
+                <div class="text-[10.5px] text-dim mt-1 leading-tight">
                   Lanes (-6..10), camera & floats
                 </div>
               </div>
 
               <!-- Point 4 -->
               <div class="rounded-xl border border-[#222442] bg-[#0c0d18] p-3 flex flex-col justify-between">
-                <div class="text-[11px] font-bold text-[#9a99a8]">Poin 4: Anti-Crash</div>
+                <div class="text-[11px] font-bold text-muted">Poin 4: Anti-Crash</div>
                 <div class="mt-2 text-xs font-mono font-bold" :class="{
-                  'text-[#acff82]': auditResult.point4.status === 'PASSED',
-                  'text-[#e14763]': auditResult.point4.status === 'FAILED',
+                  'text-prs': auditResult.point4.status === 'PASSED',
+                  'text-byd': auditResult.point4.status === 'FAILED',
                   'text-[#ffc83b]': auditResult.point4.status === 'WARNING',
                 }">
                   [{{ auditResult.point4.status }}]
                 </div>
-                <div class="text-[10.5px] text-[#6f6e80] mt-1 leading-tight">
+                <div class="text-[10.5px] text-dim mt-1 leading-tight">
                   Zero BPM, Extreme BPM, TG
                 </div>
               </div>
 
               <!-- Point 5 -->
               <div class="rounded-xl border border-[#222442] bg-[#0c0d18] p-3 flex flex-col justify-between">
-                <div class="text-[11px] font-bold text-[#9a99a8]">Poin 5: Duration</div>
+                <div class="text-[11px] font-bold text-muted">Poin 5: Duration</div>
                 <div class="mt-2 text-xs font-mono font-bold" :class="{
-                  'text-[#acff82]': auditResult.point5.status === 'PASSED',
-                  'text-[#e14763]': auditResult.point5.status === 'FAILED',
+                  'text-prs': auditResult.point5.status === 'PASSED',
+                  'text-byd': auditResult.point5.status === 'FAILED',
                   'text-[#ffc83b]': auditResult.point5.status === 'WARNING',
                 }">
                   [{{ auditResult.point5.status }}]
                 </div>
-                <div class="text-[10.5px] text-[#6f6e80] mt-1 leading-tight">
+                <div class="text-[10.5px] text-dim mt-1 leading-tight">
                   0ms Arcs & Holds (div by zero)
                 </div>
               </div>
@@ -741,7 +741,7 @@
 
             <!-- List of Errors -->
             <div v-if="auditResult.has_errors" class="space-y-2">
-              <div class="text-xs font-bold text-[#ff6880] flex items-center gap-1.5 uppercase tracking-wider">
+              <div class="text-xs font-bold text-[#ff6880] flex items-center gap-1.5  ">
                 <!-- FontAwesome fa-circle-xmark -->
                 <svg class="size-3.5 text-[#ff6880]" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z"/>
@@ -770,7 +770,7 @@
 
             <!-- List of Warnings -->
             <div v-if="auditResult.has_warnings" class="space-y-2">
-              <div class="text-xs font-bold text-[#ffc83b] flex items-center gap-1.5 uppercase tracking-wider">
+              <div class="text-xs font-bold text-[#ffc83b] flex items-center gap-1.5  ">
                 <!-- FontAwesome fa-triangle-exclamation -->
                 <svg class="size-3.5 text-[#ffc83b]" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/>
@@ -800,21 +800,21 @@
             <!-- Auto-fix Available Box -->
             <div v-if="auditResult.is_fixable" class="rounded-xl border border-[#224430] bg-[#0c1f14] p-3.5 flex items-center justify-between">
               <div>
-                <div class="text-xs font-bold text-[#acff82] flex items-center gap-1.5">
+                <div class="text-xs font-bold text-prs flex items-center gap-1.5">
                   <!-- FontAwesome fa-bolt -->
-                  <svg class="size-3 text-[#acff82] shrink-0" viewBox="0 0 384 512" fill="currentColor">
+                  <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
                     <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
                   </svg>
                   <span>Perbaikan Otomatis Tersedia ({{ auditResult.total_fixes }} fixes)</span>
                 </div>
-                <div class="text-[11.5px] text-[#9a99a8] mt-0.5">
+                <div class="text-[11.5px] text-muted mt-0.5">
                   Dapat memperbaiki otomatis 0ms arc (+1ms), zero BPM, pembersihan scenecontrol anomali, & normalisasi koma timinggroup.
                 </div>
               </div>
               <button
                 type="button"
                 @click="applyAutoFix"
-                class="rounded-lg bg-[#acff82] px-3 py-1.5 text-xs font-bold text-[#0c0c22] hover:bg-[#acff82]/90 transition-colors cursor-pointer shrink-0 ml-3"
+                class="rounded-lg bg-prs px-3 py-1.5 text-xs font-bold text-bg hover:bg-prs/90 transition-colors cursor-pointer shrink-0 ml-3"
               >
                 Terapkan Auto-Fix
               </button>
@@ -822,12 +822,12 @@
           </div>
 
           <!-- Footer Actions -->
-          <div class="flex items-center justify-between border-t border-[#0c0c22] px-6 py-3.5 bg-[#141628]">
+          <div class="flex items-center justify-between border-t border-bg px-6 py-3.5 bg-[#141628]">
             <div class="flex items-center gap-2">
               <button
                 type="button"
                 @click="showAuditModal = false"
-                class="rounded-[11px] bg-[#1e203a] px-3.5 py-2 text-[12.5px] font-semibold text-[#9a99a8] hover:bg-[#0c0c22] transition-colors cursor-pointer"
+                class="rounded-[11px] bg-card-alt px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:bg-bg transition-colors cursor-pointer"
               >
                 Kembali ke Editor (Fix Manual)
               </button>
@@ -851,10 +851,10 @@
                 type="button"
                 :disabled="savingAff"
                 @click="executeSaveChart({ deployVps: true })"
-                class="rounded-[11px] bg-[#acff82] hover:bg-[#acff82]/90 text-[#0c0c22] px-4 py-2 text-[12.5px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+                class="rounded-[11px] bg-prs hover:bg-prs/90 text-bg px-4 py-2 text-[12.5px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <!-- FontAwesome fa-rocket -->
-                <svg class="size-3.5 text-[#0c0c22]" viewBox="0 0 512 512" fill="currentColor">
+                <svg class="size-3.5 text-bg" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M156.6 384.9L125.7 354c-8.5-8.5-11.5-20.8-7.7-32.2c3-8.9 7-20.5 11.8-33.8L24.2 216.7c-9.2-5.7-15.6-15.1-17.5-25.8s1.6-21.8 9.7-28.8L94.7 90.6c14.6-12.8 36-13.8 51.8-2.5l71.6 51.1 57.6-57.6c59.8-59.8 147.2-76.4 223.7-42.3c6.5 2.9 10.9 9.1 11.4 16.2s-2.8 13.9-8.7 18L438.3 128c-14.7 10.2-22.3 28.2-18.7 45.9c3.9 19.3 17.6 34.9 36.1 41.2l53.9 18.5c6.5 2.2 11.1 7.9 11.9 14.7s-2.7 13.4-8.8 16.9c-76.5 44-165.7 33-228.6-29.9l-57.6 57.6 51.1 71.6c11.3 15.8 10.3 37.2-2.5 51.8l-71.5 78.4c-7 7.7-17.4 11.9-28.1 11.3s-20.6-6.6-26.9-15.3l-71.3-97.8zM48 464c0-26.5 21.5-48 48-48l48 0c0 26.5-21.5 48-48 48l-48 0zm0-80l24 0c0-13.3-10.7-24-24-24l0 24z"/>
                 </svg>
                 <span>Lanjutkan Deploy ke VPS</span>
@@ -864,7 +864,7 @@
                 type="button"
                 :disabled="savingAff"
                 @click="executeSaveChart({ deployVps: true })"
-                class="rounded-[11px] border border-[#e14763]/60 bg-[#2a1018] hover:bg-[#3d1522] text-[#ff8095] px-3.5 py-2 text-[12px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                class="rounded-[11px] border border-byd/60 bg-[#2a1018] hover:bg-[#3d1522] text-[#ff8095] px-3.5 py-2 text-[12px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                 title="Abaikan peringatan dan paksa deploy ke VPS"
               >
                 <!-- FontAwesome fa-triangle-exclamation -->
@@ -886,21 +886,21 @@
         class="fixed inset-0 z-50 flex items-center justify-center bg-[#06060f]/85 p-4 backdrop-blur-[3px] animate-in fade-in duration-150"
         @click.self="viewingSonglistSong = null"
       >
-        <div class="flex flex-col h-[85vh] max-h-[800px] w-full max-w-[760px] rounded-[24px] bg-[#1a1d32] border border-[#16133e] text-[#fffafa] shadow-2xl overflow-hidden">
+        <div class="flex flex-col h-[85vh] max-h-[800px] w-full max-w-[760px] rounded-[24px] bg-card border border-line text-text shadow-2xl overflow-hidden">
           <!-- Modal Header -->
-          <div class="flex items-center justify-between border-b border-[#0c0c22] px-6 py-4 bg-[#141628]">
+          <div class="flex items-center justify-between border-b border-bg px-6 py-4 bg-[#141628]">
             <div class="flex items-center gap-3">
-              <div class="size-10 rounded-xl bg-[#0c0c22] border border-white/10 flex items-center justify-center font-mono font-black text-lg text-[#ffd76a] shadow-inner">
+              <div class="size-10 rounded-xl bg-bg border border-line flex items-center justify-center font-mono font-semibold text-lg text-warn shadow-inner">
                 { }
               </div>
               <div>
-                <h2 class="text-base font-bold font-brand text-white flex items-center gap-2">
+                <h2 class="text-base font-bold  text-white flex items-center gap-2">
                   <span>Songlist Entry JSON</span>
-                  <span class="font-mono text-xs px-2 py-0.5 rounded-md bg-[#ffd76a]/15 text-[#ffd76a] border border-[#ffd76a]/30">
+                  <span class="font-mono text-xs px-2 py-0.5 rounded-md bg-warn/15 text-warn border border-warn/30">
                     {{ viewingSonglistSong.id }}
                   </span>
                 </h2>
-                <p class="text-xs text-[#9a99a8] font-mono">
+                <p class="text-xs text-muted font-mono">
                   {{ viewingSonglistSong.title }} · {{ viewingSonglistSong.artist }}
                 </p>
               </div>
@@ -912,7 +912,7 @@
                 type="button"
                 @click="copySonglistJson"
                 class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm border"
-                :class="copiedJson ? 'bg-emerald-500 text-slate-900 border-emerald-400 font-black' : 'bg-[#1e203a] hover:bg-[#3f3c68] text-white border-white/10'"
+                :class="copiedJson ? 'bg-emerald-500 text-slate-900 border-emerald-400 font-semibold' : 'bg-card-alt hover:bg-lav text-white border-line'"
               >
                 <span v-if="copiedJson">✓ Copied!</span>
                 <template v-else>
@@ -929,7 +929,7 @@
                 type="button"
                 aria-label="Close"
                 @click="viewingSonglistSong = null"
-                class="flex size-7 items-center justify-center rounded-xl border border-[#3f3c68] bg-[#1e203a] text-sm hover:border-[#fffafa] text-[#9a99a8] hover:text-white transition-colors cursor-pointer"
+                class="flex size-7 items-center justify-center rounded-xl border border-line bg-card-alt text-sm hover:border-text text-muted hover:text-white transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -937,32 +937,32 @@
           </div>
 
           <!-- File Source Bar -->
-          <div class="flex items-center justify-between px-6 py-2 bg-[#0e101f] border-b border-[#0c0c22] text-[11px] font-mono text-[#6f6e80]">
+          <div class="flex items-center justify-between px-6 py-2 bg-[#0e101f] border-b border-bg text-[11px] font-mono text-dim">
             <span class="flex items-center gap-1.5">
               <span class="size-2 rounded-full bg-emerald-400" :class="{ 'animate-pulse': loadingSonglistEntry }"></span>
               <span>Source: ArcaeaServerFork/database/songs/songlist</span>
             </span>
-            <span class="text-[#9a99a8]">{{ songlistJsonText.split('\n').length }} lines · {{ songlistJsonText.length }} chars</span>
+            <span class="text-muted">{{ songlistJsonText.split('\n').length }} lines · {{ songlistJsonText.length }} chars</span>
           </div>
 
           <!-- Code Body -->
-          <div class="flex-1 overflow-auto p-4 bg-[#0c0c22] relative">
-            <div v-if="loadingSonglistEntry" class="absolute top-3 right-3 text-[11px] text-[#ffd76a] bg-black/60 px-2 py-0.5 rounded border border-[#ffd76a]/30 flex items-center gap-1.5">
-              <span class="size-1.5 rounded-full bg-[#ffd76a] animate-ping"></span>
+          <div class="flex-1 overflow-auto p-4 bg-bg relative">
+            <div v-if="loadingSonglistEntry" class="absolute top-3 right-3 text-[11px] text-warn bg-black/60 px-2 py-0.5 rounded border border-warn/30 flex items-center gap-1.5">
+              <span class="size-1.5 rounded-full bg-warn "></span>
               <span>Fetching live from disk...</span>
             </div>
-            <pre class="font-mono text-xs leading-relaxed text-[#acff82] select-all whitespace-pre"><code>{{ songlistJsonText }}</code></pre>
+            <pre class="font-mono text-xs leading-relaxed text-prs select-all whitespace-pre"><code>{{ songlistJsonText }}</code></pre>
           </div>
 
           <!-- Modal Footer -->
-          <div class="flex items-center justify-between px-6 py-3 bg-[#141628] border-t border-[#0c0c22] text-xs">
-            <span class="text-[#6f6e80]">
+          <div class="flex items-center justify-between px-6 py-3 bg-[#141628] border-t border-bg text-xs">
+            <span class="text-dim">
               Potongan JSON resmi lagu ini di file database songlist server.
             </span>
             <button
               type="button"
               @click="viewingSonglistSong = null"
-              class="px-4 py-1.5 rounded-xl bg-[#1e203a] hover:bg-[#3f3c68] text-xs font-semibold text-white transition-colors cursor-pointer"
+              class="px-4 py-1.5 rounded-xl bg-card-alt hover:bg-lav text-xs font-semibold text-white transition-colors cursor-pointer"
             >
               Close
             </button>

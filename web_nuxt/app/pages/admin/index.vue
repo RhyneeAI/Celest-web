@@ -1,100 +1,33 @@
 <template>
-  <div class="space-y-6">
-    <!-- Top Welcome -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-[#fffafa] font-brand">Administration Dashboard</h1>
-        <p class="text-sm text-[#9a99a8]">Manage Arcaea official catalog and Celest private server core.</p>
-      </div>
-    </div>
+  <div class="max-w-5xl space-y-8">
+    <h1 class="text-xl font-semibold">Dashboard</h1>
 
-    <!-- Hero Stat Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="rounded-2xl bg-[#1a1d32] p-5 border border-[#16133e] space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#6f6e80]">Official Songs</span>
-        <div class="text-3xl font-extrabold font-mono text-[#fffafa]">{{ stats?.totalSongs || 0 }}</div>
-        <span class="text-[11px] text-[#9a99a8]">Across 63 official packs</span>
+    <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
+      <div v-for="item in totals" :key="item.label" class="px-4 py-3 first:pl-0">
+        <dt class="text-xs text-muted">{{ item.label }}</dt>
+        <dd class="text-2xl font-semibold tabular-nums">{{ item.value }}</dd>
       </div>
+    </dl>
 
-      <div class="rounded-2xl bg-[#1a1d32] p-5 border border-[#16133e] space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#6f6e80]">Total Charts</span>
-        <div class="text-3xl font-extrabold font-mono text-[#f768dd]">{{ stats?.totalCharts || 0 }}</div>
-        <span class="text-[11px] text-[#9a99a8]">PST, PRS, FTR, BYD, ETR, INS</span>
-      </div>
-
-      <div class="rounded-2xl bg-[#1a1d32] p-5 border border-[#16133e] space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#6f6e80]">Server Custom Songs</span>
-        <div class="text-3xl font-extrabold font-mono text-[#acff82]">167</div>
-        <span class="text-[11px] text-[#9a99a8]">Fanmade charts with remote_dl</span>
-      </div>
-
-      <div class="rounded-2xl bg-[#1a1d32] p-5 border border-[#16133e] space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#6f6e80]">Course Mode (Dan)</span>
-        <div class="text-3xl font-extrabold font-mono text-[#03a8e6]">12 Phases</div>
-        <span class="text-[11px] text-[#9a99a8]">Active on ArcaeaServerFork</span>
-      </div>
-    </div>
-
-    <!-- Difficulty Breakdown & Quick Navigation -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Breakdown Card (2 cols) -->
-      <div class="rounded-3xl bg-[#1a1d32] p-6 border border-[#16133e] lg:col-span-2 space-y-4">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-[#6f6e80]">Official Chart Difficulties Breakdown</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div
-            v-for="(count, diff) in stats?.difficultyBreakdown"
-            :key="diff"
-            class="rounded-2xl bg-[#0c0c22] p-3.5 border border-[#3f3c68]/20 flex items-center justify-between"
-          >
-            <div>
-              <span :class="['text-xs font-extrabold', getDiffColor(diff)[0]]">{{ diff }}</span>
-              <span class="text-[11px] text-[#6f6e80] block">{{ getDiffName(diff) }}</span>
-            </div>
-            <div class="text-2xl font-extrabold font-mono text-[#fffafa]">{{ count }}</div>
-          </div>
+    <section class="space-y-2">
+      <h2 class="text-sm font-semibold">Official charts by difficulty</h2>
+      <dl class="flex flex-wrap gap-x-8 gap-y-2">
+        <div v-for="(count, diff) in stats?.difficultyBreakdown" :key="diff" :title="getDiffName(String(diff))">
+          <dt class="text-xs font-semibold" :class="getDiffColor(String(diff))[0]">{{ diff }}</dt>
+          <dd class="text-lg font-semibold tabular-nums">{{ count }}</dd>
         </div>
+      </dl>
+    </section>
 
-        <!-- Quick Access Shortcuts -->
-        <div class="border-t border-[#3f3c68]/20 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <NuxtLink
-            to="/admin/songs"
-            class="rounded-xl bg-[#16133e] p-3 text-center text-xs font-semibold text-[#fffafa] hover:bg-[#1e203a] transition-colors"
-          >
-            Manage Songs & Charts →
-          </NuxtLink>
-          <NuxtLink
-            to="/admin/unofficial"
-            class="rounded-xl bg-[#16133e] p-3 text-center text-xs font-semibold text-[#fffafa] hover:bg-[#1e203a] transition-colors"
-          >
-            Custom Charts (.aff) →
-          </NuxtLink>
-          <NuxtLink
-            to="/admin/store"
-            class="rounded-xl bg-[#16133e] p-3 text-center text-xs font-semibold text-[#fffafa] hover:bg-[#1e203a] transition-colors"
-          >
-            Constants & Store →
-          </NuxtLink>
-        </div>
-      </div>
-
-      <!-- Recently Added Songs (1 col) -->
-      <div class="rounded-3xl bg-[#1a1d32] p-6 border border-[#16133e] space-y-3">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-[#6f6e80]">Recently Released Songs</h2>
-        <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
-          <div
-            v-for="s in stats?.recentSongs"
-            :key="s.id"
-            class="flex items-center justify-between rounded-xl bg-[#0c0c22] p-2.5 text-xs border border-[#3f3c68]/20"
-          >
-            <div class="min-w-0 pr-2">
-              <div class="truncate font-semibold text-[#fffafa]">{{ s.title }}</div>
-              <div class="text-[11px] text-[#6f6e80] truncate">{{ s.artist }}</div>
-            </div>
-            <span class="font-mono text-[11px] text-[#9a99a8] shrink-0">{{ s.releasedAt }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <section class="space-y-2">
+      <h2 class="text-sm font-semibold">Recently released</h2>
+      <ul class="divide-y divide-line border-y border-line">
+        <li v-for="s in stats?.recentSongs" :key="s.id" class="flex items-baseline gap-3 py-2 text-sm">
+          <span class="min-w-0 flex-1 truncate">{{ s.title }} <span class="text-muted">{{ s.artist }}</span></span>
+          <span class="shrink-0 text-xs tabular-nums text-dim">{{ s.releasedAt }}</span>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>
 
@@ -108,6 +41,13 @@ definePageMeta({
 });
 
 const { data: stats } = await useFetch('/api/admin/stats');
+const { data: server } = await useFetch<{ total: number }>('/api/celest/songs');
+
+const totals = computed(() => [
+  { label: 'Official songs', value: stats.value?.totalSongs ?? 0 },
+  { label: 'Official charts', value: stats.value?.totalCharts ?? 0 },
+  { label: 'Server songs', value: server.value?.total ?? 0 },
+]);
 
 function getDiffColor(diff: string) {
   return DIFFICULTY_COLOR[diff as DifficultyCode] || ['text-gray-400', 'bg-gray-400'];

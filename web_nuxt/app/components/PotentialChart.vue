@@ -1,23 +1,23 @@
 <template>
-  <div class="rounded-2xl bg-[#1a1d32] border border-[#16133e] shadow-xl p-4 sm:p-5 space-y-4">
+  <div class="rounded-2xl bg-card border border-line shadow-xl p-4 sm:p-5 space-y-4">
     <!-- Header: Title, Metric Summary & Time Filter Tabs -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <!-- Title & Current Potential Metric -->
       <div class="space-y-1">
         <div class="flex items-baseline gap-3">
-          <span class="font-mono font-black text-2xl sm:text-3xl tracking-tight text-[#fffafa]">
+          <span class="font-mono font-semibold text-2xl sm:text-3xl tracking-tight text-text">
             {{ currentDisplayPtt.toFixed(3) }}
           </span>
 
           <!-- Delta Change Badge in Period -->
           <span
             :class="[
-              'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-black border transition-all',
+              'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold border transition-all',
               deltaChange > 0
-                ? 'bg-[#acff82]/15 text-[#acff82] border-[#acff82]/30 shadow-[0_0_12px_rgba(172,255,130,0.2)]'
+                ? 'bg-prs/15 text-prs border-prs/30 '
                 : deltaChange < 0
-                  ? 'bg-[#e14763]/15 text-[#e14763] border-[#e14763]/30 shadow-[0_0_12px_rgba(225,71,99,0.2)]'
-                  : 'bg-[#3f3c68]/30 text-[#9a99a8] border-[#3f3c68]/50'
+                  ? 'bg-byd/15 text-byd border-byd/30 '
+                  : 'bg-lav/30 text-muted border-line'
             ]"
             :title="`Net change over ${activeFilterLabel}: ${deltaChange >= 0 ? '+' : ''}${deltaChange.toFixed(3)} PTT`"
           >
@@ -28,17 +28,17 @@
       </div>
 
       <!-- Time Filter Tab Buttons (1D, 3D, 1W, 1M, 3M, 1Y) -->
-      <div class="flex items-center gap-1 bg-[#0c0c22] p-1 rounded-xl border border-[#3f3c68]/40 self-start sm:self-auto overflow-x-auto max-w-full">
+      <div class="flex items-center gap-1 bg-bg p-1 rounded-xl border border-line self-start sm:self-auto overflow-x-auto max-w-full">
         <button
           v-for="f in timeFilters"
           :key="f.key"
           type="button"
           @click="activeFilter = f.key"
           :class="[
-            'px-2.5 py-1 rounded-lg text-xs font-brand font-bold transition-all shrink-0 cursor-pointer',
+            'px-2.5 py-1 rounded-lg text-xs  font-bold transition-all shrink-0 cursor-pointer',
             activeFilter === f.key
-              ? 'bg-[#f768dd] text-[#0c0c22] shadow-md shadow-[#f768dd]/20'
-              : 'text-[#9a99a8] hover:text-[#fffafa] hover:bg-[#16133e]'
+              ? 'bg-text text-bg shadow-md /20'
+              : 'text-muted hover:text-text hover:bg-violet'
           ]"
         >
           {{ f.label }}
@@ -47,11 +47,11 @@
     </div>
 
     <!-- Range Statistics Banner: Min, Max, Records Count -->
-    <div class="flex items-center justify-between text-[11px] font-mono text-[#9a99a8] bg-[#0c0c22]/60 px-3 py-1.5 rounded-xl border border-[#16133e]">
+    <div class="flex items-center justify-between text-[11px] font-mono text-muted bg-bg/60 px-3 py-1.5 rounded-xl border border-line">
       <div class="flex items-center gap-3">
-        <span>Period Min: <b class="text-[#fffafa]">{{ minRangePtt.toFixed(3) }}</b></span>
-        <span class="text-[#3f3c68]">·</span>
-        <span>Period Max: <b class="text-[#ffd76a]">{{ maxRangePtt.toFixed(3) }}</b></span>
+        <span>Period Min: <b class="text-text">{{ minRangePtt.toFixed(3) }}</b></span>
+        <span class="text-lav">·</span>
+        <span>Period Max: <b class="text-warn">{{ maxRangePtt.toFixed(3) }}</b></span>
       </div>
     </div>
 
@@ -86,7 +86,7 @@
         </defs>
 
         <!-- Horizontal Background Grid Lines & Y-Axis Labels -->
-        <g class="text-[9px] font-mono fill-[#6f6e80]">
+        <g class="text-[9px] font-mono fill-dim">
           <!-- Max Grid Line -->
           <line
             :x1="padLeft"
@@ -155,7 +155,7 @@
             :cx="p.x"
             :cy="p.y"
             r="3"
-            class="fill-[#fffafa] stroke-[#0c0c22] stroke-[1.5]"
+            class="fill-text stroke-bg stroke-[1.5]"
           />
         </g>
 
@@ -167,7 +167,7 @@
             r="6"
             fill="#f768dd"
             opacity="0.4"
-            class="animate-ping"
+            class=""
           />
           <circle
             :cx="latestPlotPoint.x"
@@ -211,7 +211,7 @@
         </g>
 
         <!-- X-Axis Date Range Labels at Bottom -->
-        <g class="text-[9px] font-mono fill-[#6f6e80]">
+        <g class="text-[9px] font-mono fill-dim">
           <text :x="padLeft" :y="166" text-anchor="start">
             {{ formatXLabel(windowStartTime) }}
           </text>
@@ -227,22 +227,22 @@
       <!-- Floating Hover Tooltip -->
       <div
         v-if="hoveredPoint"
-        class="pointer-events-none absolute z-20 rounded-xl bg-[#0c0c22]/95 backdrop-blur-md px-3 py-2 text-xs font-sans text-white border border-[#f768dd]/50 shadow-2xl transition-transform"
+        class="pointer-events-none absolute z-20 rounded-xl bg-bg/95 backdrop-blur-md px-3 py-2 text-xs font-sans text-white border border-lav shadow-2xl transition-transform"
         :style="{
           left: `${tooltipLeft}%`,
           top: `${tooltipTop}%`,
           transform: tooltipTransform,
         }"
       >
-        <div class="flex items-center gap-1.5 text-[10px] font-mono text-[#9a99a8]">
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#f768dd]"></span>
+        <div class="flex items-center gap-1.5 text-[10px] font-mono text-muted">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-text"></span>
           <span>{{ formatTooltipDate(hoveredPoint.time) }}</span>
         </div>
         <div class="mt-0.5 flex items-baseline gap-2">
-          <span class="font-mono font-black text-base text-[#ffd76a]">
+          <span class="font-mono font-semibold text-base text-warn">
             {{ hoveredPoint.ratingPtt.toFixed(3) }}
           </span>
-          <span class="font-brand text-[10px] uppercase font-bold text-[#f768dd]">PTT</span>
+          <span class=" text-[10px] uppercase font-bold text-text">PTT</span>
         </div>
       </div>
     </div>

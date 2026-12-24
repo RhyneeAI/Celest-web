@@ -1,140 +1,60 @@
 <template>
   <div v-if="song" class="space-y-6">
-    <!-- Back Button & Actions -->
-    <div class="flex items-center justify-between">
-      <NuxtLink to="/" class="flex items-center gap-1.5 text-xs font-semibold text-[#9a99a8] hover:text-[#fffafa] transition-colors">
-        <span>← All Songs</span>
-      </NuxtLink>
-      <div class="flex items-center gap-2">
-        <!-- Download Server Package Zip (if hosted on server) -->
-        <a
-          v-if="song.hasServerPackage"
-          :href="`/api/songs/${song.slug}/download`"
-          download
-          class="rounded-xl bg-[#acff82]/15 text-[#acff82] hover:bg-[#acff82]/25 border border-[#acff82]/40 px-3 py-1.5 text-xs font-bold font-brand transition-colors flex items-center gap-1.5 shadow-sm"
-          title="Download Complete Server Chart Package (.zip)"
-        >
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>Package (.zip)</span>
-        </a>
+    <NuxtLink to="/" class="text-sm text-muted hover:text-text">← Songs</NuxtLink>
 
-        <a
-          :href="fandomWikiUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="rounded-xl bg-[#1e203a] px-3 py-1.5 text-xs font-semibold text-[#03a8e6] hover:bg-[#1e203a]/80 border border-[#03a8e6]/30 transition-colors flex items-center gap-1"
-          title="Open Arcaea Fandom Wiki"
-        >
-          <span>Arcaea Wiki</span>
-          <span>↗</span>
-        </a>
-        <NuxtLink
-          :to="`/calculator`"
-          class="rounded-xl bg-[#16133e] px-3 py-1.5 text-xs font-semibold text-[#f768dd] hover:bg-[#16133e]/80 border border-[#f768dd]/20 transition-colors"
-        >
-          Open in Calculator ↗
-        </NuxtLink>
-      </div>
-    </div>
-
-    <!-- Song Header Banner Card -->
-    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 rounded-3xl bg-[#1a1d32] p-6 border border-[#16133e]">
-      <!-- Jacket Artwork -->
-      <div
-        class="h-40 w-40 sm:h-48 sm:w-48 rounded-2xl shadow-xl shrink-0 flex items-center justify-center font-bold text-2xl font-brand text-white/80 select-none relative overflow-hidden bg-[#0c0c22] border border-white/10"
-        :style="{ background: jacketGradient(song.slug) }"
-      >
+    <header class="flex flex-col gap-5 sm:flex-row">
+      <div class="relative h-40 w-40 shrink-0 overflow-hidden rounded-md sm:h-52 sm:w-52" :style="{ background: jacketGradient(song.slug) }">
         <img
           :src="`/api/jacket/${song.slug}`"
-          :alt="song.title"
+          alt=""
           class="absolute inset-0 h-full w-full object-cover"
-          @error="(e: Event) => (e.target as HTMLElement).style.display = 'none'"
+          @error="(e: Event) => ((e.target as HTMLElement).style.display = 'none')"
         />
-        <span class="text-white/30 select-none">{{ song.title.slice(0, 3).toUpperCase() }}</span>
       </div>
-
-      <!-- Info Meta -->
-      <div class="flex-1 text-center sm:text-left space-y-3 min-w-0">
+      <div class="min-w-0 flex-1 space-y-4">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold font-brand text-[#fffafa] tracking-tight leading-snug break-words">
-            {{ song.title }}
-          </h1>
-          <p class="text-base text-[#f768dd] font-medium mt-1">{{ song.artist }}</p>
+          <h1 class="break-words text-2xl font-semibold leading-tight sm:text-3xl">{{ song.title }}</h1>
+          <p class="mt-1 text-muted">{{ song.artist }}</p>
         </div>
-
-        <!-- Metadata Information Row -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs border-t border-[#3f3c68]/30">
-          <div>
-            <span class="text-[#6f6e80] block text-[11px]">Pack</span>
-            <span class="font-semibold text-[#fffafa] truncate block">{{ song.packName || 'Memory Archive (Single)' }}</span>
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+          <div v-for="[label, value] in meta" :key="label" class="min-w-0">
+            <dt class="text-xs text-dim">{{ label }}</dt>
+            <dd class="break-words">{{ value }}</dd>
           </div>
-          <div>
-            <span class="text-[#6f6e80] block text-[11px]">BPM</span>
-            <span class="font-semibold text-[#fffafa]">{{ song.bpm || '—' }}</span>
-          </div>
-          <div>
-            <span class="text-[#6f6e80] block text-[11px]">Length</span>
-            <span class="font-semibold text-[#fffafa]">{{ formatLength(song.length) }}</span>
-          </div>
-          <div>
-            <span class="text-[#6f6e80] block text-[11px]">Side</span>
-            <span class="font-semibold text-[#fffafa]">{{ formatSide(song.side) }}</span>
-          </div>
-          <div>
-            <span class="text-[#6f6e80] block text-[11px]">Released</span>
-            <span class="font-semibold text-[#fffafa]">{{ song.releasedAt || '—' }}</span>
-          </div>
-          <div>
-            <span class="text-[#6f6e80] block text-[11px]">Version</span>
-            <span class="font-semibold text-[#fffafa]">{{ song.version || '—' }}</span>
-          </div>
-          <div class="col-span-2 sm:col-span-2">
-            <span class="text-[#6f6e80] block text-[11px]">Composer</span>
-            <span class="font-semibold text-[#fffafa] truncate block">{{ song.composer || song.artist || '—' }}</span>
-          </div>
+        </dl>
+        <div class="flex flex-wrap gap-2 text-[13px] font-semibold">
+          <NuxtLink to="/calculator" class="rounded-md bg-text px-3 py-1.5 text-bg hover:bg-text/90">Calculator</NuxtLink>
+          <a v-if="song.hasServerPackage" :href="`/api/songs/${song.slug}/download`" download class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Download package (.zip)</a>
+          <a :href="fandomWikiUrl" target="_blank" rel="noopener noreferrer" class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Arcaea Wiki ↗</a>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Charts / Difficulties Section -->
-    <div class="space-y-3">
-      <h2 class="text-xs font-bold uppercase tracking-widest text-[#6f6e80] px-1">Chart Difficulties ({{ charts.length }})</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div
-          v-for="c in charts"
-          :key="c.difficulty"
-          class="rounded-2xl bg-[#1a1d32] p-4 border border-[#3f3c68]/30 hover:border-[#f768dd]/50 transition-colors flex flex-col justify-between space-y-3"
-        >
-          <div class="flex items-center justify-between">
-            <span :class="['px-2.5 py-1 rounded-xl text-xs font-extrabold', getDiffColor(c.difficulty)[1], 'text-[#0c0c22]']">
-              {{ c.difficulty }}
-            </span>
-            <div class="text-right">
-              <span class="text-xl font-extrabold text-[#fffafa]">{{ c.level }}</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5 text-xs border-t border-[#3f3c68]/20 pt-2.5">
-            <div class="flex justify-between">
-              <span class="text-[#6f6e80]">Chart Constant</span>
-              <span class="font-mono font-bold text-[#acff82] text-sm">
-                {{ c.constant ? c.constant.toFixed(1) : '—' }}
-              </span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-[#6f6e80]">Total Notes</span>
-              <span class="font-mono text-[#fffafa]">{{ c.noteCount ? c.noteCount.toLocaleString() : '—' }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-[#6f6e80]">Charter</span>
-              <span class="text-[#9a99a8] truncate max-w-[140px] text-right">{{ c.chartDesigner || '—' }}</span>
-            </div>
-          </div>
-        </div>
+    <section class="min-w-0">
+      <h2 class="mb-2 text-sm font-semibold">Charts</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[520px] text-sm">
+          <thead class="text-left text-xs text-dim">
+            <tr class="border-b border-line">
+              <th class="py-2 pr-4 font-normal">Difficulty</th>
+              <th class="py-2 pr-4 text-right font-normal">Level</th>
+              <th class="py-2 pr-4 text-right font-normal">Constant</th>
+              <th class="py-2 pr-4 text-right font-normal">Notes</th>
+              <th class="py-2 font-normal">Charter</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr v-for="c in charts" :key="c.difficulty">
+              <td class="py-2.5 pr-4 font-semibold" :class="getDiffColor(c.difficulty)[0]">{{ c.difficulty }}</td>
+              <td class="py-2.5 pr-4 text-right text-lg font-semibold tabular-nums">{{ c.level }}</td>
+              <td class="py-2.5 pr-4 text-right tabular-nums">{{ c.constant ? Number(c.constant).toFixed(1) : '—' }}</td>
+              <td class="py-2.5 pr-4 text-right tabular-nums text-muted">{{ c.noteCount ? c.noteCount.toLocaleString('en-US') : '—' }}</td>
+              <td class="py-2.5 text-muted">{{ c.chartDesigner || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
@@ -159,6 +79,19 @@ const fandomWikiUrl = computed(() => {
 function getDiffColor(diff: string) {
   return DIFFICULTY_COLOR[diff as DifficultyCode] || ['text-gray-400', 'bg-gray-400'];
 }
+
+const meta = computed(() => {
+  const s: any = song.value ?? {};
+  return [
+    ['Pack', s.packName || 'Memory Archive (Single)'],
+    ['BPM', s.bpm || '—'],
+    ['Length', formatLength(s.length)],
+    ['Side', formatSide(s.side)],
+    ['Released', s.releasedAt || '—'],
+    ['Version', s.version || '—'],
+    ['Composer', s.composer || s.artist || '—'],
+  ];
+});
 
 function formatSide(val: string | null | undefined) {
   if (!val) return '—';

@@ -16,7 +16,16 @@ export default {
         brand: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
+      borderRadius: {
+        xl: '0.5rem',
+        '2xl': '0.5rem',
+        '3xl': '0.625rem',
+      },
+      boxShadow: {
+        sm: 'none', DEFAULT: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none', inner: 'none',
+      },
       colors: {
+        line: '#262a45',
         bg: '#0c0c22',
         text: '#fffafa',
         card: '#1a1d32',

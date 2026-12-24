@@ -48,7 +48,7 @@
         text-anchor="middle"
         dominant-baseline="central"
         fill="#ffffff"
-        class="select-none pointer-events-none font-brand font-black"
+        class="select-none pointer-events-none  font-semibold"
         :font-size="letter === 'PM' ? 9.5 : 12"
         style="filter: drop-shadow(0px 1px 2px rgba(0,0,0,0.85)); font-weight: 900;"
       >

@@ -4,14 +4,14 @@
     <button
       type="button"
       :class="[
-        'text-[11px] font-brand font-black uppercase tracking-wider transition-all duration-150',
+        'text-[11px]  font-semibold   transition-all duration-150',
         labelColorClass,
-        type === 'pure' ? 'cursor-pointer hover:scale-105 active:scale-95' : 'cursor-default'
+        type === 'pure' ? 'cursor-pointer  ' : 'cursor-default'
       ]"
       @click="type === 'pure' ? toggleShiny() : null"
       :title="type === 'pure' ? (isShiny ? 'Click to show Total Pure' : 'Click to show Shiny Pure') : undefined"
     >
-      <span v-if="type === 'pure' && isShiny" class="inline-flex items-center gap-1 text-[#ffd76a] drop-shadow-[0_0_8px_rgba(255,215,106,0.6)]">
+      <span v-if="type === 'pure' && isShiny" class="inline-flex items-center gap-1 text-warn drop-shadow-[0_0_8px_rgba(255,215,106,0.6)]">
         <span>SHINY</span>
         <span class="text-[9px]">★</span>
       </span>
@@ -24,7 +24,7 @@
     <div
       :class="[
         'relative mt-1 inline-flex items-center justify-center transition-transform duration-150',
-        type === 'pure' ? 'cursor-pointer hover:scale-105 active:scale-95' : ''
+        type === 'pure' ? 'cursor-pointer  ' : ''
       ]"
       @click="type === 'pure' ? toggleShiny() : null"
       :title="tooltipText"
@@ -111,7 +111,7 @@
           text-anchor="middle"
           dominant-baseline="central"
           :fill="type === 'pure' && isShiny ? '#ffd76a' : '#ffffff'"
-          class="select-none font-mono font-black pointer-events-none"
+          class="select-none font-mono font-semibold pointer-events-none"
           :font-size="displayCount >= 1000 ? 10.5 : 11.5"
           style="filter: drop-shadow(0px 1px 2px rgba(0,0,0,0.9)); font-weight: 900;"
         >
@@ -121,11 +121,11 @@
     </div>
 
     <!-- Small Subtext / Hint below PURE -->
-    <div v-if="type === 'pure'" class="mt-0.5 text-[9px] font-mono font-bold tracking-tight text-[#9a99a8]">
-      <span v-if="isShiny" class="text-[#ffd76a]">
+    <div v-if="type === 'pure'" class="mt-0.5 text-[9px] font-mono font-bold tracking-tight text-muted">
+      <span v-if="isShiny" class="text-warn">
         +{{ count - shinyCount }} norm
       </span>
-      <span v-else class="text-[#6f6e80] hover:text-[#f768dd] transition-colors cursor-pointer" @click="toggleShiny">
+      <span v-else class="text-dim hover:text-text transition-colors cursor-pointer" @click="toggleShiny">
         (tap for shiny)
       </span>
     </div>
