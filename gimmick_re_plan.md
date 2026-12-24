@@ -14,7 +14,7 @@ A stronger/longer-reasoning model mainly helps during **Phase 3 (multi-function 
 
 ## 2. Local `.lua` & `bgchange` Reference Corpus & Priority Data
 All references are deduplicated cleanly under `ArcaeaServerFork/docs/re_scenecontrol_refs/`:
-- **Deduplicated flat `.lua` scripts (SHA-256)**: [`lua/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/lua) — **`190` unique `.lua` files** *(from `256` total, `569.8 KB`)*.
+- **Deduplicated flat `.lua` scripts (SHA-256)**: `lua/` — **`190` unique `.lua` files** *(from `256` total, `569.8 KB`)*. **Local-only (gitignored)**: these are third-party charter scripts with no license, so they are not committed. The tracked index is [`lua_manifest.json`](lua_manifest.json) (hash, original name, commands defined, source song); regenerate with `python tools/build_lua_manifest.py --source /media/luhung/DATA/Chart` to record full source paths.
 - **Full `Scenecontrol/` image+lua assets (`bgchange` songs only)**: [`bgchange_assets/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/bgchange_assets) — **`16` songs / `213` files** (`56.22 MB`).
 - Full inventory & grouped command table: [CUSTOM_GIMMICK_CHARTS.md](file:///home/luhung/Documents/project/Celestl/CUSTOM_GIMMICK_CHARTS.md)
 
