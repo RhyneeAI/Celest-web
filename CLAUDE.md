@@ -10,25 +10,53 @@ Pemilik proyek: backend engineer (Laravel 5+ tahun, Node.js), baru belajar Pytho
 
 ## Status repo
 
-Jadi git repo sejak Task 1.1 (`main`, root-commit berisi dokumen + mockup `design/`, commit berikutnya
-scaffold Laravel). `web/` sudah ada dan jalan lokal (lihat § Perintah). `vision/` belum ada — menunggu Fase 3.
+Git repo sejak Task 1.1 (`main`). **Ada dua aplikasi web, dan yang aktif bukan `web/`:**
+
+- `web/` (Laravel + Inertia/React, MySQL, Pest): sumber hampir semua catatan di bawah (Task 1.x–6.x).
+  **Tidak disentuh sejak 2026-10-11.** Anggap dorman/referensi, kecuali pemilik bilang lain.
+- `web_nuxt/` (Nuxt 4 + Nitro + Drizzle + better-sqlite3, Tailwind 3): **aplikasi web yang aktif** sejak
+  2026-11-17, satu-satunya yang di-deploy CI (`.github/workflows/deploy-web.yml` → image GHCR → VPS
+  `celest-web`). Katalog resmi/unofficial, kalkulator, admin (TOTP), OCR Best 50, dan halaman pemain
+  private server ("Celest").
+- `vision/` **sudah ada** (FastAPI + RapidOCR, port 8001), dipanggil `web_nuxt` lewat `/api/ocr/best50`.
+- `ArcaeaServerFork/` **gitignored di repo ini, tapi repo git sendiri** (`RhyneeAI/Celest-server`). Sebagian
+  besar commit terbaru di sini cuma docs/changelog untuk kerja yang sebenarnya terjadi di sana (chart import,
+  patch APK `libcocos2dcpp.so`, practice mod, server Flask). Commit kode server di repo itu, bukan di sini.
 
 ## Struktur repo
 
 ```
 celestl/
-├── CLAUDE.md
-├── TASKS.md           # tahapan kerja, dikerjakan berurutan
-├── design/            # mockup HTML/JS statis (admin dashboard, account/Top 50) — dibuat sebelum web/ ada
-├── web/               # Laravel + Inertia (React) — backend, admin, UI (Task 1.1 selesai)
-└── vision/            # Python FastAPI — pembaca gambar Best 50 (belum ada, Fase 3)
+├── CLAUDE.md, AGENTS.md   # AGENTS.md = aturan wajib chart/asset/APK (lihat § Mandatory Pre-Build)
+├── TASKS.md               # tahapan kerja era web/ (Laravel)
+├── RELEASE_CHANGELOG.md   # riwayat rilis APK arcelest_<X.Y.Z>
+├── *_DOCUMENTATION.md     # kebanyakan symlink ke ArcaeaServerFork/*.md
+├── identifikasi_chart_batch*.md  # catatan per batch import chart custom
+├── design/                # mockup HTML/JS statis
+├── web/                   # Laravel (dorman)
+├── web_nuxt/              # Nuxt 4 (aktif) — app/ (pages, utils), server/ (api, database, utils)
+├── vision/                # FastAPI OCR Best 50
+├── .agents/skills/        # skill `arcaea-chart-design` (desain/simulasi .aff)
+├── data/                  # data resmi hasil ekstraksi (gitignored)
+└── ArcaeaServerFork/      # private server + tools + tests integritas (gitignored, repo terpisah)
 ```
+
+**Mesin dev asli pemilik adalah Linux** (`/home/luhung/Documents/project/Celestl`, venv
+`~/.venvs/arcaea-server`, APK di `/mnt/games/celest_apk_backup/`). Path absolut dan symlink di dokumen ini
+(dan di `AGENTS.md`) mengacu ke mesin itu. Di clone lain (mis. Windows) symlink APK/script di root tidak ter-resolve.
+Jangan anggap itu bug yang harus diperbaiki.
 
 ## Pembagian tanggung jawab (penting)
 
 - `vision/` (Python) hanya **membaca gambar** dan mengembalikan data mentah (nickname, dan per kartu: rank, judul/jacket, skor, lamp, potential tercetak, level) plus confidence. Tidak tahu apa pun soal chart constant atau rumus rating.
 - `web/` (Laravel) memegang **semua data dan kalkulasi**: database lagu & chart constant, rumus rating, Top 50, riwayat, akun.
-- Jangan pindahkan logika rating ke Python.
+  Peran ini sekarang dipegang `web_nuxt/` (lihat § Status repo).
+- Jangan pindahkan logika rating ke `vision/`.
+
+**Rumus play rating sekarang ada di beberapa tempat. Kalau rumusnya berubah, ubah semuanya:**
+`web/app/Services/ArcaeaRating.php` + `web/resources/js/lib/arcaea-rating.ts` (keduanya diuji dengan tabel
+nilai uji yang sama), `web_nuxt/app/utils/arcaea-rating.ts` (**belum ada test**), dan sisi server
+`ArcaeaServerFork/core/score.py` + `ArcaeaServerFork/tools/recalculate_ratings.py` (yang mengisi `user.rating_ptt`).
 
 ## Stack
 
@@ -39,6 +67,56 @@ celestl/
 - Bahasa UI: **Inggris** sebagai bahasa utama. Siapkan struktur i18n sejak awal (semua teks lewat file terjemahan Laravel, jangan hardcode), target menyusul: Jepang, Korea, Mandarin — mengikuti bahasa in-game. Jangan tulis terjemahannya sekarang, cukup siapkan wadahnya.
 
 ## Perintah
+
+### `web_nuxt/` (aktif)
+
+```bash
+cd web_nuxt
+npm install          # postinstall menjalankan `nuxt prepare`
+npm run dev          # http://localhost:3000
+npm run build        # build produksi (.output/), sama dengan yang dijalankan Dockerfile
+npm run seed         # isi katalog resmi ke SQLite (tsx server/database/seed.ts)
+npm run admin:setup  # enrol TOTP admin
+npx vue-tsc --noEmit # type check (tidak ada script lint/test)
+```
+
+- DB aplikasi: **SQLite**, bukan MySQL: `web_nuxt/server/database/data/celestl.sqlite` (override `CELESTL_DB_PATH`).
+  Tabel dibuat otomatis saat start (`CREATE TABLE IF NOT EXISTS` di `server/database/index.ts`), dan skema
+  Drizzle ada di `schema.ts`. `runtimeConfig.databaseUrl` (MySQL) di `nuxt.config.ts` sisa lama, tidak dipakai.
+- Data private server dibaca langsung dari `ArcaeaServerFork/database/` (`arcaea_database.db`,
+  `songs/songlist`, `songs/`, `songs_official/`). Path dicari relatif ke cwd lewat `server/utils/server-paths.ts`,
+  jadi `web_nuxt` bisa dijalankan dari root repo maupun dari `web_nuxt/`. Di produksi folder itu di-mount read-only
+  (`docker-compose.yml`).
+- Env: `ARCAEA_SERVER_URL`, `ARCAEA_API_TOKEN`, `ADMIN_TOTP_SECRET`, `VISION_SERVICE_URL`, `APP_URL`.
+- Push ke `main` yang menyentuh `web_nuxt/**` langsung build & deploy ke VPS.
+
+### `vision/`
+
+```bash
+# dari ROOT repo (app.py memakai relative import, jadi harus dimuat sebagai paket `vision`)
+pip install -r vision/requirements.txt
+python -m uvicorn vision.app:app --port 8001
+python -m unittest vision.tests.test_ocr   # di-skip kalau gambar contoh Best 50 di root tidak ada
+```
+
+### `ArcaeaServerFork/` (audit integritas chart, build APK)
+
+Test di `ArcaeaServerFork/tests/test_0*.py` **bukan test pytest**. Itu modul `run_test()` yang dijalankan
+orkestrator; ini yang disebut `celest-audit`:
+
+```bash
+python ArcaeaServerFork/tools/check_chart_integrity.py --check          # audit 8 suite (default)
+python ArcaeaServerFork/tools/check_chart_integrity.py --fix            # audit + auto-repair
+python ArcaeaServerFork/tools/check_chart_integrity.py --fix --song <id>
+python ArcaeaServerFork/tools/check_chart_integrity.py --stats
+python -m unittest ArcaeaServerFork/tests/test_overlap_notes_unit.py    # satu-satunya unittest sungguhan
+```
+
+Laporan ditulis ke `ArcaeaServerFork/report/{audit,fix,stats}/`. Versi rilis APK yang aktif: `DEFAULT_OUTPUT_APK`
+di `ArcaeaServerFork/tools/patch_arcaea.py`. **Baca dari situ, jangan dari angka versi yang tertulis di dokumen**
+(angka di dokumen selalu ketinggalan).
+
+### `web/` (Laravel, dorman)
 
 Semua perintah dijalankan dari `web/` (aplikasi Laravel). Database lokal: MySQL, nama `celestl`, user `root`
 tanpa password (lihat `web/.env`). Dibuat lewat Laravel installer resmi: `laravel new web --react
@@ -649,7 +727,7 @@ tetap di skema, supaya menambah game baru tidak perlu migration baru untuk tiap 
 
 - Kerjakan task di `TASKS.md` satu per satu, berurutan.
 - Setiap task: rencanakan dulu, tulis test, implementasi, jalankan test, lalu ringkas perubahan.
-- Satu task = satu commit dengan pesan jelas. (Direktori ini belum menjadi git repo.)
+- Satu task = satu commit dengan pesan jelas. Kode dan pesan commit dalam bahasa Inggris (aturan `AGENTS.md`).
 - Rating engine wajib lolos semua nilai uji di atas sebelum dipakai fitur lain.
 - Jangan mengarang aturan game yang tidak tertulis di sini; tanyakan dulu.
 
@@ -1206,7 +1284,7 @@ lalu profile dengan 4 play sungguhan menampilkan best play Extradimensional **13
 
 ## Mandatory Pre-Build Chart & Asset Integrity Workflow
 
-Whenever importing charts, fixing bugs, or updating assets/libraries before rebuilding the patched client APK (`arcelest_<X.Y.Z>_release.apk`, currently `arcelest_2.7.1_release.apk`), follow these mandatory rules (full details also in [AGENTS.md](file:///home/luhung/Documents/project/Celestl/AGENTS.md), [RELEASE_CHANGELOG.md](file:///home/luhung/Documents/project/Celestl/RELEASE_CHANGELOG.md), and `dokumentasi_fix_chart.md`):
+Whenever importing charts, fixing bugs, or updating assets/libraries before rebuilding the patched client APK (`arcelest_<X.Y.Z>_release.apk`; current version = `DEFAULT_OUTPUT_APK` in `ArcaeaServerFork/tools/patch_arcaea.py`), follow these mandatory rules (full details also in [AGENTS.md](AGENTS.md), [RELEASE_CHANGELOG.md](RELEASE_CHANGELOG.md), and [CHART_FIX_DOCUMENTATION.md](CHART_FIX_DOCUMENTATION.md)). **Never overwrite the live VPS `arcaea_database.db` with a local copy**: players submit scores there (see `AGENTS.md` rule 5):
 
 0. **Mandatory App Release Version Bump Rule**:
    - **Every change to `songs/`** (charts `.aff`, audio `.ogg`/`.wav`, jackets, backgrounds), **metadata** (`songlist`, `unlocks`, `packlist`), **and especially `lib` / APK patching** (`libcocos2dcpp.so`, `patch_arcaea.py`, manifest/resources) **MUST bump the app release version (`arcelest_<MAJOR.MINOR.PATCH>_release.apk`)**.
@@ -1251,17 +1329,17 @@ Whenever importing charts, fixing bugs, or updating assets/libraries before rebu
 
    # Rebuild APK (always bump release version on songs/metadata/lib changes):
    cd /home/luhung/Documents/project/Celestl
-   $VENV_PY ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_2.7.1_release.apk
+   $VENV_PY ArcaeaServerFork/tools/patch_arcaea.py --output arcelest_<X.Y.Z>_release.apk
 
    # Install without incremental error:
-   adb install -r --no-incremental arcelest_2.7.1_release.apk
+   adb install -r --no-incremental arcelest_<X.Y.Z>_release.apk
    ```
 
 ---
 
 ## Active Roadmap & Progress — Batch 13 Expansion & Custom Difficulty Client (`v2.6.1`)
 
-- **Target Release**: **`arcelest_2.7.1_release.apk`** (Batch 16 `milthm`+`orzmic` = **`646` songs** + `Luweiya` `ID 108` [`skill_fatalis`] + Lv. 12+ `>= 12.6` rule & `tokonagi`/Lv. 12 constant updates; builds on `v2.7.0` Batch 14+15, `v2.6.5` `Illot`/`Suisei`, `Patch 56` `"Stella"`/`"Dream"`, `Patch 55` Challenge Mode, `v2.4.23` Tokonagi anomaly, and Practice Mod M1–M4).
+- **Target Release**: read `DEFAULT_OUTPUT_APK` in `patch_arcaea.py` and the top of `RELEASE_CHANGELOG.md`. This snapshot (written at `v2.7.1`) is out of date: (Batch 16 `milthm`+`orzmic` = **`646` songs** + `Luweiya` `ID 108` [`skill_fatalis`] + Lv. 12+ `>= 12.6` rule & `tokonagi`/Lv. 12 constant updates; builds on `v2.7.0` Batch 14+15, `v2.6.5` `Illot`/`Suisei`, `Patch 56` `"Stella"`/`"Dream"`, `Patch 55` Challenge Mode, `v2.4.23` Tokonagi anomaly, and Practice Mod M1–M4).
 - **Full Specs & Rundown**: [CLIENT_PRACTICE_MOD_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_DOCUMENTATION.md) | [CLIENT_PRACTICE_MOD_RUNDOWN.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_RUNDOWN.md)
 - **Progress Snapshot**:
   - **Phase 0 & Milestone 1 (`M1`)**: `[x]` Done (`M1.1`–`M1.5`) — Shared `PracticeState`/`UIState` (`0x01BFE700..`), `libfmodProvider.so` bridge (`0x05C000`) + `mainBGMGroup` capture + DSP delay scaling, `FMOD_DSP_TYPE_PITCHSHIFT` cascade, and `MusicTimer` scaling.
