@@ -33,11 +33,11 @@
             type="button"
             class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-muted hover:bg-card hover:text-text"
             :disabled="vpsPending"
-            title="Check the VPS connection again"
+            title="Check the game server again"
             @click="() => refreshVpsStatus()"
           >
             <span class="h-2 w-2 rounded-full" :class="vpsPending ? 'bg-pst' : isVpsLive ? 'bg-ok' : 'bg-warn'"></span>
-            <span>{{ vpsPending ? 'Checking…' : isVpsLive ? 'Live VPS' : 'Local server' }}</span>
+            <span>{{ vpsPending ? 'Checking…' : isVpsLive ? 'Server online' : 'Server offline' }}</span>
             <span v-if="(vpsStatus?.latencyMs ?? 0) > 0 && !vpsPending" class="ml-auto tabular-nums text-dim">{{ vpsStatus.latencyMs }} ms</span>
           </button>
         </ClientOnly>
@@ -72,9 +72,8 @@ interface VpsStatusResponse {
   success: boolean;
   isLive: boolean;
   host: string;
-  port: number;
   latencyMs?: number;
-  hasSshKey: boolean;
+  hasApiToken: boolean;
 }
 
 const { data: vpsStatus, pending: vpsPending, refresh: refreshVpsStatus } = useFetch<VpsStatusResponse>(

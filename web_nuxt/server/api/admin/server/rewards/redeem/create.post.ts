@@ -1,8 +1,6 @@
 import { defineEventHandler, readBody, createError } from 'h3';
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import { getServerDbPath } from '../../../../../utils/server-paths.ts';
-import { syncRedeemCreateToVps } from '../../../../../utils/vps-sync.ts';
+import crypto from 'crypto';
+import { gameApi } from '../../../../../utils/game-api.ts';
 
 interface CreateRedeemBody {
     code?: string;
@@ -14,64 +12,35 @@ interface CreateRedeemBody {
     }>;
 }
 
+const CODE_CHARS = 'abcdefghjklmnpqrstuvwxyz23456789';
+
 export default defineEventHandler(async (event) => {
     const body = await readBody<CreateRedeemBody>(event);
     if (!body || !Array.isArray(body.items) || body.items.length === 0) {
         throw createError({ statusCode: 400, statusMessage: 'At least one reward item is required' });
     }
 
-    const dbPath = getServerDbPath();
-    if (!dbPath) {
-        throw createError({ statusCode: 500, statusMessage: 'Server database not found' });
-    }
-
-    // Auto-generate random 10-char lowercase code to match in-game input
-    const randomChars = 'abcdefghjklmnpqrstuvwxyz23456789';
-    const rawCode = (body.code && body.code.trim()) ? body.code.trim().toLowerCase() : '';
+    const rawCode = body.code?.trim().toLowerCase() || '';
     if (rawCode && rawCode.length < 10) {
         throw createError({
             statusCode: 400,
             statusMessage: 'Redeem code must be at least 10 characters (in-game client requirement)',
         });
     }
-    const code = rawCode || Array.from({ length: 10 }, () => randomChars[Math.floor(Math.random() * randomChars.length)]).join('');
+    // Codes are worth something, so they come from a secure random source.
+    const code = rawCode || Array.from({ length: 10 }, () => CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]).join('');
+    const type = body.type === 1 ? 1 : 0;
 
-    const redeemType = body.type === 1 ? 1 : 0;
+    await gameApi('POST', '/redeems', {
+        code,
+        type,
+        items: body.items.map((it) => ({ item_id: it.itemId, type: it.type, amount: Math.max(1, it.amount) })),
+    });
 
-    try {
-        const db = new Database(dbPath);
-
-        const exists = db.prepare('SELECT 1 FROM redeem WHERE code = ? COLLATE NOCASE').get(code);
-        if (exists) {
-            db.close();
-            throw createError({ statusCode: 400, statusMessage: `Redeem code "${code}" already exists` });
-        }
-
-        db.prepare('INSERT INTO redeem (code, type) VALUES (?, ?)').run(code, redeemType);
-
-        const insertItem = db.prepare('INSERT INTO redeem_item (code, item_id, type, amount) VALUES (?, ?, ?, ?)');
-        for (const it of body.items) {
-            insertItem.run(code, it.itemId, it.type, Math.max(1, it.amount));
-        }
-
-        db.close();
-
-        // Sync created redeem code to VPS
-        const vpsRes = await syncRedeemCreateToVps({
-            code,
-            type: redeemType,
-            items: body.items,
-        });
-
-        return {
-            success: true,
-            code,
-            type: redeemType,
-            synced_vps: vpsRes.synced_vps,
-            message: `Redeem code "${code}" successfully created!${vpsRes.synced_vps ? ' (Synced to VPS)' : ''}`,
-        };
-    } catch (err: any) {
-        if (err.statusCode) throw err;
-        throw createError({ statusCode: 500, statusMessage: err.message || 'Failed to create redeem code' });
-    }
+    return {
+        success: true,
+        code,
+        type,
+        message: `Redeem code "${code}" successfully created!`,
+    };
 });

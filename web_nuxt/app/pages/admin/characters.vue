@@ -1057,7 +1057,7 @@ async function submitEdit() {
   saveError.value = null;
 
   try {
-    const res = await $fetch<{ success: boolean; message: string; vpsSynced?: boolean }>('/api/admin/server/characters/update', {
+    const res = await $fetch<{ success: boolean; message: string }>('/api/admin/server/characters/update', {
       method: 'POST',
       body: {
         characterId: editForm.characterId,

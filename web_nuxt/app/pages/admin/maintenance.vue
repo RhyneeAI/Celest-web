@@ -14,11 +14,11 @@
             ]"
           >
             <span class="inline-block size-1.5 rounded-full" :class="status?.daemon?.isRunning ? 'bg-prs animate-pulse' : 'bg-byd'" />
-            <span>{{ status?.daemon?.isRunning ? 'DAEMON RUNNING' : 'DAEMON STOPPED' }}</span>
+            <span>{{ status?.daemon?.isRunning ? 'SERVER ONLINE' : 'SERVER OFFLINE' }}</span>
           </span>
         </h1>
         <p class="text-xs sm:text-[13px] text-muted mt-1">
-          Arcaea daemon controller, database synchronization, B50 ratings recalculation, and integrity auditing.
+          Server status, constant synchronization, B50 ratings recalculation, and chart auditing.
         </p>
       </div>
 
@@ -54,12 +54,12 @@
             </span>
           </div>
           <p class="text-xs text-muted mt-1 font-mono">
-            {{ status?.daemon?.isRunning ? `PID: ${status.daemon.pid}` : 'Daemon process inactive' }}
+            {{ status?.daemon?.isRunning ? 'Answering requests' : 'No answer from the server' }}
           </p>
         </div>
 
         <!-- Service Control Buttons -->
-        <div class="flex items-center gap-2 pt-2 border-t border-line">
+        <div v-if="status?.daemon?.canControl" class="flex items-center gap-2 pt-2 border-t border-line">
           <button
             v-if="!status?.daemon?.isRunning"
             type="button"
@@ -135,33 +135,32 @@
         </div>
       </div>
 
-      <!-- 4. VPS Cloud Sync Card -->
+      <!-- 4. Game server API Card -->
       <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-dim  ">VPS Cloud Sync</span>
+            <span class="text-[11px] font-bold text-dim">Game server API</span>
             <span
               :class="[
                 'text-[10px] px-2 py-0.5 rounded-md font-mono font-bold',
-                status?.vps?.hasSshKey
+                status?.api?.hasToken
                   ? 'bg-prs/20 text-prs border border-prs/40'
                   : 'bg-byd/20 text-byd border border-byd/40'
               ]"
             >
-              {{ status?.vps?.hasSshKey ? 'SSH READY' : 'NO KEY' }}
+              {{ status?.api?.hasToken ? 'TOKEN SET' : 'NO TOKEN' }}
             </span>
           </div>
-          <div class="mt-2 text-lg font-semibold  text-white font-mono">
-            {{ status?.vps?.host }}
+          <div class="mt-2 text-lg font-semibold text-white font-mono">
+            {{ status?.api?.host }}
           </div>
-          <p class="text-xs text-muted mt-1 font-mono">
-            Container: celest-arcaea-server
+          <p class="text-xs text-muted mt-1">
+            {{ status?.api?.hasToken ? 'Admin changes are sent here.' : 'Set ARCAEA_API_TOKEN, or no change can be saved.' }}
           </p>
         </div>
 
-        <div class="pt-2 border-t border-line flex items-center justify-between">
-          <span class="text-[11px] text-muted font-mono">User: {{ status?.vps?.user }}</span>
-          <span class="text-[11px] text-[#60a5fa] font-mono">Port 8765</span>
+        <div class="pt-2 border-t border-line">
+          <span class="text-[11px] text-muted font-mono">/api/v1</span>
         </div>
       </div>
     </div>
@@ -175,7 +174,7 @@
             Sync Songlist to Database
           </h3>
           <p class="text-xs text-muted leading-relaxed">
-            Synchronizes chart constants (PST, PRS, FTR, BYD, ETR) and fragment/memories prices from <code class="text-white">songlist</code> into SQLite database table <code class="text-white">chart</code>.
+            Copies chart constants (PST, PRS, FTR, BYD, ETR) from <code class="text-white">songlist</code> into the server's <code class="text-white">chart</code> table. Recalculate afterwards to update ratings.
           </p>
         </div>
 
@@ -196,7 +195,7 @@
             Recalculate Modern B50 Ratings
           </h3>
           <p class="text-xs text-muted leading-relaxed">
-            Recomputes Potential (PTT) for every score and registered user across local server and remote VPS container using the active Modern Best 50 formula.
+            Syncs constants, then recomputes Potential (PTT) for every score and player on the game server using the Modern Best 50 formula.
           </p>
         </div>
 
@@ -217,7 +216,7 @@
             Run Chart Integrity Audit
           </h3>
           <p class="text-xs text-muted leading-relaxed">
-            Executes the 8-suite automated verifier (<code class="text-white">celest-audit --check</code>) checking base difficulties, vorbis audio, background resolution, and syntax safety.
+            Read-only check on the game server: base difficulties, chart syntax, crash hazards, remote download flags and unlock rules. Takes about a minute. Backgrounds and audio are only covered by the pre-build audit.
           </p>
         </div>
 
@@ -227,7 +226,7 @@
           @click="runIntegrityAudit"
           class="w-full py-2.5 px-4 rounded-xl bg-prs hover:bg-[#86efac] text-xs font-bold text-bg transition-colors cursor-pointer shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
         >
-          <span>{{ runningTask === 'audit' ? 'Auditing Charts…' : 'Run Audit (--check)' }}</span>
+          <span>{{ runningTask === 'audit' ? 'Auditing Charts…' : 'Run Audit' }}</span>
         </button>
       </div>
     </div>
@@ -326,7 +325,7 @@ async function runRecalculateRatings() {
       method: 'POST',
     });
     terminalTitle.value = 'Recalculate Modern B50 Potential Ratings';
-    terminalOutput.value = `[Local Output]:\n${res.localOutput}\n\n[VPS Sync]:\n${res.vpsOutput || (res.vpsSynced ? 'Synchronized to VPS' : 'Local only')}`;
+    terminalOutput.value = res.message;
     alert(res.message);
     await refresh();
   } catch (err: any) {
@@ -337,16 +336,31 @@ async function runRecalculateRatings() {
   }
 }
 
+function formatAudit(report: any): string {
+  const lines = [`${report.passed ? 'PASSED' : 'FAILED'}: ${report.songs} songs checked`, ''];
+  for (const suite of report.suites) {
+    lines.push(`[${suite.status}] ${suite.title} (${suite.error_count} errors, ${suite.warning_count} warnings)`);
+    lines.push(...suite.errors.map((message: string) => `  ✕ ${message}`));
+  }
+  lines.push('', `Not checked here: ${report.skipped.join('; ')}`);
+  return lines.join('\n');
+}
+
 async function runIntegrityAudit() {
   actionLoading.value = true;
   runningTask.value = 'audit';
+  terminalTitle.value = 'Chart Integrity Audit';
+  terminalOutput.value = 'Auditing…';
   try {
-    const res = await $fetch<any>('/api/admin/server/maintenance/audit', {
-      method: 'POST',
-    });
-    terminalTitle.value = 'Chart & Asset Integrity Audit (celest-audit --check)';
-    terminalOutput.value = res.output;
+    let state = await $fetch<any>('/api/admin/server/maintenance/audit', { method: 'POST' });
+    for (let attempt = 0; state.running && attempt < 100; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      state = await $fetch<any>('/api/admin/server/maintenance/audit');
+    }
+    if (state.running) terminalOutput.value = 'Still running. Press Run Audit again to collect the result.';
+    else terminalOutput.value = state.result ? formatAudit(state.result) : `Audit failed:\n${state.error}`;
   } catch (err: any) {
+    terminalOutput.value = '';
     alert(err?.data?.statusMessage || 'Failed to run audit');
   } finally {
     actionLoading.value = false;

@@ -214,7 +214,7 @@
               <svg class="size-6 mx-auto animate-spin text-text" viewBox="0 0 512 512" fill="currentColor">
                 <path d="M222.7 32.1c5 16.9-4.6 34.8-21.5 39.8C121.8 95.6 64 169.1 64 256c0 106 86 192 192 192s192-86 192-192c0-86.9-57.8-160.4-137.1-184.1c-16.9-5-26.6-22.9-21.5-39.8s22.9-26.6 39.8-21.5C434.9 42.1 512 139.6 512 256c0 141.4-114.6 256-256 256S0 397.4 0 256C0 139.6 77.1 42.1 182.9 10.6c16.9-5 34.8 4.6 39.8 21.5z"/>
               </svg>
-              <div>Loading activity history from VPS…</div>
+              <div>Loading activity history…</div>
             </div>
 
             <!-- Tab 1: Logins -->
@@ -398,7 +398,7 @@
             <input
               v-model="newPassword"
               type="text"
-              placeholder="Minimum 6 characters"
+              placeholder="8 to 32 characters"
               class="w-full px-3 py-2 bg-bg border border-line focus:border-lav rounded-xl text-sm font-mono text-white focus:outline-none"
             />
           </div>
@@ -409,7 +409,7 @@
             </button>
             <button
               type="button"
-              :disabled="savingPassword || !newPassword || newPassword.length < 6"
+              :disabled="savingPassword || !newPassword || newPassword.length < 8 || newPassword.length > 32"
               @click="submitPassword"
               class="px-4 py-2 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50"
             >
@@ -857,7 +857,7 @@ async function submitProfile() {
 // Ban / Unban Toggle
 async function toggleBan(p: PlayerItem) {
   const confirmMsg = p.isBanned
-    ? `Unban player ${p.name}? Temporary password will be set to "Arcaea123!".`
+    ? `Unban player ${p.name}? A random temporary password will be shown once.`
     : `Ban player ${p.name}? Their active sessions will be terminated.`;
   if (!confirm(confirmMsg)) return;
 

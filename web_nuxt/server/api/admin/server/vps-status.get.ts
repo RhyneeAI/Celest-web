@@ -1,71 +1,35 @@
 import { defineEventHandler } from 'h3';
-import https from 'https';
-import fs from 'fs';
-
-const VPS_HOST = '139.190.96.194';
-const VPS_PORT = 8765;
-const VPS_SSH_KEY = '/home/luhung/.ssh/sefeo-biznet.pem';
+import { gameServerUrl, hasGameApiToken } from '../../../utils/game-api.ts';
 
 interface CachedStatus {
     isLive: boolean;
     latencyMs: number;
-    hasSshKey: boolean;
     timestamp: number;
 }
 
 let cached: CachedStatus | null = null;
-const CACHE_TTL_MS = 20_000; // 20 seconds cache
+const CACHE_TTL_MS = 20_000;
 
-function pingVps(): Promise<{ isLive: boolean; latencyMs: number }> {
-    return new Promise((resolve) => {
-        const start = Date.now();
-        const req = https.get(
-            `https://${VPS_HOST}:${VPS_PORT}`,
-            { rejectUnauthorized: false, timeout: 2500 },
-            (res) => {
-                const latencyMs = Date.now() - start;
-                resolve({ isLive: res.statusCode === 200, latencyMs });
-            }
-        );
-        req.on('error', () => resolve({ isLive: false, latencyMs: -1 }));
-        req.on('timeout', () => {
-            req.destroy();
-            resolve({ isLive: false, latencyMs: -1 });
-        });
-    });
+async function ping(): Promise<{ isLive: boolean; latencyMs: number }> {
+    const start = Date.now();
+    try {
+        const response = await fetch(gameServerUrl(), { signal: AbortSignal.timeout(2500) });
+        return { isLive: response.status === 200, latencyMs: Date.now() - start };
+    } catch {
+        return { isLive: false, latencyMs: -1 };
+    }
 }
 
 export default defineEventHandler(async () => {
-    const now = Date.now();
-    if (cached && (now - cached.timestamp < CACHE_TTL_MS)) {
-        return {
-            success: true,
-            isLive: cached.isLive,
-            host: VPS_HOST,
-            port: VPS_PORT,
-            latencyMs: cached.latencyMs,
-            hasSshKey: cached.hasSshKey,
-            cached: true,
-        };
+    if (!cached || Date.now() - cached.timestamp >= CACHE_TTL_MS) {
+        cached = { ...(await ping()), timestamp: Date.now() };
     }
-
-    const hasSshKey = fs.existsSync(VPS_SSH_KEY);
-    const { isLive, latencyMs } = await pingVps();
-
-    cached = {
-        isLive,
-        latencyMs,
-        hasSshKey,
-        timestamp: now,
-    };
 
     return {
         success: true,
-        isLive,
-        host: VPS_HOST,
-        port: VPS_PORT,
-        latencyMs,
-        hasSshKey,
-        cached: false,
+        isLive: cached.isLive,
+        latencyMs: cached.latencyMs,
+        host: new URL(gameServerUrl()).host,
+        hasApiToken: hasGameApiToken(),
     };
 });

@@ -431,7 +431,7 @@
             <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
               <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
             </svg>
-            <span>Otomatis disinkronkan ke database lokal & server VPS (celest-server).</span>
+            <span>Disimpan langsung ke server game.</span>
           </div>
         </div>
 

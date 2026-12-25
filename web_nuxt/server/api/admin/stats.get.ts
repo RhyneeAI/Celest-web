@@ -1,35 +1,16 @@
-import https from 'https';
-import http from 'http';
 import { db, schema } from '../../database/index';
+import { gameServerUrl } from '../../utils/game-api.ts';
 
-function checkServerHealth(serverUrl: string): Promise<string> {
-    return new Promise((resolve) => {
-        try {
-            const url = new URL(serverUrl);
-            const client = url.protocol === 'https:' ? https : http;
-            const req = client.get(
-                serverUrl,
-                {
-                    rejectUnauthorized: false,
-                    timeout: 3000,
-                },
-                (res) => {
-                    resolve(res.statusCode === 200 ? 'online' : `http_${res.statusCode}`);
-                }
-            );
-            req.on('error', () => resolve('offline'));
-            req.on('timeout', () => {
-                req.destroy();
-                resolve('offline');
-            });
-        } catch {
-            resolve('offline');
-        }
-    });
+async function checkServerHealth(serverUrl: string): Promise<string> {
+    try {
+        const response = await fetch(serverUrl, { signal: AbortSignal.timeout(3000) });
+        return response.status === 200 ? 'online' : `http_${response.status}`;
+    } catch {
+        return 'offline';
+    }
 }
 
 export default defineEventHandler(async () => {
-    const config = useRuntimeConfig();
 
     const totalSongs = db.select().from(schema.officialSongs).all().length;
     const allCharts = db.select().from(schema.officialCharts).all();
@@ -60,8 +41,8 @@ export default defineEventHandler(async () => {
     .reverse()
     .slice(0, 15);
 
-    // Check ArcaeaServerFork connection (handles self-signed HTTPS)
-    const serverUrl = config.arcaeaServerUrl || 'https://139.190.96.194:8765';
+    // Check the game server connection
+    const serverUrl = gameServerUrl();
     const serverStatus = await checkServerHealth(serverUrl);
 
     return {

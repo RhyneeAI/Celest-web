@@ -11,7 +11,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Private keys on server (Nitro)
     databaseUrl: process.env.DATABASE_URL || 'mysql://root:@127.0.0.1:3306/celestl',
-    arcaeaServerUrl: process.env.ARCAEA_SERVER_URL || 'http://139.190.96.194:8765',
+    arcaeaServerUrl: process.env.ARCAEA_SERVER_URL || 'https://api.celest.my.id',
     arcaeaApiToken: process.env.ARCAEA_API_TOKEN || '',
     adminTotpSecret: process.env.ADMIN_TOTP_SECRET || '',
     visionServiceUrl: process.env.VISION_SERVICE_URL || 'http://127.0.0.1:8001',

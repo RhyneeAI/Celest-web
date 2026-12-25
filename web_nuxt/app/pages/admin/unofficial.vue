@@ -461,7 +461,7 @@
               <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
                 <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
               </svg>
-              <span>Otomatis sinkron ke server VPS (celest-server) & trigger client Hot Reload.</span>
+              <span>Disimpan langsung ke server game, lalu rating pemain dihitung ulang.</span>
             </div>
           </div>
 
@@ -585,7 +585,7 @@
                 <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
                   <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
                 </svg>
-                <span>Auto-sync ke VPS (celest-server) & client Hot Reload</span>
+                <span>Disimpan langsung ke server game (versi lama di-backup)</span>
               </span>
               <span v-if="affSaveSuccess" class="text-prs font-bold ml-2">✓ {{ affSaveSuccess }}</span>
               <span v-if="affSaveError" class="text-byd font-bold ml-2">✕ {{ affSaveError }}</span>
@@ -623,7 +623,7 @@
                 <svg v-if="savingAff" class="size-3 animate-spin text-bg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                <span>{{ savingAff ? 'Deploying to VPS…' : 'Save & Deploy to VPS' }}</span>
+                <span>{{ savingAff ? 'Saving…' : 'Save to server' }}</span>
               </button>
             </div>
           </div>
@@ -834,44 +834,31 @@
             </div>
             <div class="flex items-center gap-2">
               <button
-                type="button"
-                :disabled="savingAff"
-                @click="executeSaveChart({ deployVps: false })"
-                class="rounded-[11px] bg-[#3b4172] hover:bg-[#49518c] text-white px-3.5 py-2 text-[12.5px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
-                title="Simpan file .aff di server lokal saja tanpa deploy ke VPS"
-              >
-                <!-- FontAwesome fa-floppy-disk -->
-                <svg class="size-3.5 text-white" viewBox="0 0 448 512" fill="currentColor">
-                  <path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-242.7c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32L64 32zm0 64l242.7 0L384 173.3 384 416c0 17.7-14.3 32-32 32L96 448c-17.7 0-32-14.3-32-32L64 96zm32 32c-17.7 0-32 14.3-32 32s14.3 32 32 32l160 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L96 128zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l160 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L96 288z"/>
-                </svg>
-                <span>Simpan Lokal Saja (Fix Sendiri)</span>
-              </button>
-              <button
                 v-if="auditResult.valid"
                 type="button"
                 :disabled="savingAff"
-                @click="executeSaveChart({ deployVps: true })"
+                @click="executeSaveChart()"
                 class="rounded-[11px] bg-prs hover:bg-prs/90 text-bg px-4 py-2 text-[12.5px] font-bold transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <!-- FontAwesome fa-rocket -->
                 <svg class="size-3.5 text-bg" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M156.6 384.9L125.7 354c-8.5-8.5-11.5-20.8-7.7-32.2c3-8.9 7-20.5 11.8-33.8L24.2 216.7c-9.2-5.7-15.6-15.1-17.5-25.8s1.6-21.8 9.7-28.8L94.7 90.6c14.6-12.8 36-13.8 51.8-2.5l71.6 51.1 57.6-57.6c59.8-59.8 147.2-76.4 223.7-42.3c6.5 2.9 10.9 9.1 11.4 16.2s-2.8 13.9-8.7 18L438.3 128c-14.7 10.2-22.3 28.2-18.7 45.9c3.9 19.3 17.6 34.9 36.1 41.2l53.9 18.5c6.5 2.2 11.1 7.9 11.9 14.7s-2.7 13.4-8.8 16.9c-76.5 44-165.7 33-228.6-29.9l-57.6 57.6 51.1 71.6c11.3 15.8 10.3 37.2-2.5 51.8l-71.5 78.4c-7 7.7-17.4 11.9-28.1 11.3s-20.6-6.6-26.9-15.3l-71.3-97.8zM48 464c0-26.5 21.5-48 48-48l48 0c0 26.5-21.5 48-48 48l-48 0zm0-80l24 0c0-13.3-10.7-24-24-24l0 24z"/>
                 </svg>
-                <span>Lanjutkan Deploy ke VPS</span>
+                <span>Simpan ke Server</span>
               </button>
               <button
                 v-else
                 type="button"
                 :disabled="savingAff"
-                @click="executeSaveChart({ deployVps: true })"
+                @click="executeSaveChart()"
                 class="rounded-[11px] border border-byd/60 bg-[#2a1018] hover:bg-[#3d1522] text-[#ff8095] px-3.5 py-2 text-[12px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
-                title="Abaikan peringatan dan paksa deploy ke VPS"
+                title="Abaikan peringatan dan tetap simpan ke server"
               >
                 <!-- FontAwesome fa-triangle-exclamation -->
                 <svg class="size-3 text-[#ff8095]" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/>
                 </svg>
-                <span>Paksa Deploy VPS (Risiko Crash)</span>
+                <span>Paksa Simpan (Risiko Crash)</span>
               </button>
             </div>
           </div>
@@ -1185,7 +1172,7 @@ async function runChartAudit(options: { autoDeployIfClean?: boolean } = {}) {
 
     if (res.valid && !res.has_warnings) {
       if (options.autoDeployIfClean) {
-        await executeSaveChart({ deployVps: true });
+        await executeSaveChart();
         return;
       } else {
         affSaveSuccess.value = '✓ Lolos Audit Poin 3, 4, 5 — Bersih (0 potensi crash)';
@@ -1202,11 +1189,11 @@ async function runChartAudit(options: { autoDeployIfClean?: boolean } = {}) {
 }
 
 async function handleSaveAndDeploy() {
-  // Test Poin 3, 4, 5 first before deploying to VPS
+  // Test Poin 3, 4, 5 first before saving
   await runChartAudit({ autoDeployIfClean: true });
 }
 
-async function executeSaveChart(options: { deployVps: boolean }) {
+async function executeSaveChart() {
   if (!editingAffSong.value) return;
   savingAff.value = true;
   affSaveSuccess.value = '';
@@ -1219,17 +1206,10 @@ async function executeSaveChart(options: { deployVps: boolean }) {
         song_id: editingAffSong.value.id,
         ratingClass: selectedAffRc.value,
         content: affContent.value,
-        deploy_vps: options.deployVps,
       },
     });
 
-    if (options.deployVps) {
-      affSaveSuccess.value = res.synced_vps
-        ? 'Saved & Deployed to VPS celest-server!'
-        : 'Saved locally (VPS sync pending)';
-    } else {
-      affSaveSuccess.value = 'Disimpan lokal saja di server (bisa di-fix sendiri). VPS belum diubah.';
-    }
+    affSaveSuccess.value = 'Saved to the game server.';
     showAuditModal.value = false;
     await refresh();
   } catch (err: any) {
@@ -1350,14 +1330,13 @@ async function recalculateAllRatings() {
       success: boolean;
       message: string;
       elapsed_ms: number;
-      vps_synced?: boolean;
     }>('/api/admin/server/charts/recalculate', {
       method: 'POST',
     });
 
     showRecalcNotification(
       'success',
-      `Berhasil menghitung ulang seluruh rating & player PTT (B50) dalam ${res.elapsed_ms}ms${res.vps_synced ? ' & tersinkron ke VPS' : ''}.`
+      `Berhasil menghitung ulang seluruh rating & player PTT (B50) dalam ${res.elapsed_ms}ms.`
     );
     await refresh();
   } catch (err: any) {

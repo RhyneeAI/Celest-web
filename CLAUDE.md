@@ -87,7 +87,12 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   `songs/songlist`, `songs/`, `songs_official/`). Path dicari relatif ke cwd lewat `server/utils/server-paths.ts`,
   jadi `web_nuxt` bisa dijalankan dari root repo maupun dari `web_nuxt/`. Di produksi folder itu di-mount read-only
   (`docker-compose.yml`).
-- Env: `ARCAEA_SERVER_URL`, `ARCAEA_API_TOKEN`, `ADMIN_TOTP_SECRET`, `VISION_SERVICE_URL`, `APP_URL`.
+- **Semua perubahan data game dari admin lewat API server game** (`server/utils/game-api.ts` → `/api/v1`),
+  bukan menulis SQLite/songlist langsung dan bukan SSH: di produksi mount-nya read-only. Aksi baru yang mengubah
+  data perlu endpoint di `ArcaeaServerFork/api/`.
+- Env: `ARCAEA_API_TOKEN` (wajib untuk menyimpan apa pun; sama dengan `API_TOKEN` di `config.py` server),
+  `ARCAEA_SERVER_URL` (default `https://api.celest.my.id`), `SESSION_SECRET` (opsional), `ADMIN_TOTP_SECRET`,
+  `VISION_SERVICE_URL`, `APP_URL`.
 - Push ke `main` yang menyentuh `web_nuxt/**` langsung build & deploy ke VPS.
 
 ### `vision/`
