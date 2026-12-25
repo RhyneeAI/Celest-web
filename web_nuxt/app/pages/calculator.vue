@@ -1,301 +1,191 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-text ">Rating Calculator</h1>
-        <p class="text-sm text-muted">Calculate Arcaea play ratings real-time with accurate +0.2 clear bonus.</p>
+  <div class="space-y-5 pb-20 lg:pb-0">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-semibold">Rating calculator</h1>
+
+      <div v-if="player" class="flex items-center gap-3 text-sm">
+        <img
+          :src="player.characterAvatar || '/storage/characters/0_icon.png'"
+          alt=""
+          class="h-8 w-8 rounded-md bg-card-alt object-cover"
+          @error="(e: Event) => ((e.target as HTMLImageElement).style.visibility = 'hidden')"
+        />
+        <span class="font-semibold">{{ player.name }}</span>
+        <span class="tabular-nums text-muted">PTT {{ player.ratingPttFormatted }}</span>
+        <button type="button" class="text-muted underline underline-offset-4 hover:text-text" @click="disconnectPlayer">Disconnect</button>
       </div>
-    </div>
-
-    <!-- Active Player Profile Banner (Matching records.vue and Celest design) -->
-    <div
-      v-if="player"
-      class="rounded-3xl bg-card p-4 sm:p-5 border border-line shadow-xl flex items-center justify-between gap-4"
-    >
-      <div class="flex items-center gap-4 min-w-0">
-        <!-- Active Player Avatar Diamond (Rotated 45deg like Arcaea) -->
-        <div class="h-12 w-12 rotate-45 overflow-hidden rounded-xl bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
-          <div class="relative h-full w-full overflow-hidden rounded-lg bg-slate-900">
-            <img
-              :src="player.characterAvatar || '/storage/characters/0_icon.png'"
-              alt="Avatar"
-              class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
-              @error="(e: Event) => (e.target as HTMLImageElement).src = '/storage/characters/0_icon.png'"
-            />
-          </div>
-        </div>
-
-        <!-- Username & Label -->
-        <div class="min-w-0 pl-1">
-          <div class="text-[10px] font-bold    text-muted">
-            Active Player Profile
-          </div>
-          <div class="text-lg sm:text-xl font-semibold  text-text truncate mt-0.5">
-            {{ player.name }}
-          </div>
-        </div>
-      </div>
-
-      <!-- PTT Potential Badge & Disconnect Button -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="flex flex-col items-end">
-          <span class="text-[9.5px] font-bold  text-dim  font-mono">Potential</span>
-          <div class="px-3 py-1 rounded-xl bg-bg border border-line shadow-inner font-mono font-semibold text-sm sm:text-base text-warn">
-            {{ player.ratingPttFormatted }}
-          </div>
-        </div>
-        <button
-          type="button"
-          @click="disconnectPlayer"
-          class="rounded-xl p-2 text-xs font-semibold text-muted hover:text-byd hover:bg-bg transition-colors cursor-pointer"
-          title="Disconnect / Switch Account"
-        >
-          ✕
-        </button>
-      </div>
-    </div>
-
-    <!-- Connect Celest Player Account Banner (when not logged in) -->
-    <div
-      v-else
-      class="rounded-3xl bg-card p-4 sm:p-5 border border-line shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-    >
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block h-2.5 w-2.5 rounded-full bg-text "></span>
-          <span class="text-sm font-bold text-text ">Connect Celest Account</span>
-        </div>
-        <p class="text-xs text-muted mt-1">
-          Enter your registered in-game Player Name (e.g. <b class="text-white/80">Lunaris</b>) to load your active character and potential rating.
-        </p>
-      </div>
-
-      <form @submit.prevent="connectPlayer" class="flex items-center gap-2 w-full sm:w-auto">
+      <form v-else class="flex gap-2 text-[13px]" @submit.prevent="connectPlayer">
         <input
           v-model="loginUsername"
           type="text"
-          placeholder="Player Name / User Code"
-          class="flex-1 sm:w-52 px-3.5 py-2 bg-bg border border-line focus:border-lav rounded-xl text-xs sm:text-sm  text-white placeholder-dim focus:outline-none"
+          placeholder="Celest player name or code"
+          aria-label="Celest player name or user code"
+          class="w-56 rounded-lg bg-card px-3 py-1.5 placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
         />
-        <button
-          type="submit"
-          :disabled="connecting || !loginUsername.trim()"
-          class="px-4 py-2 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50 shrink-0 "
-        >
+        <button type="submit" :disabled="connecting || !loginUsername.trim()" class="rounded-lg border border-line px-3 py-1.5 hover:bg-card disabled:opacity-40">
           {{ connecting ? 'Checking…' : 'Connect' }}
         </button>
       </form>
-    </div>
+    </header>
 
-    <!-- Main Grid -->
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <!-- Calculator Controls (Left 2 cols) -->
-      <div class="space-y-6 lg:col-span-2">
-        <!-- Song Search & Select Card -->
-        <div class="rounded-3xl bg-card p-5 sm:p-6 border border-line space-y-4">
-          <label class="block text-xs font-bold   text-dim">1. Select Song</label>
-          <div class="relative">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Search by title, artist, or slug..."
-              class="w-full rounded-2xl bg-bg px-4 py-3 text-sm text-text placeholder-dim border border-line focus:border-lav focus:outline-none transition-colors"
-            />
-            <!-- Search Results Dropdown -->
-            <div
-              v-if="searchQuery && filteredSongs.length > 0"
-              class="absolute z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl bg-card-alt border border-line shadow-2xl p-1.5 space-y-1"
-            >
-              <button
-                v-for="s in filteredSongs"
-                :key="s.slug"
-                type="button"
-                class="w-full flex items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-violet transition-colors"
-                @click="selectSong(s)"
-              >
-                <div class="min-w-0 pr-2">
-                  <div class="truncate text-sm font-semibold text-text">{{ s.title }}</div>
-                  <div class="truncate text-xs text-muted">{{ s.artist }}</div>
-                </div>
-                <div class="flex gap-1 shrink-0">
-                  <span
-                    v-for="c in s.charts"
-                    :key="c.difficulty"
-                    :class="['px-1.5 py-0.5 rounded text-[10px] font-bold', getDifficultyColor(c.difficulty)[1], 'text-bg']"
-                  >
-                    {{ c.difficulty }} {{ c.level }}
-                  </span>
-                </div>
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="min-w-0 space-y-6">
+        <div class="relative">
+          <input
+            v-model="searchQuery"
+            type="search"
+            placeholder="Search a song by title or artist"
+            class="w-full rounded-lg bg-card px-4 py-2.5 text-sm placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
+          />
+          <ul v-if="searchQuery && filteredSongs.length" class="absolute z-20 mt-1 max-h-80 w-full divide-y divide-line overflow-y-auto rounded-lg border border-line bg-card">
+            <li v-for="s in filteredSongs" :key="`${s.source}-${s.slug}`">
+              <button type="button" class="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-card-alt" @click="selectSong(s)">
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-semibold">{{ s.title }}</span>
+                  <span class="block truncate text-xs text-muted">{{ s.artist }} · {{ s.source }}</span>
+                </span>
+                <span class="flex shrink-0 gap-2 text-xs font-semibold tabular-nums">
+                  <span v-for="c in s.charts" :key="c.difficulty" :class="getDifficultyColor(c.difficulty)[0]">{{ c.level }}</span>
+                </span>
               </button>
-            </div>
-          </div>
+            </li>
+          </ul>
+          <p v-else-if="searchQuery" class="mt-2 text-sm text-muted">No songs match.</p>
+        </div>
 
-          <!-- Selected Song Banner -->
-          <div v-if="selectedSong" class="flex items-center gap-4 rounded-2xl bg-violet/60 p-3.5 border border-line">
-            <div
-              class="h-14 w-14 rounded-xl shadow shrink-0 flex items-center justify-center font-bold text-xs"
-              :style="{ background: jacketGradient(selectedSong.slug) }"
-            >
-              {{ selectedSong.title.slice(0, 2).toUpperCase() }}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="truncate  font-bold text-base text-text">{{ selectedSong.title }}</div>
-              <div class="truncate text-xs text-muted">{{ selectedSong.artist }} &bull; {{ selectedSong.packName || 'Single' }}</div>
-            </div>
+        <section v-if="selectedSong" class="flex gap-4">
+          <div class="relative h-20 w-20 shrink-0 overflow-hidden rounded-md" :style="{ background: jacketGradient(selectedSong.slug) }">
+            <img :key="selectedSong.slug" :src="`/api/jacket/${selectedSong.slug}?size=sm`" alt="" class="absolute inset-0 h-full w-full object-cover" />
           </div>
-
-          <!-- Difficulty Selector -->
-          <div v-if="selectedSong" class="space-y-2">
-            <label class="block text-xs font-bold   text-dim">2. Select Difficulty</label>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <div class="min-w-0 flex-1 space-y-2">
+            <div>
+              <h2 class="truncate text-lg font-semibold leading-tight">{{ selectedSong.title }}</h2>
+              <p class="truncate text-xs text-muted">{{ selectedSong.artist }} · {{ selectedSong.pack }}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
               <button
                 v-for="c in selectedSong.charts"
                 :key="c.difficulty"
                 type="button"
-                :class="[
-                  'flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 border transition-all',
-                  selectedDifficulty === c.difficulty
-                    ? 'border-lav bg-violet '
-                    : 'border-line bg-bg hover:bg-card-alt'
-                ]"
+                :aria-pressed="selectedDifficulty === c.difficulty"
+                class="rounded-md border px-2.5 py-1 text-[13px] font-semibold tabular-nums"
+                :class="selectedDifficulty === c.difficulty ? 'border-text bg-card-alt' : 'border-line hover:bg-card'"
                 @click="selectedDifficulty = c.difficulty"
               >
-                <span :class="['text-xs font-bold', getDifficultyColor(c.difficulty)[0]]">{{ c.difficulty }}</span>
-                <span class="text-sm font-semibold text-text">{{ c.level }}</span>
-                <span class="text-[11px] font-mono text-muted">cc: {{ c.constant ? c.constant.toFixed(1) : '?' }}</span>
+                <span :class="getDifficultyColor(c.difficulty)[0]">{{ c.difficulty }} {{ c.level }}</span>
+                <span class="ml-1.5 font-normal text-muted">{{ c.constant ? c.constant.toFixed(1) : '?' }}</span>
               </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Score & Lamp Input Card -->
-        <div class="rounded-3xl bg-card p-5 sm:p-6 border border-line space-y-5">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold   text-dim">3. Enter Score</label>
-              <span class="font-mono text-xs text-muted">Formatted: {{ formatScore(score) }}</span>
-            </div>
-            <input
-              v-model.number="score"
-              type="number"
-              min="0"
-              max="10002000"
-              step="1"
-              class="w-full rounded-2xl bg-bg px-4 py-3 text-lg font-mono font-bold text-text border border-line focus:border-lav focus:outline-none transition-colors"
-            />
-            <!-- Quick Score Buttons -->
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button
-                v-for="preset in scorePresets"
-                :key="preset.val"
-                type="button"
-                class="rounded-xl bg-bg px-3 py-1.5 text-xs font-mono font-medium text-muted hover:bg-card-alt hover:text-text border border-line transition-colors"
-                @click="score = preset.val"
-              >
-                {{ preset.label }}
-              </button>
-            </div>
+        <section class="space-y-2">
+          <div class="flex items-baseline justify-between text-xs text-muted">
+            <label for="score">Score</label>
+            <span class="tabular-nums">{{ formatScore(score || 0) }} · {{ calculatedGrade }}</span>
           </div>
+          <input
+            id="score"
+            v-model.number="score"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="10002000"
+            class="w-full border-b border-line bg-transparent pb-1 text-4xl font-semibold tabular-nums focus:border-text focus:outline-none"
+          />
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button
+              v-for="l in lamps"
+              :key="l.key"
+              type="button"
+              :aria-pressed="selectedLamp === l.key"
+              class="rounded-md border px-2.5 py-1 text-[13px]"
+              :class="selectedLamp === l.key ? 'border-text bg-card-alt font-semibold' : 'border-line text-muted hover:bg-card'"
+              @click="selectedLamp = l.key"
+            >
+              {{ l.label }}
+            </button>
+          </div>
+        </section>
 
-          <!-- Lamp Selector -->
-          <div class="space-y-2">
-            <label class="block text-xs font-bold   text-dim">4. Select Clear Lamp</label>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button
-                v-for="l in lamps"
-                :key="l.key"
-                type="button"
-                :class="[
-                  'rounded-xl py-2 px-3 text-xs font-bold border transition-colors flex items-center justify-between',
-                  selectedLamp === l.key
-                    ? 'border-lav bg-violet text-text'
-                    : 'border-line bg-bg text-muted hover:bg-card-alt'
-                ]"
-                @click="selectedLamp = l.key"
+        <section>
+          <h3 class="mb-1 text-sm font-semibold">Rating at common scores</h3>
+          <table class="w-full text-sm">
+            <tbody class="divide-y divide-line border-y border-line">
+              <tr
+                v-for="t in targets"
+                :key="t.score"
+                class="cursor-pointer hover:bg-card"
+                :class="score === t.score ? 'bg-card' : ''"
+                @click="score = t.score"
               >
-                <span>{{ l.label }}</span>
-                <span v-if="l.key !== 'lost'" class="text-[10px] text-prs">+0.20</span>
-              </button>
-            </div>
-          </div>
-        </div>
+                <td class="py-2 pl-2 font-semibold">
+                  <button type="button">{{ t.label }}</button>
+                </td>
+                <td class="py-2 tabular-nums text-muted">{{ formatScore(t.score) }}</td>
+                <td class="py-2 pr-2 text-right font-semibold tabular-nums">{{ t.rating === null ? '—' : t.rating.toFixed(3) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
       </div>
 
-      <!-- Result Card & History (Right col) -->
-      <div class="space-y-6">
-        <!-- Live Rating Big Display Card -->
-        <div class="rounded-3xl bg-card-alt   p-6 border border-lav shadow-2xl space-y-4 text-center">
-          <div class="text-xs font-bold   text-muted">Play Rating</div>
-          <div class="text-5xl sm:text-6xl font-semibold font-mono text-text tracking-tight">
-            {{ calculatedRating !== null ? calculatedRating.toFixed(3) : '—' }}
-          </div>
-          <div class="flex items-center justify-center gap-3">
-            <span class="rounded-xl bg-bg px-3 py-1 font-mono text-sm font-bold text-text">
-              Grade: {{ calculatedGrade }}
-            </span>
-            <span v-if="activeChart?.constant" class="rounded-xl bg-bg px-3 py-1 font-mono text-xs text-muted">
-              cc: {{ activeChart.constant.toFixed(1) }}
-            </span>
-          </div>
+      <aside class="min-w-0 space-y-6 lg:sticky lg:top-20 lg:self-start">
+        <section class="space-y-3">
+          <p class="text-xs text-muted">Play rating</p>
+          <p class="text-6xl font-semibold tabular-nums">{{ calculatedRating !== null ? calculatedRating.toFixed(3) : '—' }}</p>
+          <dl v-if="breakdown" class="divide-y divide-line border-y border-line text-sm">
+            <div v-for="[label, value] in breakdown" :key="label" class="flex justify-between py-1.5">
+              <dt class="text-muted">{{ label }}</dt>
+              <dd class="tabular-nums">{{ value }}</dd>
+            </div>
+          </dl>
+          <p v-else-if="selectedSong" class="text-sm text-muted">This chart has no mapped constant yet.</p>
           <button
             type="button"
             :disabled="calculatedRating === null"
-            :class="[
-              'w-full rounded-2xl py-3 text-sm font-bold shadow transition-all',
-              calculatedRating !== null
-                ? 'bg-text text-bg hover:bg-text/90 cursor-pointer'
-                : 'bg-lav/30 text-dim cursor-not-allowed'
-            ]"
+            class="w-full rounded-md bg-text py-2.5 text-sm font-semibold text-bg hover:bg-text/90 disabled:cursor-not-allowed disabled:opacity-40"
             @click="saveToHistory"
           >
-            {{ justSaved ? '✓ Saved to History!' : 'Save to Calculation Log' }}
+            {{ justSaved ? 'Saved' : 'Save to history' }}
           </button>
-        </div>
+        </section>
 
-        <!-- Calculation Log / History -->
-        <div class="rounded-3xl bg-card p-5 border border-line space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold   text-dim">History Log (Local)</h3>
-            <button
-              v-if="history.length > 0"
-              type="button"
-              class="text-xs text-muted hover:text-text"
-              @click="clearHistory"
-            >
-              Clear
-            </button>
+        <section>
+          <div class="flex items-baseline justify-between">
+            <h3 class="text-sm font-semibold">History on this device</h3>
+            <button v-if="history.length" type="button" class="text-xs text-muted underline underline-offset-4 hover:text-text" @click="clearHistory">Clear</button>
           </div>
-          <div v-if="history.length === 0" class="py-6 text-center text-xs text-dim">
-            No calculation records saved yet.
-          </div>
-          <div v-else class="space-y-1.5 max-h-80 overflow-y-auto pr-1">
-            <div
-              v-for="item in history"
-              :key="item.id"
-              class="flex items-center justify-between rounded-xl bg-bg p-2.5 text-xs border border-line"
-            >
-              <div class="min-w-0 pr-2">
-                <div class="truncate font-semibold text-text">{{ item.title }}</div>
-                <div class="font-mono text-[11px] text-dim">
-                  <span :class="getDifficultyColor(item.difficulty)[0]">{{ item.difficulty }}</span>
-                  &bull; {{ formatScore(item.score) }}
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono font-bold text-sm text-text">{{ item.rating.toFixed(3) }}</div>
-                <div class="text-[10px] text-muted">{{ item.grade }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+          <p v-if="!history.length" class="mt-2 text-sm text-muted">Nothing saved yet.</p>
+          <ul v-else class="mt-2 max-h-96 divide-y divide-line overflow-y-auto border-y border-line">
+            <li v-for="item in history" :key="item.id" class="flex items-center gap-3 py-2 text-sm">
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-semibold">{{ item.title }}</span>
+                <span class="block text-xs tabular-nums text-dim">
+                  <span :class="getDifficultyColor(item.difficulty)[0]">{{ item.difficulty }}</span> · {{ formatScore(item.score) }} · {{ item.grade }}
+                </span>
+              </span>
+              <span class="font-semibold tabular-nums">{{ item.rating.toFixed(3) }}</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- On phones the result column sits far below the inputs, so keep the number in view. -->
+    <div class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-bg px-4 py-3 lg:hidden">
+      <span class="text-xs text-muted">Play rating</span>
+      <span class="text-2xl font-semibold tabular-nums">{{ calculatedRating !== null ? calculatedRating.toFixed(3) : '—' }}</span>
+      <button type="button" :disabled="calculatedRating === null" class="ml-auto rounded-md bg-text px-4 py-2 text-sm font-semibold text-bg disabled:opacity-40" @click="saveToHistory">
+        {{ justSaved ? 'Saved' : 'Save' }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import { playRating, grade, formatScore, type Lamp } from '~/utils/arcaea-rating';
+import { playRating, modifier, isClear, grade, formatScore, CLEAR_BONUS, type Lamp } from '~/utils/arcaea-rating';
 import { jacketGradient } from '~/utils/jacket';
 import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 
@@ -346,25 +236,35 @@ async function disconnectPlayer() {
 }
 
 // 2. Songs Data (Official + Celest Custom Songs)
-const { data: songsData } = await useFetch('/api/songs');
-const { data: celestData } = await useFetch('/api/celest/songs');
-
-const officialSongs = computed(() => songsData.value?.songs || []);
-const celestSongs = computed(() => {
-  return (celestData.value?.songs || []).map((s: any) => ({
-    ...s,
-    slug: s.id,
-    packName: s.set ? `Celest • ${s.set}` : 'Celest Custom',
-    charts: s.diffs.map((d: any) => ({
-      difficulty: d.difficulty,
-      level: d.level,
-      constant: Number(d.constant),
-      chartDesigner: d.chart_designer,
-    })),
-  }));
+// `transform` also shrinks what gets embedded in the server-rendered page.
+const { data: officialData } = await useFetch('/api/songs', {
+  key: 'calculator-official',
+  transform: (r: any) => (r.songs || []).map((s: any) => toSong(s.slug, s, s.packName || 'Single', 'Arcaea', s.charts)),
+});
+const { data: celestData } = await useFetch('/api/celest/charts', {
+  key: 'calculator-celest',
+  transform: (r: any) => (r.songs || []).map((s: any) => toSong(s.id, s, s.set, 'Celest', s.charts)),
 });
 
-const allAvailableSongs = computed(() => [...officialSongs.value, ...celestSongs.value]);
+function toSong(slug: string, s: any, pack: string, source: string, charts: any[]) {
+  return {
+    slug,
+    title: s.title,
+    artist: s.artist,
+    pack,
+    source,
+    charts: charts
+      .map((c: any) => ({
+        difficulty: c.difficulty,
+        level: c.level,
+        // 0 or missing means unmapped; calculating from it would look valid and be wrong.
+        constant: Number(c.constant) > 0 ? Number(c.constant) : null,
+      }))
+      .filter((c: any) => c.constant !== null || (c.level && c.level !== '0')),
+  };
+}
+
+const allAvailableSongs = computed<any[]>(() => [...(officialData.value || []), ...(celestData.value || [])]);
 
 const searchQuery = ref('');
 const selectedSong = ref<any>(null);
@@ -382,19 +282,12 @@ const lamps: { key: Lamp; label: string }[] = [
   { key: 'lost', label: 'Track Lost' },
 ];
 
-const scorePresets = [
-  { label: 'PM (10.0M)', val: 10000000 },
-  { label: 'EX+ (9.9M)', val: 9900000 },
-  { label: 'EX (9.8M)', val: 9800000 },
-  { label: 'AA (9.5M)', val: 9500000 },
-];
-
 const filteredSongs = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   if (!q) return [];
   return allAvailableSongs.value.filter(s =>
     s.title.toLowerCase().includes(q) ||
-    s.artist.toLowerCase().includes(q) ||
+    s.artist?.toLowerCase().includes(q) ||
     s.slug.toLowerCase().includes(q)
   ).slice(0, 25);
 });
@@ -412,7 +305,7 @@ onMounted(() => {
   const queryDiff = (route.query.diff as string | undefined)?.toUpperCase();
 
   if (querySong) {
-    const found = allAvailableSongs.value.find(s => s.slug === querySong || s.id === querySong);
+    const found = allAvailableSongs.value.find(s => s.slug === querySong);
     if (found) {
       selectSong(found);
       if (queryDiff) selectedDifficulty.value = queryDiff;
@@ -431,11 +324,37 @@ const activeChart = computed(() => {
 });
 
 const calculatedRating = computed(() => {
-  if (!activeChart.value || activeChart.value.constant === null) return null;
+  if (!activeChart.value || !activeChart.value.constant) return null;
   return playRating(activeChart.value.constant, score.value, selectedLamp.value);
 });
 
 const calculatedGrade = computed(() => grade(score.value));
+
+const breakdown = computed<[string, string][] | null>(() => {
+  const constant = activeChart.value?.constant;
+  if (!constant) return null;
+  const mod = modifier(score.value);
+  const rows: [string, string][] = [
+    ['Chart constant', constant.toFixed(1)],
+    ['Score modifier', `${mod >= 0 ? '+' : ''}${mod.toFixed(3)}`],
+    ['Clear bonus', `+${(isClear(selectedLamp.value) ? CLEAR_BONUS : 0).toFixed(3)}`],
+  ];
+  // The floor applies before the bonus, so say so when the two lines above do not add up.
+  if (constant + mod < 0) rows.push(['Raised to minimum', '0.000 before bonus']);
+  return rows;
+});
+
+const targets = computed(() =>
+  [
+    { label: 'Pure Memory', score: 10_000_000 },
+    { label: 'EX+', score: 9_900_000 },
+    { label: 'EX', score: 9_800_000 },
+    { label: 'AA', score: 9_500_000 },
+  ].map((t) => ({
+    ...t,
+    rating: activeChart.value?.constant ? playRating(activeChart.value.constant, t.score, selectedLamp.value) : null,
+  })),
+);
 
 function getDifficultyColor(diff: string) {
   return DIFFICULTY_COLOR[diff as DifficultyCode] || ['text-gray-300', 'bg-gray-500'];

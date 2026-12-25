@@ -1,475 +1,138 @@
 <template>
   <div class="space-y-6">
-    <!-- Header & Statistics -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-semibold  tracking-tight text-text flex items-center gap-3">
-          <span>Players Directory</span>
-          <span class="text-xs px-2.5 py-0.5 rounded-md bg-card-alt text-text border border-lav font-mono">
-            {{ players.length }} registered
+    <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <h1 class="text-xl font-semibold">Players</h1>
+      <p class="text-sm text-muted">
+        <span class="tabular-nums text-text">{{ totalCount }}</span> registered ·
+        <span class="tabular-nums text-text">{{ activeCount }}</span> active ·
+        <span class="tabular-nums" :class="bannedCount ? 'text-byd' : 'text-text'">{{ bannedCount }}</span> banned ·
+        average potential <span class="tabular-nums text-text">{{ avgPtt }}</span>
+      </p>
+    </header>
+
+    <div class="flex flex-wrap items-center gap-2 text-[13px]">
+      <input
+        v-model="searchQuery"
+        type="search"
+        placeholder="Name, user code, UID, or email"
+        class="min-w-[14rem] flex-1 rounded-lg bg-card px-3 py-2 placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
+      />
+      <select v-model="filterStatus" aria-label="Status" class="rounded-lg bg-card px-2 py-2">
+        <option value="all">All accounts</option>
+        <option value="active">Active</option>
+        <option value="banned">Banned</option>
+      </select>
+      <select v-model="sortBy" aria-label="Sort" class="rounded-lg bg-card px-2 py-2">
+        <option value="uuid_asc">UID, lowest first</option>
+        <option value="uuid_desc">UID, highest first</option>
+        <option value="rank">World rank</option>
+        <option value="ptt_desc">Potential, highest first</option>
+        <option value="ptt_asc">Potential, lowest first</option>
+        <option value="name_asc">Name A–Z</option>
+        <option value="name_desc">Name Z–A</option>
+      </select>
+      <select v-model="clearDiff" aria-label="Clear counts for difficulty" class="rounded-lg bg-card px-2 py-2">
+        <option value="all">Clears: all</option>
+        <option v-for="d in ['pst', 'prs', 'ftr', 'byd', 'etr']" :key="d" :value="d">Clears: {{ d.toUpperCase() }}</option>
+      </select>
+      <button type="button" class="rounded-lg border border-line px-3 py-2 hover:bg-card disabled:opacity-50" :disabled="pending" @click="() => refresh()">
+        {{ pending ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="border-y border-line">
+      <div class="hidden text-xs text-dim lg:grid lg:py-2" :class="ROW">
+        <span class="text-right">Rank</span>
+        <span>Player</span>
+        <span class="text-right">Potential</span>
+        <span class="text-right">Clear</span>
+        <span class="text-right">FR</span>
+        <span class="text-right">PM</span>
+        <span>Last play</span>
+        <span class="text-right">Memories</span>
+      </div>
+
+      <p v-if="!paginatedPlayers.length" class="border-t border-line py-12 text-center text-sm text-muted">No players match these filters.</p>
+
+      <div v-for="p in paginatedPlayers" :key="p.userId" class="border-t border-line">
+        <button
+          type="button"
+          class="grid w-full items-center py-2 text-left text-sm hover:bg-card"
+          :class="[ROW, expandedId === p.userId ? 'bg-card' : '']"
+          :aria-expanded="expandedId === p.userId"
+          @click="expandedId = expandedId === p.userId ? null : p.userId"
+        >
+          <span class="text-right tabular-nums" :class="p.worldRank && p.worldRank <= 3 ? 'font-semibold text-warn' : 'text-muted'">
+            {{ p.worldRank ?? '–' }}
           </span>
-        </h1>
-        <p class="text-xs sm:text-[13px] text-muted mt-1">
-          Monitor live player potential, recent plays, clear records, and manage accounts.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          @click="() => refresh()"
-          :disabled="pending"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-text border border-line transition-colors cursor-pointer shadow-sm disabled:opacity-50"
-        >
-          <!-- FontAwesome fa-arrows-rotate -->
-          <svg class="size-3.5 shrink-0" :class="{ 'animate-spin': pending }" viewBox="0 0 512 512" fill="currentColor">
-            <path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160 352 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l112 0c17.7 0 32-14.3 32-32l0-112c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 35.2L414.4 68C336.3-10.1 209.7-10.1 131.6 68C109.6 90 93.9 115.8 84.4 143.5c-5.8 16.7 3.1 34.8 19.8 40.6s34.8-3.1 40.6-19.8zM406.9 309.4c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-17.1-17.1L160 352c17.7 0 32-14.3 32-32s-14.3-32-32-32l-112 0c-17.7 0-32 14.3-32 32l0 112c0 17.7 14.3 32 32 32s32-14.3 32-32l0-35.2L65.6 444C143.7 522.1 270.3 522.1 348.4 444c22-22 37.7-47.8 47.2-75.5c5.8-16.7-3.1-34.8-19.8-40.6s-34.8 3.1-40.6 19.8z"/>
-          </svg>
-          <span>Refresh</span>
+          <span class="flex min-w-0 items-center gap-3">
+            <img
+              :src="p.characterAvatar || '/storage/characters/0_icon.png'"
+              alt=""
+              class="h-9 w-9 shrink-0 rounded-md bg-card-alt object-cover"
+              @error="onImgFallback($event)"
+            />
+            <span class="min-w-0">
+              <span class="flex items-baseline gap-2">
+                <span class="truncate font-semibold">{{ p.name }}</span>
+                <span v-if="p.isBanned" class="shrink-0 text-xs font-semibold text-byd">banned</span>
+                <span v-if="p.isMockAccount" class="shrink-0 text-xs text-dim" title="Generated mock account (@celest.local)">mock</span>
+              </span>
+              <span class="block truncate text-xs tabular-nums text-dim">{{ p.userCode }} · #{{ p.userId }}</span>
+            </span>
+          </span>
+          <span class="text-right text-base font-semibold tabular-nums">{{ p.ratingPttFormatted }}</span>
+          <span class="hidden text-right tabular-nums lg:block">{{ getDiffStats(p, clearDiff).clear }}</span>
+          <span class="hidden text-right tabular-nums text-prs lg:block">{{ getDiffStats(p, clearDiff).fr }}</span>
+          <span class="hidden text-right tabular-nums text-warn lg:block">{{ getDiffStats(p, clearDiff).pm }}</span>
+          <span class="hidden min-w-0 lg:block">
+            <template v-if="p.recentPlay">
+              <span class="block truncate">{{ p.recentPlay.songTitle }}</span>
+              <span class="block text-xs text-dim">{{ p.recentPlay.difficultyCode }} · {{ p.recentPlay.grade }} · {{ p.recentPlay.relativeTime }}</span>
+            </template>
+            <span v-else class="text-dim">No plays</span>
+          </span>
+          <span class="hidden text-right tabular-nums text-muted lg:block">{{ p.memories.toLocaleString() }}</span>
         </button>
-      </div>
-    </div>
 
-    <!-- Quick Stat Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-lg">
-        <span class="text-[11px] font-bold text-dim  ">Total Players</span>
-        <div class="text-2xl font-semibold  text-text mt-1">{{ totalCount }}</div>
-        <span class="text-[11px] text-muted">Registered accounts</span>
-      </div>
-
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-lg">
-        <span class="text-[11px] font-bold text-prs  ">Active Players</span>
-        <div class="text-2xl font-semibold  text-prs mt-1">{{ activeCount }}</div>
-        <span class="text-[11px] text-muted">In good standing</span>
-      </div>
-
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-lg">
-        <span class="text-[11px] font-bold text-byd  ">Banned Accounts</span>
-        <div class="text-2xl font-semibold  text-byd mt-1">{{ bannedCount }}</div>
-        <span class="text-[11px] text-muted">Locked or suspended</span>
-      </div>
-
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-lg">
-        <span class="text-[11px] font-bold text-warn  ">Average Server PTT</span>
-        <div class="text-2xl font-semibold  text-warn mt-1">{{ avgPtt }}</div>
-        <span class="text-[11px] text-muted">Modern B50 Potential</span>
-      </div>
-    </div>
-
-    <!-- Search & Filter Controls -->
-    <div class="rounded-2xl bg-card p-4 border border-line shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <!-- Search Box -->
-      <div class="relative flex-1">
-        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-dim">
-          <!-- FontAwesome fa-magnifying-glass -->
-          <svg class="size-3.5" viewBox="0 0 512 512" fill="currentColor">
-            <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
-          </svg>
-        </span>
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="Search by player name, user code, or UID…"
-          class="w-full pl-9 pr-8 py-2 bg-bg border border-line focus:border-lav rounded-xl text-xs sm:text-[13px] text-text placeholder-dim focus:outline-none transition-colors"
-        />
-        <button
-          v-if="searchQuery"
-          type="button"
-          @click="searchQuery = ''"
-          class="absolute inset-y-0 right-0 pr-3 flex items-center text-muted hover:text-white"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- Controls: Status Pills & Sorter & PerPage -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Status Tabs -->
-        <div class="flex items-center rounded-xl bg-bg p-1 border border-line">
-          <button
-            v-for="st in [
-              { key: 'all', label: `All (${totalCount})` },
-              { key: 'active', label: `Active (${activeCount})` },
-              { key: 'banned', label: `Banned (${bannedCount})` }
-            ]"
-            :key="st.key"
-            type="button"
-            @click="filterStatus = st.key as any"
-            :class="[
-              'px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer',
-              filterStatus === st.key ? 'bg-card-alt text-white shadow-sm' : 'text-muted hover:text-white'
-            ]"
-          >
-            {{ st.label }}
-          </button>
-        </div>
-
-        <!-- Sorter Dropdown (Default UUID) -->
-        <select
-          v-model="sortBy"
-          class="bg-bg text-text border border-line text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-lav cursor-pointer"
-        >
-          <option value="uuid_asc">Sort by UUID (Lowest First)</option>
-          <option value="uuid_desc">Sort by UUID (Highest First)</option>
-          <option value="rank">Sort by World Rank</option>
-          <option value="ptt_desc">Sort by Potential (Highest First)</option>
-          <option value="ptt_asc">Sort by Potential (Lowest First)</option>
-          <option value="name_asc">Sort by Name (A → Z)</option>
-          <option value="name_desc">Sort by Name (Z → A)</option>
-        </select>
-
-        <!-- Per Page Dropdown -->
-        <select
-          v-model.number="perPage"
-          class="bg-bg text-muted border border-line text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:border-lav cursor-pointer"
-        >
-          <option :value="6">6 / page</option>
-          <option :value="10">10 / page</option>
-          <option :value="20">20 / page</option>
-          <option :value="1000">All</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Empty State -->
-    <div v-if="paginatedPlayers.length === 0" class="rounded-3xl bg-card p-12 text-center border border-line">
-      <div class="h-10 w-10 mx-auto mb-3 rounded-2xl bg-bg border border-line flex items-center justify-center text-dim">
-        <!-- FontAwesome fa-users-slash -->
-        <svg class="size-5" viewBox="0 0 640 512" fill="currentColor">
-          <path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L516.4 378.1c32.7-3.4 60.5-17.7 77.9-40.3c15.2-19.8 21.7-44.5 21.7-70.1c0-26.6-8.2-51.2-24.9-70.9C572.7 175.1 547.2 160 512 160c-11.7 0-23 1.7-33.7 4.9C464.9 133.5 425.2 112 376 112c-35.3 0-66.8 11.1-91.8 30.1L38.8 5.1zM288 384c0-22.1 4.5-43.1 12.7-62.1L244 277.2C226.7 285.8 211.3 298.1 200 312.8c-17.5 22.8-24 50.8-24 79.2l0 24c0 17.7 14.3 32 32 32l160 0c6.7 0 13-2.1 18.2-5.7l-94.7-74.2c-2.3 0-4.6 0-3.5 0l0 15.7zm-96-224a96 96 0 1 1 192 0 96 96 0 1 1 -192 0z"/>
-        </svg>
-      </div>
-      <h3 class="text-base font-bold text-text ">No players found</h3>
-      <p class="text-xs text-muted mt-1">Try adjusting your search query or filter status.</p>
-    </div>
-
-    <!-- Players Cards: 2-2-2 Grid Layout -->
-    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-      <div
-        v-for="p in paginatedPlayers"
-        :key="p.userId"
-        class="rounded-3xl bg-[#14162e]/90 border border-[#2b2d4f] hover:border-lav transition-all duration-300 shadow-xl overflow-hidden flex flex-col justify-between p-5 space-y-4 relative group"
-      >
-        <!-- Background subtle accent light -->
-        <div class="absolute -top-12 -right-12 w-32 h-32 bg-card-alt rounded-full blur-2xl pointer-events-none group-hover:bg-card-alt transition-colors" />
-
-        <!-- 1. HEADER SECTION -->
-        <div class="flex items-start justify-between gap-3 relative z-10">
-          <div class="flex items-center gap-4 min-w-0">
-            <!-- Arcaea Diamond Character Profile Avatar (Rhombus Frame) -->
-            <div class="relative size-16 shrink-0 flex items-center justify-center">
-              <div class="h-11 w-11 rotate-45 overflow-hidden rounded-xl bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20 transition-transform  duration-300">
-                <div class="relative h-full w-full overflow-hidden rounded-lg bg-slate-900">
-                  <img
-                    :src="p.characterAvatar || '/storage/characters/0_icon.png'"
-                    :alt="p.name"
-                    class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover select-none"
-                    @error="onImgFallback($event, p.name)"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- Player Name + UUID + User Code -->
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-[17px] font-semibold  text-text truncate leading-tight tracking-tight">
-                  {{ p.name }}
-                </h3>
-                <small class="text-xs font-mono font-normal text-muted">#{{ p.userId }}</small>
-                <span
-                  :class="[
-                    'px-2 py-0.5 rounded-md text-[9.5px] font-mono font-bold tracking-wider border',
-                    p.isBanned
-                      ? 'bg-byd/20 text-byd border-byd/40'
-                      : 'bg-prs/20 text-prs border-prs/40'
-                  ]"
-                >
-                  {{ p.isBanned ? 'BANNED' : 'ACTIVE' }}
-                </span>
-                <span
-                  v-if="p.isMockAccount"
-                  class="px-2 py-0.5 rounded-md text-[9.5px] font-mono font-bold tracking-wider border bg-pst/15 text-pst border-pst/35"
-                  title="Generated mock account (@celest.local)"
-                >
-                  MOCK
-                </span>
-              </div>
-
-              <div class="flex items-center gap-2 mt-1 text-xs text-muted font-mono">
-                <span>Code: <b class="text-text">{{ p.userCode }}</b></span>
-                <span>•</span>
-                <span>{{ p.memories.toLocaleString() }} MEM</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Header Right: Potential & World Ranking -->
-          <div class="flex flex-col items-end shrink-0 gap-1.5">
-            <!-- Potential Badge -->
-            <div class="flex items-center gap-1.5">
-              <span class="text-[9px] font-bold  text-dim ">Potential</span>
-              <div
-                class="px-2.5 py-0.5 rounded-xl bg-bg border font-mono font-semibold text-xs sm:text-[13px] shadow-inner"
-                :class="getPttBadgeClass(p.ratingPtt)"
-              >
-                {{ p.ratingPttFormatted }}
-              </div>
-            </div>
-
-            <!-- World Ranking Badge -->
-            <div class="flex items-center gap-1">
-              <span
-                v-if="p.worldRank"
-                :class="[
-                  'px-2 py-0.5 rounded-lg text-[10px] font-bold font-mono border flex items-center gap-1.5 shadow-sm',
-                  p.worldRank === 1 ? 'bg-warn/20 text-warn border-warn/50' :
-                  p.worldRank === 2 ? 'bg-slate-300/20 text-slate-200 border-slate-300/40' :
-                  p.worldRank === 3 ? 'bg-amber-600/20 text-amber-300 border-amber-600/40' :
-                  'bg-card-alt text-muted border-line'
-                ]"
-              >
-                <!-- FontAwesome Crown/Trophy Icons -->
-                <svg v-if="p.worldRank === 1" class="size-3 text-warn" viewBox="0 0 576 512" fill="currentColor">
-                  <path d="M309 106c11.4-7 19-19.7 19-34c0-22.1-17.9-40-40-40s-40 17.9-40 40c0 14.3 7.6 27 19 34L209.7 220.6c-9.1 18.2-32.9 23.3-48.6 10.5L62.7 150.3c7.5-6.7 12.3-16.5 12.3-27.3c0-20.4-16.6-37-37-37S1 102.6 1 123c0 12.5 6.2 23.6 15.7 30.2L70.9 407.9c4.2 20.6 22.2 35.1 43.1 35.1l348 0c20.9 0 38.9-14.5 43.1-35.1l54.2-254.7c9.5-6.6 15.7-17.7 15.7-30.2c0-20.4-16.6-37-37-37s-37 16.6-37 37c0 10.8 4.8 20.6 12.3 27.3L414.9 231.1c-15.7 12.8-39.5 7.7-48.6-10.5L309 106z"/>
-                </svg>
-                <svg v-else-if="p.worldRank <= 3" class="size-3 text-amber-300" viewBox="0 0 576 512" fill="currentColor">
-                  <path d="M400 0L176 0c-26.5 0-48.1 21.8-47.1 48.2c.2 5.3 .9 10.6 2.1 15.8L144 128l-48 0c-53 0-96 43-96 96c0 39.4 23.7 73.3 57.6 87.8c21.4 64.9 76.5 113.8 144.4 125.1c7 1.2 14.2 1.9 21.6 2.1L224 448l-32 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l192 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-32 0 0-9.1c7.4-.2 14.6-.9 21.6-2.1c67.9-11.3 123-60.2 144.4-125.1C552.3 297.3 576 263.4 576 224c0-53-43-96-96-96l-48 0 13-64c1.2-5.2 1.9-10.5 2.1-15.8C448.1 21.8 426.5 0 400 0zM96 224c0-17.7 14.3-32 32-32l32 0 0 64-32 0c-17.7 0-32-14.3-32-32zm384 32l-32 0 0-64 32 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"/>
-                </svg>
-                <span v-else class="text-dim">#</span>
-                <span>Rank #{{ p.worldRank }}</span>
-              </span>
-              <span v-else class="text-[10px] font-mono text-dim">
-                Unranked
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. BODY SECTION -->
-        <div class="space-y-3 relative z-10">
-          <!-- Recent Play Strip -->
-          <div class="rounded-2xl bg-bg/80 border border-line p-2.5 sm:p-3 flex items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[10px] font-bold  text-dim  shrink-0">Recent:</span>
-              <template v-if="p.recentPlay">
-                <span
-                  :class="[
-                    'px-1.5 py-0.5 rounded text-[9.5px] font-semibold font-mono tracking-tight shrink-0',
-                    getGradeBadgeClass(p.recentPlay.grade)
-                  ]"
-                >
-                  {{ p.recentPlay.grade }}
-                </span>
-                <span class="font-bold text-text truncate" :title="p.recentPlay.songTitle">
-                  {{ p.recentPlay.songTitle }}
-                </span>
-                <span class="text-[10px] font-mono font-bold text-text shrink-0">
-                  [{{ p.recentPlay.difficultyCode }}]
-                </span>
-              </template>
-              <template v-else>
-                <span class="text-dim italic text-xs">No play records yet</span>
-              </template>
-            </div>
-
-            <!-- Recent Play Date (xxDayAgo) -->
-            <div v-if="p.recentPlay" class="text-[11px] font-mono font-medium text-muted shrink-0">
-              {{ p.recentPlay.relativeTime }}
-            </div>
-          </div>
-
-          <!-- Clear Stats Section with 6-difficulty tabs & fadeout->fadein transition -->
-          <div class="rounded-2xl bg-bg/60 border border-line p-3 space-y-2">
-            <!-- Difficulty Selector Tabs -->
-            <div class="flex items-center justify-between gap-1 flex-wrap border-b border-line pb-2">
-              <span class="text-[9.5px] font-bold  text-dim ">
-                Clear Breakdown
-              </span>
-
-              <!-- 6 Filter Tabs: ALL, PST, PRS, FTR, BYD, ETR -->
-              <div class="flex items-center gap-1">
-                <button
-                  v-for="d in [
-                    { key: 'all', label: 'ALL' },
-                    { key: 'pst', label: 'PST' },
-                    { key: 'prs', label: 'PRS' },
-                    { key: 'ftr', label: 'FTR' },
-                    { key: 'byd', label: 'BYD' },
-                    { key: 'etr', label: 'ETR' },
-                  ]"
-                  :key="d.key"
-                  type="button"
-                  @click="setCardDiff(p.userId, d.key)"
-                  :class="[
-                    'px-1.5 py-0.5 text-[9.5px] font-mono font-bold rounded-md transition-all cursor-pointer',
-                    getCardDiff(p.userId) === d.key
-                      ? getDiffActiveClass(d.key)
-                      : 'text-dim hover:text-muted'
-                  ]"
-                >
-                  {{ d.label }}
-                </button>
-              </div>
-            </div>
-
-            <!-- Numbers with smooth fadeout -> fadein transition -->
-            <Transition name="stat-fade" mode="out-in">
-              <div
-                :key="getCardDiff(p.userId)"
-                class="grid grid-cols-3 gap-2 text-center py-1"
-              >
-                <!-- Clear (C) -->
-                <div class="rounded-xl bg-[#14162e]/50 p-2 border border-line">
-                  <div class="text-[9px]  font-bold text-[#60a5fa] ">
-                    Clear (C)
-                  </div>
-                  <div class="text-base sm:text-lg font-semibold font-mono text-[#60a5fa] mt-0.5">
-                    {{ getDiffStats(p, getCardDiff(p.userId)).clear }}
-                  </div>
-                </div>
-
-                <!-- Full Recall (FR) -->
-                <div class="rounded-xl bg-[#14162e]/50 p-2 border border-line">
-                  <div class="text-[9px]  font-bold text-prs ">
-                    Full Recall (FR)
-                  </div>
-                  <div class="text-base sm:text-lg font-semibold font-mono text-prs mt-0.5">
-                    {{ getDiffStats(p, getCardDiff(p.userId)).fr }}
-                  </div>
-                </div>
-
-                <!-- Pure Memory (PM) -->
-                <div class="rounded-xl bg-[#14162e]/50 p-2 border border-line">
-                  <div class="text-[9px]  font-bold text-warn ">
-                    Pure Memory (PM)
-                  </div>
-                  <div class="text-base sm:text-lg font-semibold font-mono text-warn mt-0.5">
-                    {{ getDiffStats(p, getCardDiff(p.userId)).pm }}
-                  </div>
-                </div>
-              </div>
-            </Transition>
-          </div>
-        </div>
-
-        <!-- 3. FOOTER ACTIONS TOOLBAR -->
-        <div class="pt-3 border-t border-[#2b2d4f] flex flex-wrap items-center justify-between gap-1.5 relative z-10">
-          <!-- Left Actions -->
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <!-- Direct to B50 / Top Recent Plays -->
-            <NuxtLink
-              :to="`/admin/player-scores?userId=${p.userId}`"
-              class="px-2.5 py-1.5 rounded-xl bg-card-alt     text-xs font-bold text-text border border-lav transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
-              title="View Top Recent Plays & B50 recalculation"
-            >
-              <!-- FontAwesome Chart Column -->
-              <svg class="size-3 shrink-0" viewBox="0 0 448 512" fill="currentColor">
-                <path d="M160 80c0-26.5 21.5-48 48-48l32 0c26.5 0 48 21.5 48 48l0 352c0 26.5-21.5 48-48 48l-32 0c-26.5 0-48-21.5-48-48l0-352zM0 272c0-26.5 21.5-48 48-48l32 0c26.5 0 48 21.5 48 48l0 160c0 26.5-21.5 48-48 48l-32 0c-26.5 0-48-21.5-48-48L0 272zM368 96l32 0c26.5 0 48 21.5 48 48l0 288c0 26.5-21.5 48-48 48l-32 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48z"/>
-              </svg>
-              <span>B50 Scores</span>
-            </NuxtLink>
-
-            <!-- Edit Profile (Nickname + Mock PTT) -->
+        <div v-if="expandedId === p.userId" class="space-y-3 bg-card px-2 pb-3 lg:pl-16">
+          <p class="text-xs text-muted lg:hidden">
+            Clear {{ getDiffStats(p, clearDiff).clear }} · FR {{ getDiffStats(p, clearDiff).fr }} · PM {{ getDiffStats(p, clearDiff).pm }} ·
+            {{ p.memories.toLocaleString() }} memories
+            <span v-if="p.recentPlay"> · last: {{ p.recentPlay.songTitle }} ({{ p.recentPlay.relativeTime }})</span>
+          </p>
+          <div class="flex flex-wrap gap-2 text-[13px]">
+            <NuxtLink :to="`/admin/records?userId=${p.userId}`" class="rounded-md bg-text px-3 py-1.5 font-semibold text-bg hover:bg-text/90">Score data</NuxtLink>
+            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openActivityModal(p)">Activity</button>
+            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openProfileModal(p)">Edit profile</button>
+            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openMemoriesModal(p)">Memories</button>
+            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openPasswordModal(p)">Password</button>
             <button
               type="button"
-              @click="openProfileModal(p)"
-              class="px-2.5 py-1.5 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-warn border border-warn/30 transition-colors cursor-pointer shadow-sm"
-              :title="p.isMockAccount ? 'Edit nickname & mock PTT' : 'Edit player nickname'"
-            >
-              Edit Profile
-            </button>
-
-            <!-- Adjust Memories -->
-            <button
-              type="button"
-              @click="openMemoriesModal(p)"
-              class="px-2.5 py-1.5 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-[#60a5fa] border border-line transition-colors cursor-pointer shadow-sm"
-              title="Adjust memories balance"
-            >
-              Memories
-            </button>
-
-            <!-- Reset Password -->
-            <button
-              type="button"
-              @click="openPasswordModal(p)"
-              class="px-2.5 py-1.5 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-text border border-line transition-colors cursor-pointer shadow-sm"
-              title="Change player password"
-            >
-              Password
-            </button>
-
-            <!-- Ban / Unban -->
-            <button
-              type="button"
+              class="ml-auto rounded-md border border-line px-3 py-1.5 hover:bg-card-alt"
+              :class="p.isBanned ? 'text-prs' : 'text-byd'"
               @click="toggleBan(p)"
-              :class="[
-                'px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer shadow-sm',
-                p.isBanned
-                  ? 'bg-prs/15 text-prs border-prs/30 hover:bg-prs/25'
-                  : 'bg-byd/15 text-byd border-byd/30 hover:bg-byd/25'
-              ]"
             >
               {{ p.isBanned ? 'Unban' : 'Ban' }}
             </button>
           </div>
-
-          <!-- Right Action: Activity Log Modal Trigger -->
-          <div>
-            <button
-              type="button"
-              @click="openActivityModal(p)"
-              class="px-2.5 py-1.5 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-warn border border-warn/30 hover:border-warn/60 transition-all cursor-pointer shadow-sm"
-              title="View login sessions and activity history"
-            >
-              Activity Log
-            </button>
-          </div>
         </div>
       </div>
     </div>
 
-    <!-- Pagination Controls -->
-    <div v-if="totalPages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-      <div class="text-xs text-muted font-mono">
-        Showing {{ (currentPage - 1) * perPage + 1 }}–{{ Math.min(currentPage * perPage, filteredPlayers.length) }} of {{ filteredPlayers.length }} players
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <button
-          type="button"
-          :disabled="currentPage === 1"
-          @click="currentPage--"
-          class="px-3 py-1.5 rounded-xl bg-card hover:bg-card-alt text-xs font-bold text-text border border-line disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-        >
-          Previous
-        </button>
-
-        <button
-          v-for="page in totalPages"
-          :key="page"
-          type="button"
-          @click="currentPage = page"
-          :class="[
-            'px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border',
-            currentPage === page
-              ? 'bg-text text-bg border-lav shadow-sm'
-              : 'bg-card text-muted hover:text-white border-line'
-          ]"
-        >
-          {{ page }}
-        </button>
-
-        <button
-          type="button"
-          :disabled="currentPage === totalPages"
-          @click="currentPage++"
-          class="px-3 py-1.5 rounded-xl bg-card hover:bg-card-alt text-xs font-bold text-text border border-line disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-        >
-          Next
-        </button>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+      <label class="flex items-center gap-2">
+        Rows
+        <select v-model.number="perPage" class="rounded-lg bg-card px-2 py-1 text-text">
+          <option :value="20">20</option>
+          <option :value="50">50</option>
+          <option :value="1000">All</option>
+        </select>
+      </label>
+      <div v-if="totalPages > 1" class="flex items-center gap-2">
+        <button type="button" class="rounded-md border border-line px-3 py-1 hover:bg-card disabled:opacity-40" :disabled="currentPage <= 1" @click="currentPage--">Previous</button>
+        <span class="tabular-nums">{{ currentPage }} / {{ totalPages }}</span>
+        <button type="button" class="rounded-md border border-line px-3 py-1 hover:bg-card disabled:opacity-40" :disabled="currentPage >= totalPages" @click="currentPage++">Next</button>
       </div>
     </div>
 
@@ -863,7 +526,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
 definePageMeta({
   layout: 'admin',
@@ -949,18 +612,12 @@ const sortBy = ref<'uuid_asc' | 'uuid_desc' | 'rank' | 'ptt_desc' | 'ptt_asc' | 
 
 // Pagination
 const currentPage = ref(1);
-const perPage = ref(6); // Default 6 (3 rows of 2 cards)
+const perPage = ref(20);
 
-// Per-card selected difficulty tab (default 'all')
-const cardDiffMap = ref<Record<number, string>>({});
-
-function getCardDiff(userId: number): string {
-  return cardDiffMap.value[userId] || 'all';
-}
-
-function setCardDiff(userId: number, diffKey: string) {
-  cardDiffMap.value = { ...cardDiffMap.value, [userId]: diffKey };
-}
+// Rows share one column template so the header lines up with them.
+const ROW = 'grid-cols-[2.5rem_minmax(0,1fr)_4.5rem] gap-x-3 px-2 lg:grid-cols-[2.5rem_minmax(0,1.3fr)_4.5rem_3.5rem_3rem_3rem_minmax(0,1fr)_5rem]';
+const clearDiff = ref('all');
+const expandedId = ref<number | null>(null);
 
 function getDiffStats(player: PlayerItem, diffKey: string): ClearStats {
   const c = player.clears || {
@@ -974,17 +631,6 @@ function getDiffStats(player: PlayerItem, diffKey: string): ClearStats {
   return (c as any)[diffKey] || c.all;
 }
 
-function getDiffActiveClass(diffKey: string): string {
-  switch (diffKey) {
-    case 'pst': return 'bg-pst/20 text-pst border border-pst/40';
-    case 'prs': return 'bg-prs/20 text-prs border border-prs/40';
-    case 'ftr': return 'bg-[#9b51e0]/20 text-[#9b51e0] border border-[#9b51e0]/40';
-    case 'byd': return 'bg-byd/20 text-byd border border-byd/40';
-    case 'etr': return 'bg-card-alt text-text border border-lav';
-    default: return 'bg-text/15 text-white border border-white/20';
-  }
-}
-
 function getGradeBadgeClass(grade: string): string {
   switch (grade) {
     case 'PM': return 'bg-warn/20 text-warn border border-warn/50';
@@ -996,16 +642,8 @@ function getGradeBadgeClass(grade: string): string {
   }
 }
 
-function getPttBadgeClass(ptt: number): string {
-  if (ptt >= 11) return 'border-warn/60 text-warn ';
-  if (ptt >= 10) return 'border-lav text-text';
-  if (ptt >= 7) return 'border-[#60a5fa]/40 text-[#60a5fa]';
-  return 'border-line text-warn';
-}
-
-function onImgFallback(e: Event, name: string) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/storage/characters/0_icon.png';
+function onImgFallback(e: Event) {
+  (e.target as HTMLImageElement).src = '/storage/characters/0_icon.png';
 }
 
 const filteredPlayers = computed(() => {
@@ -1043,6 +681,9 @@ const filteredPlayers = computed(() => {
 
   return list;
 });
+
+// A narrower filter can leave the current page past the end.
+watch([searchQuery, filterStatus, sortBy, perPage], () => (currentPage.value = 1));
 
 const totalPages = computed(() => Math.ceil(filteredPlayers.value.length / perPage.value) || 1);
 

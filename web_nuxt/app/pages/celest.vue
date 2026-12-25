@@ -13,14 +13,14 @@ import { computed } from 'vue';
 
 useHead({ title: 'Celest songs — Celestl' });
 
-const { data } = await useFetch<{ total: number; songs: any[] }>('/api/celest/songs');
+const { data } = await useFetch<{ songs: any[] }>('/api/celest/charts');
 const songs = computed(() =>
   (data.value?.songs || []).map((s: any) => ({
     ...s,
     slug: s.id,
-    packName: s.pack,
-    releasedAt: String(s.date || 0).padStart(12, '0'),
-    charts: s.diffs,
+    pack: s.set,
+    packName: s.set,
+    releasedAt: String(s.date).padStart(12, '0'),
   })),
 );
 </script>

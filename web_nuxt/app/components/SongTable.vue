@@ -48,7 +48,7 @@
           :class="COLUMNS"
         >
           <span class="relative block aspect-square overflow-hidden rounded" :style="{ background: jacketGradient(song.slug) }">
-            <img :src="`/api/jacket/${song.slug}`" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+            <img :src="`/api/jacket/${song.slug}?size=sm`" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
           </span>
           <span class="min-w-0">
             <span class="block truncate text-sm font-semibold">{{ song.title }}</span>
