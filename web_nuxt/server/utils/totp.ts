@@ -3,8 +3,6 @@ import { db, schema } from '../database/index.ts';
 import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
 
-const SECRET_KEY = process.env.SESSION_SECRET || 'celestl_secret_salt_2026_default';
-
 export function getAdminAccount() {
     return db.select().from(schema.adminAccounts).where(eq(schema.adminAccounts.singleton, 1)).get();
 }
@@ -50,10 +48,23 @@ export function verifyTotpCode(code: string): boolean {
     }
 }
 
+/**
+ * Key that signs admin cookies. There is deliberately no built-in fallback:
+ * this repository is public, so a default would let anyone forge a session.
+ */
+function sessionKey(): string | null {
+    if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+    const account = getAdminAccount();
+    if (!account) return null;
+    return crypto.createHmac('sha256', account.totpSecret).update('celestl-admin-session').digest('hex');
+}
+
 export function createAdminSessionToken(): string {
+    const key = sessionKey();
+    if (!key) throw new Error('No admin is enrolled, cannot sign a session.');
     const now = Date.now();
     const payload = `${now}:${crypto.randomBytes(16).toString('hex')}`;
-    const hmac = crypto.createHmac('sha256', SECRET_KEY).update(payload).digest('hex');
+    const hmac = crypto.createHmac('sha256', key).update(payload).digest('hex');
     return `${payload}:${hmac}`;
 }
 
@@ -66,7 +77,9 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
     if (!timestampStr || !random || !hmac) return false;
 
     const payload = `${timestampStr}:${random}`;
-    const expectedHmac = crypto.createHmac('sha256', SECRET_KEY).update(payload).digest('hex');
+    const key = sessionKey();
+    if (!key) return false;
+    const expectedHmac = crypto.createHmac('sha256', key).update(payload).digest('hex');
 
     try {
         if (!crypto.timingSafeEqual(Buffer.from(hmac), Buffer.from(expectedHmac))) {
