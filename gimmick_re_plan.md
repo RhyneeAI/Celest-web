@@ -90,3 +90,49 @@ We are already on the separate branch **`feat/custom-sc-re`** in `ArcaeaServerFo
 1. **Option A (Widest Impact — 97 charts)**: `groupalpha` inside Phase 0 + Phase 2 (starting with `noinput` groups).
 2. **Option B (Fastest Visual Win — 18 charts)**: `bgcreate`/`bgsetlayer`/`bgshow` + `vignette`/`bloom`/`chroma`/`glitch` reusing `Patch 58` shaders & sprite overlay pattern from `dw_text_create()`.
 3. Inspect the deduplicated reference scripts inside [`lua/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/lua) and multi-BG assets in [`bgchange_assets/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/bgchange_assets) before designing each command's exact argument schema.
+
+---
+
+## 7. Batch 17 Gimmick Inventory (`v2.9.0`, imported 26 Dec 2026)
+Batch 17 (both waves, `74` new songs + merges) brought more ArcCreate-only effects. On import, three things were lost: every `.sc.json` (ArcCreate's serialized scenecontrol graph, never copied to the song folder), Lua-defined `scenecontrol` commands, and `groupalpha` (both stripped by `celest-audit --fix`). Native commands (`hidegroup`, `trackdisplay`, `redline`, `enwidencamera`, `camera`, `noinput`/`angley` groups, negative BPM) were kept. The source archives stay in the local batch folder (`G:\Chart\1batch17`); none of the `.sc.json` / `.lua` files are in `docs/re_scenecontrol_refs/` yet.
+
+Counts are taken from the original archives, before `--fix`.
+
+### A. Lost on import, by roadmap phase
+
+| Song (slot) | Pack | Lost on import | Kept natively | Phase |
+| :--- | :--- | :--- | :--- | :--- |
+| `dre4m1n9` (FTR) | single | `groupalpha` ×37; `2.sc.json` 4 group controllers | 1 `noinput` group | 0 + 2 (Option A) |
+| `dynamism` (FTR) | single | `groupalpha` ×24; `timinggroup` `name=`/`arcresolution` | — | 0 + 2 (Option A) |
+| `bubbleattack` (FTR) | single | `groupalpha` ×13; `2.sc.json` 2 group controllers | 1 `noinput` group | 0 + 2 (Option A) |
+| `tattoo` (FTR) | single | `groupalpha` ×6; `2.sc.json` 3 group controllers | 2 `noinput` groups | 0 + 2 (Option A) |
+| `sugarlessgirl` (FTR) | single | `groupalpha` ×4; `2.sc.json` 1 group controller | — | 0 + 2 (Option A) |
+| `superbia` (FTR) | single | `groupalpha` ×2; `arcresolution` | 1 `noinput` group | 0 + 2 (Option A) |
+| `dyscontrolledgalaxy` (BYD) | single | `3.sc.json` 9 keyed group controllers | `hidegroup` ×36, 2 `noinput` groups | 2 |
+| `lotuseater` (FTR) | virtualsingers | `.sc.json` 3 group controllers | `hidegroup` ×24, 1 `noinput` group | 2 |
+| `heavyweight` (FTR) | single | `2.sc.json` 2 group controllers | `hidegroup` ×2, 2 `noinput` groups | 2 |
+| `xlo` (BYD) | single | `3.sc.json` 1 group controller | `hidegroup` ×2 | 2 |
+| `rgb` (FTR, official chart) | extend_2 | `2.sc.json` 1 group controller; `noconnection` group property | 1 `noinput` group | 2 |
+| `thechariot` (FTR) | jl | Lua `init.lua`: `rotateZ` ×70, `easeX` ×6, `easeY` ×2 (one group); same graph in `2.sc.json` | `hidegroup` ×4 | 2 (group rotation) |
+| `jumpsyrufit` (BYD) | single | `3.sc.json` `camera` + `skyinputline` controllers (uses `is16by9`) | `enwidencamera` ×85 | 1 |
+| `revelation` (FTR) | jl | Lua `init.lua`: `singleLine` ×83 (`singlelinel`/`singleliner` controllers) | — | 3 (track / divide lines) |
+| `ordirehv` (BYD) | kurumi | `2.sc.json` `track` + `extraL` controllers (20 product, 7 sum, 3 negate channels) | 10 BPM stops | 3 |
+| `wavingwings` (BYD) | single | `3.sc.json` 5 group controllers + `track`/`extraL`/`extraR` | `trackdisplay` ×8, `hidegroup` ×19, 24 negative BPM | 2 + 3 |
+| `whydunit` (BYD) | single | `3.sc.json` `track`/`extraL`/`extraR`/`edgeextraL` + 1 group controller | `redline` ×160, `hidegroup` ×30, `trackdisplay` ×1, 12 negative BPM | 3 |
+| `cosmogyral` (FTR) | single | `2.sc.json` `screencanvas` + spritesheet sprite + `Saira` text overlay + `pause` | — | Option B (overlay) |
+| `migihidari` (FTR) | virtualsingers | same overlay graph as `cosmogyral` (files of 6315 / 6314 B) | — | Option B (overlay) |
+| `shukuseimarch` (FTR) | single | same overlay graph + 1 group controller; `charter.lua`/`init.lua` (no `addScenecontrol`) | `hidegroup` ×1, 1 `noinput` group | Option B (overlay) |
+
+No visual effect lost: `wabisabilullaby` (`timinggroup` `name=` only) and `mejirushi` (`arcresolution` only).
+
+### B. Native only (already works, no RE needed)
+- `desultorysignals` ETR: `hidegroup` ×76, `trackdisplay` ×4, `angley` groups. Kept verbatim (`VERBATIM_ANOMALY_DIFFS`).
+- `grabinschriftdergotter` BYD: `hidegroup` ×324, `109` `noinput` groups.
+- `rgb` BYD: `hidegroup` ×163. `rushhour`: `hidegroup` ×12, 39 negative BPM. `fractureray` BYD: `hidegroup` ×8. `solitarydream` BYD: `hidegroup` ×6.
+- `subwaysurfers`: `camera(...)` ×16. `ladymadestar` ETR: one `camera(...)` at `-3700 ms` moved to `t = 0` (same end state).
+
+### C. Effect on priorities
+- **`groupalpha`**: `+6` charts / `+86` calls (`dre4m1n9`, `dynamism`, `bubbleattack`, `tattoo`, `sugarlessgirl`, `superbia`), all from the same two charter groups (The Quill of Hydrargyrum, Narkissa). Strengthens Option A.
+- **Per-group transforms from `.sc.json`**: `9` charts, plus the `6` `groupalpha` charts whose `.sc.json` carries the same controllers. In Batch 17, most `.sc.json` files hold keyed group controllers (`tg.N` + `channel.key`/`channel.product`) rather than Lua, so a Phase 2 implementation should read this graph format, not only `.aff` scenecontrol lines.
+- **Track controllers** (`track`, `extraL/R`, `edgeextraL`, `singleLine`): `4` charts, all Phase 3.
+- **Overlay template** (`screencanvas` + sprite + text): `3` charts, cheapest through Option B.
