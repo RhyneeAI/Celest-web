@@ -180,16 +180,3 @@ celest-server-start
 # 9. Stop Arcaea private server daemon and release all ports
 celest-server-stop
 ```
-
----
-
-## 4. Active Development Progress — Batch 13 Expansion & Custom Difficulty Client (`v2.6.1`)
-
-- **Target Release**: **`arcelest_2.6.1_release.apk`** (`Patch 56` Starlight Gold `"Stella"` `legacyftr: "stella"` difficulty `#9B6210`/`#4A2C06` on `stellarstellar`/`kapukapu`/`stellardream`/`stellarfragment`/`starcape` `4->2` + `"Dream"` `legacyftr: "dream"` expansion + new `hololive` pack [`13` songs, `select_hololive`, `fof_light`/`fof_conflict`, generated `anemone_hololive` Towa BG] + `9` chart merges [`spinel`/`aleajactaest`/`heavenscage`/`aloneintelligence`/`xenolith`/`adastraperaspera`/`tsukiyomininaru`/`anima`/`amethyst`] + `quadruplicity` placeholder `[3, 4]` + `levelone ("Level 1")`/`level2`/`level3`/`stagefive` & `32` standalone charts; builds on `v2.25.8` Sheila `ID 105` Option C2, `Patch 55` Konzetsu Challenge Mode `Path I–VI`, `v2.4.23` Tokonagi anomaly, `Patch 53–54`, and Practice Mod M1–M4).
-- **Architecture & Work Rundown**: See [CLIENT_PRACTICE_MOD_DOCUMENTATION.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_DOCUMENTATION.md) and [CLIENT_PRACTICE_MOD_RUNDOWN.md](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/CLIENT_PRACTICE_MOD_RUNDOWN.md).
-- **Milestone Status**:
-  - **Phase 0 & Milestone 1 (`M1` — Audio Speed, Pitch Lock, `MusicTimer` Sync)**: `[x]` Done (`M1.1`–`M1.5`) — Implemented in [`practice_mod.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/practice_mod.py) (`libfmodProvider` `0x05C000` bridge + `mainBGMGroup` capture + DSP delay scaling; `libcocos2dcpp` `0x01C00000` PitchShift DSP cascade & `MusicTimer::update` scaling).
-  - **Milestone 2 (`M2` — Admin RBAC, `sessionAssisted` Latch & Score/Local DB Guard)**: `[~]` Implemented & verified via Flask tests, Unicorn ARM64, and Waydroid isolation (`M2.1`–`M2.4`); live online result-screen upload check (`M4.4` `Beef` vs non-admin) remains for final online test matrix.
-  - **Milestone 3–4 (`M3` Autoplay & `M4` Global Song Select Popup + Result Indicator Release `v2.3.3`)**: `[x]` Implemented (`M4.1`–`M4.3`) — Custom `practice.png`/`practice-pressed.png` chevron trigger (`img/songselect/celest_practice_hex*.png`, `visW - 237, y = 33.5, scale = 0.94`) flush left of `^`, enlarged `pause_backing.png` wrapper (`Chart SPD` stepper, `PITCH LOCK`, `AUTOPLAY`, Admin-only `Upload`, `RESET ALL`, `CLOSE`, no title/preset chips), `ResultScene` cyan `"AUTOPLAY"` badge below Grade Score across all 8 result variants (`M4_RESULT_UI_SITES`, hidden when Admin `Upload=ON`), Link Play guard + auto-reset, clean vanilla `PauseLayer`/`GameScene` during gameplay, and `GameScene::~GameScene` (`0x009C1FC4`) Scudo transition fix on `arcelest_2.3.3_release.apk`.
-
-
