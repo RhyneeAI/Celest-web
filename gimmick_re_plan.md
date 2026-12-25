@@ -160,3 +160,38 @@ For a native port, the simple case (`tg.N` + one `channel.key` on alpha or posit
 - **Per-group transforms from `.sc.json`**: `9` charts, plus the `6` `groupalpha` charts whose `.sc.json` carries the same controllers. In Batch 17, most `.sc.json` files hold keyed group controllers (`tg.N` + `channel.key`/`channel.product`) rather than Lua, so a Phase 2 implementation should read this graph format, not only `.aff` scenecontrol lines.
 - **Track controllers** (`track`, `extraL/R`, `edgeextraL`, `singleLine`): `4` charts, all Phase 3.
 - **Overlay template** (`screencanvas` + sprite + text): `3` charts, cheapest through Option B.
+
+## 8. Batch 18 Gimmick Inventory (imported 26 Dec 2026)
+Batch 18 (`56` new songs + `9` merges, archives in `G:\Chart\1batch18`) loses effects the same way as Batch 17: no `.sc.json` is copied, Lua-defined commands and `groupalpha` are stripped by `celest-audit --fix`, and ArcCreate-only `timinggroup` properties (`name=`, `arcresolution=`, `noclip`, `noshadow`, `noarccap`, `noheightindicator`, `nohead`, `madobe`, `light`/`conflict`) are dropped. Arcs with ArcCreate colour `4` became grey (`3`): every chart of `popopopolyrhythm`, `nyancat` (×294), `hatatagami` (×38), `ultimateforce` BYD (×64). `5` new unique `.lua` files were added to `docs/re_scenecontrol_refs/lua/`: `init_44.lua` (konkokon), `init_45.lua` + `distort.lua` (xhronoxapsule ETR), `init_46.lua` + `charter_3.lua` (霹靂神ソフトウェア); the other `14` were already in the corpus. Counts below are from the `--fix` report and the imported charts.
+
+### A. Lost on import, by roadmap phase
+
+| Song (slot) | Pack | Lost on import | Kept natively | Phase |
+| :--- | :--- | :--- | :--- | :--- |
+| `hatatagami` (BYD) | single | Lua (12 files): `charterswitch` ×14, `fxhit` ×14, `setdiff` ×10, `changetrackskin` ×7, `bg` ×6, `intro` ×6, `changeinfo` ×3, `groupalpha` ×11, `dodiamond`, `fxrepeat`, `rainbowdiff`; `3.sc.json` (2143 nodes): 31 sprites, `colorGrading`/`bloom`/`chromaticAberration`/`vignette`, title/composer/diff/info overlays, 6 track copies | `hidegroup` ×22, `redline` ×29, `camera` ×23, `enwidencamera`/`enwidenlanes` ×4, `trackdisplay` ×1, 4 `noinput` groups, 67 negative BPM | Option B + 3 |
+| `konkokon` (FTR) | single | Lua (`bgcontrol`/`combochange`/`trackcontrol`): `changetrackskin` ×53, `bgalpha` ×36, `combochange` ×36, `bgcreate`; `.sc.json` `videobg`/`bg`/`combo`, 2 `$track` copies with their lines, `screencanvas` + sprite, 6 group controllers | `hidegroup` ×149, `camera` ×6, 3 `noinput` groups | Option B + 3 |
+| `xhronoxapsule` (ETR) | sdvx | Lua (`distort`, `triteleia_bg_sc`): `bgcreate`, `bgshow` ×2; `.sc.json` `videobg`, `chromaticAberration`, `lensDistortion`, `screencanvas` + sprite, track controllers | `trackdisplay` ×2 | Option B + 3 |
+| `hanatoyukito` (BYD) | single | `groupalpha` ×18; `3.sc.json` 13 group controllers + track/lines/`camera`/`skyinputline`/`beatlines`; group props `noclip` ×7, `noheightindicator` ×6, `noarccap` ×5, `madobe` ×3, `nohead` ×2 | `enwidenlanes` ×110, `enwidencamera` ×37, `hidegroup` ×7, 10 `noinput` groups, 51 negative BPM | 1 + 2 + 3 |
+| `elysian` (ETR) | single | `groupalpha` ×67, `comboalpha` ×2; `4.sc.json` 22 group controllers; `noclip` ×10 | `hidegroup` ×37, 11 `noinput` groups, 792 negative BPM | 0 + 2 (Option A) |
+| `cogitoergosum` (PRS/FTR/ETR) | thereforeiam | `groupalpha` ×5 (FTR), ×30 (ETR); `1/2/4.sc.json` `track`/`extraL/R`/`edgeextraL/R`/`darken` (+6 / +5 group controllers) | `hidegroup` ×173 (FTR), `trackdisplay` ×2 each, 278 negative BPM | 2 + 3 |
+| `genesisdazuko` (FTR) | thereforeiam | `groupalpha` ×32; `2.sc.json` 7 group controllers + track controllers | `trackdisplay` ×9 | 2 + 3 |
+| `hiatusreality` (PST/PRS/FTR) | thereforeiam | `groupalpha` ×9 (FTR); `0/1/2.sc.json` track controllers (+2 group controllers on FTR) | `trackdisplay` ×1 each | 2 + 3 |
+| `nexilion` (PST/PRS/FTR) | thereforeiam | `0/1/2.sc.json` track controllers (one identical file) | `trackdisplay` ×2 each, 22 negative BPM | 3 |
+| `rainygate` (FTR) | thereforeiam | `groupalpha` ×44; `2.sc.json` 1 group controller | — | 0 + 2 (Option A) |
+| `oboro` (FTR) | single | `.sc.json` track controllers; `arcresolution` ×3 | `trackdisplay` ×2 | 3 |
+| `duplicityshade` (BYD) | single | `3.sc.json` (446 nodes): track, lines, `camera`, `skyinputline`, `beatlines`, crit/div lines, `context`; `noclip`, `noshadow` | `trackdisplay` ×4, `enwidencamera`/`enwidenlanes` ×2 | 1 + 3 |
+| `kaijuninaritai` (FTR) | proseka | `2.sc.json` `camera`/`skyinputline`/track/lines/`beatlines` + 2 group controllers | `hidegroup` ×4, `enwidencamera`/`enwidenlanes` ×1, 2 `noinput` groups | 1 + 3 |
+| `megiddo` (ETR) | single | `4.sc.json` 2 group controllers + `camera`/`skyinputline`/`singlelinel/r` | `hidegroup` ×19, `enwidencamera` ×1 | 1 + 2 + 3 |
+| `kawaikutegomen` (FTR) | single | `groupalpha` ×11; `.sc.json` 7 group controllers | `hidegroup` ×17 | 0 + 2 (Option A) |
+| `rabbithole` (FTR) | virtualsingers | `groupalpha` ×7; `.sc.json` 7 group controllers | `hidegroup` ×26 | 0 + 2 (Option A) |
+| `kaibutsu` (FTR) | single | `groupalpha` ×2; `.sc.json` 1 group controller | — | 0 + 2 (Option A) |
+| TAR1412 charts with keyed group controllers only | single / kurumi / proseka | `.sc.json` group controllers: `qzkagorequiem` 12, `raikiri` 8, `fft` BYD 8, `pandoraparadoxxx` 7, `theemperror` 6, `etabetaeta` 3, `jouezavecmoi` 2, `yorugao` 2, `massacre` BYD 1, `megatonblast` 1, `nonbreathoblige` FTR 1 | `hidegroup` (`qzkagorequiem` ×437, `fft` ×73, `pandoraparadoxxx` ×69, `theemperror` ×51, `raikiri` ×40, …), negative BPM in 5 of them | 2 |
+| Other small keyed group controllers | various | `.sc.json` 1–8 group controllers: `kokuryu` 8, `kaijuninaritai` BYD 5, `cosmicblaster` 4, `younithm` BYD 3, `x7124` FTR 2, `anohi` 2, `deepblue` 2, `reign` ETR 2, `rhuzerv` ETR 2, `revelationxc` BYD 2, 1 each in `gustavbattle`, `crushthedystopia`, `kaminari`, `tsukuri`, `jackptboss`, `yusui`, `ultimateforce` BYD, `selfdissociation` PST | `kokuryu`: 706 negative BPM, 241 BPM stops; `cosmicblaster`: `hidegroup` ×29, 71 negative BPM | 2 |
+
+No visual effect lost: `popopopolyrhythm` (`name=` groups only, apart from the arc colour), `maggod`, `x7124`, `rhuzerv` (`name=`/`arcresolution` only). `nyancat` keeps its `camera(...)` ×262.
+
+### B. Effect on priorities
+- **`groupalpha`**: `+10` songs (`11` charts) / `+236` calls. With Batch 17 that is `17` charts, still the cheapest broad win (Option A).
+- **Keyed group controllers from `.sc.json`**: about `40` charts in Batch 18 alone, mostly TAR1412 and NA.* packages. Confirms § 7C: a Phase 2 port should read the `.sc.json` graph (converted offline at import), not only `.aff` scenecontrol lines.
+- **Track controllers** (`track`, `extraL/R`, `edgeextraL/R`, `darken`, plus line/camera nodes): `12` charts, among them `4` of the `7` Therefore I am songs. Phase 3.
+- **Overlay / post-processing** (`screencanvas`, sprites, `videobg`, `bloom`, `chromaticAberration`, `lensDistortion`, `colorGrading`): `3` charts (`hatatagami`, `konkokon`, `xhronoxapsule`). Option B only.
