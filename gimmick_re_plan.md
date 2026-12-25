@@ -14,7 +14,7 @@ A stronger/longer-reasoning model mainly helps during **Phase 3 (multi-function 
 
 ## 2. Local `.lua` & `bgchange` Reference Corpus & Priority Data
 All references are deduplicated cleanly under `ArcaeaServerFork/docs/re_scenecontrol_refs/`:
-- **Deduplicated flat `.lua` scripts (SHA-256)**: `lua/` — **`190` unique `.lua` files** *(from `256` total, `569.8 KB`)*. **Local-only (gitignored)**: these are third-party charter scripts with no license, so they are not committed. The tracked index is [`lua_manifest.json`](lua_manifest.json) (hash, original name, commands defined, source song); regenerate with `python tools/build_lua_manifest.py --source /media/luhung/DATA/Chart` to record full source paths.
+- **Deduplicated flat `.lua` scripts (SHA-256)**: `lua/` — **`190` unique `.lua` files** *(from `256` total, `569.8 KB`)*. **Committed to the private `Celest-server` repo** (`193` files after Batch 17 added `3`). They are third-party charter scripts with no license: keep them out of any public repo or release. The tracked index is [`lua_manifest.json`](lua_manifest.json) (hash, original name, commands defined, source song); regenerate with `python tools/build_lua_manifest.py --source /media/luhung/DATA/Chart` to record full source paths.
 - **Full `Scenecontrol/` image+lua assets (`bgchange` songs only)**: [`bgchange_assets/`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/re_scenecontrol_refs/bgchange_assets) — **`16` songs / `213` files** (`56.22 MB`).
 - Full inventory & grouped command table: [CUSTOM_GIMMICK_CHARTS.md](file:///home/luhung/Documents/project/Celestl/CUSTOM_GIMMICK_CHARTS.md)
 
@@ -94,7 +94,7 @@ We are already on the separate branch **`feat/custom-sc-re`** in `ArcaeaServerFo
 ---
 
 ## 7. Batch 17 Gimmick Inventory (`v2.9.0`, imported 26 Dec 2026)
-Batch 17 (both waves, `74` new songs + merges) brought more ArcCreate-only effects. On import, three things were lost: every `.sc.json` (ArcCreate's serialized scenecontrol graph, never copied to the song folder), Lua-defined `scenecontrol` commands, and `groupalpha` (both stripped by `celest-audit --fix`). Native commands (`hidegroup`, `trackdisplay`, `redline`, `enwidencamera`, `camera`, `noinput`/`angley` groups, negative BPM) were kept. The source archives stay in the local batch folder (`G:\Chart\1batch17`); none of the `.sc.json` / `.lua` files are in `docs/re_scenecontrol_refs/` yet.
+Batch 17 (both waves, `74` new songs + merges) brought more ArcCreate-only effects. On import, three things were lost: every `.sc.json` (ArcCreate's serialized scenecontrol graph, never copied to the song folder), Lua-defined `scenecontrol` commands, and `groupalpha` (both stripped by `celest-audit --fix`). Native commands (`hidegroup`, `trackdisplay`, `redline`, `enwidencamera`, `camera`, `noinput`/`angley` groups, negative BPM) were kept. The source archives stay in the local batch folder (`G:\Chart\1batch17`); the `3` new unique Batch 17 `.lua` files were added to `docs/re_scenecontrol_refs/lua/` (`init_41.lua` Revelation, `init_42.lua` The Chariot, `init_43.lua` 粛清マーチ; its `charter.lua` was already there as `charter_2.lua`). The `.sc.json` files are described in § 7D.
 
 Counts are taken from the original archives, before `--fix`.
 
@@ -130,6 +130,30 @@ No visual effect lost: `wabisabilullaby` (`timinggroup` `name=` only) and `mejir
 - `grabinschriftdergotter` BYD: `hidegroup` ×324, `109` `noinput` groups.
 - `rgb` BYD: `hidegroup` ×163. `rushhour`: `hidegroup` ×12, 39 negative BPM. `fractureray` BYD: `hidegroup` ×8. `solitarydream` BYD: `hidegroup` ×6.
 - `subwaysurfers`: `camera(...)` ×16. `ladymadestar` ETR: one `camera(...)` at `-3700 ms` moved to `t = 0` (same end state).
+
+### D. `.sc.json` format (ArcCreate scenecontrol graph)
+ArcCreate saves a chart's scenecontrol state as `<diff>.sc.json` (sometimes `remote.sc.json`, or named after the song) next to the `.aff`. The client never reads it, and the importer does not copy it, so these files only exist inside the source archives (`G:\Chart\1batch17`). Every file found in Batch 17 is listed in the table in § 7A; the `remote.sc.json` files of `artificialidentity`, `staranthem`, `strongheart`, `414perspeed`, `mouserunsforcheese`, `heavensgateway`, `glacierspoetry`, `aiforteescape` and `ladymadestar` are empty (`[]`).
+
+Structure, read from the Batch 17 files:
+- A flat JSON array of nodes `{"Type": "<kind>", "Properties": [...]}`. Integers in `Properties` are **indexes of other nodes** in the same array, so the file is a graph; `null` means "no parent / not set", and booleans are flags.
+- **Controllers** (graph roots) carry a fixed property list (about `29` slots) that mostly points at channel nodes: the first slot is the parent controller, then active, then position / rotation / scale / color (`255`-based) channels.
+  - `tg.<N>`: timing group `N` (the same index as the `timinggroup` in the `.aff`). This is what `groupalpha` and group moves compile to.
+  - `track`, `extraL`, `extraR`, `edgeextraL`, `singlelinel`, `singleliner`: the track and its lines.
+  - `camera`, `skyinputline`: the camera and the sky input line.
+  - `screencanvas`, `pause`, `sprite.<file>,<material>,<layer>,<pivotX>,<pivotY>`, `text.<font>,<size>,<?>,<alignment>,<layer>`: UI overlays. `pause` is used as the parent of the overlays.
+- **Channels** (values over time):
+  - `channel.const [v]`: constant.
+  - `channel.key ["t,value,easing", ...]`: keyframes; `t` in ms, `-999999` = initial value. Easings seen: `cnsti` (constant / step), `s` (linear), `2o` (ease out).
+  - `channel.string.key ["t,value"]`, `channel.text.key ["t,text,?,easing"]`: string and text keyframes.
+  - `channel.product [a, b]`, `channel.sum [...]`, `channel.negate [a]`: combine other channels.
+  - `channel.context.is16by9`: `1` on 16:9 screens.
+- `versioning`: format version marker (present in `rgb` and `dre4m1n9`).
+
+Examples:
+- `xlo` BYD (`28` nodes): one `tg.2` controller whose alpha is `const(1) × key(-999999→1, 0→1, 4727→0, step)`, i.e. timing group 2 disappears at `4727 ms`. Every other channel is a constant default.
+- `cosmogyral` / `migihidari` FTR: a credit card shown around `76 s`: a spritesheet animation (`channel.key` frame index `59→0` stepping every `~17 ms`) and a `Saira` text whose content changes `str4wberry_m1lk` → `Alison Wang`, faded in and out by an alpha key.
+
+For a native port, the simple case (`tg.N` + one `channel.key` on alpha or position) covers most Batch 17 charts. It can be converted offline into a small table of `(group, channel, keyframes)` at import time, instead of parsing JSON in the client.
 
 ### C. Effect on priorities
 - **`groupalpha`**: `+6` charts / `+86` calls (`dre4m1n9`, `dynamism`, `bubbleattack`, `tattoo`, `sugarlessgirl`, `superbia`), all from the same two charter groups (The Quill of Hydrargyrum, Narkissa). Strengthens Option A.
