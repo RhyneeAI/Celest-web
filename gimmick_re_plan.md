@@ -29,6 +29,8 @@ Top ROI custom commands found across the library (**`78` unique commands**):
 
 ## 3. Known Native Anchors (`libcocos2dcpp.so` `7.1.0c`)
 
+**The `7.3.11` addresses are in [`docs/v73_lib_map`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/v73_lib_map/README.md).** The enum values, the dispatcher logic and the event parameter offsets are unchanged there.
+
 | Subsystem | Verified Address / Hook | Notes |
 | :--- | :--- | :--- |
 | SceneControl name → enum | `0x0184B9B4` (`0x0184BA20..0x0184BB5C`) | Currently maps `redline`..`enwidenlanes` (`1..6`). |
@@ -132,28 +134,45 @@ No visual effect lost: `wabisabilullaby` (`timinggroup` `name=` only) and `mejir
 - `subwaysurfers`: `camera(...)` ×16. `ladymadestar` ETR: one `camera(...)` at `-3700 ms` moved to `t = 0` (same end state).
 
 ### D. `.sc.json` format (ArcCreate scenecontrol graph)
-ArcCreate saves a chart's scenecontrol state as `<diff>.sc.json` (sometimes `remote.sc.json`, or named after the song) next to the `.aff`. The client never reads it, and the importer does not copy it, so these files only exist inside the source archives (`G:\Chart\1batch17`). Every file found in Batch 17 is listed in the table in § 7A; the `remote.sc.json` files of `artificialidentity`, `staranthem`, `strongheart`, `414perspeed`, `mouserunsforcheese`, `heavensgateway`, `glacierspoetry`, `aiforteescape` and `ladymadestar` are empty (`[]`).
+*Rewritten 26 Dec 2026 from ArcCreate's own serializer (commit `a00f94c`, GPL-3.0: use it as documentation, do not copy its code) and from every `.sc.json` in the chart library.*
 
-Structure, read from the Batch 17 files:
-- A flat JSON array of nodes `{"Type": "<kind>", "Properties": [...]}`. Integers in `Properties` are **indexes of other nodes** in the same array, so the file is a graph; `null` means "no parent / not set", and booleans are flags.
-- **Controllers** (graph roots) carry a fixed property list (about `29` slots) that mostly points at channel nodes: the first slot is the parent controller, then active, then position / rotation / scale / color (`255`-based) channels.
-  - `tg.<N>`: timing group `N` (the same index as the `timinggroup` in the `.aff`). This is what `groupalpha` and group moves compile to.
-  - `track`, `extraL`, `extraR`, `edgeextraL`, `singlelinel`, `singleliner`: the track and its lines.
-  - `camera`, `skyinputline`: the camera and the sky input line.
-  - `screencanvas`, `pause`, `sprite.<file>,<material>,<layer>,<pivotX>,<pivotY>`, `text.<font>,<size>,<?>,<alignment>,<layer>`: UI overlays. `pause` is used as the parent of the overlays.
-- **Channels** (values over time):
-  - `channel.const [v]`: constant.
-  - `channel.key ["t,value,easing", ...]`: keyframes; `t` in ms, `-999999` = initial value. Easings seen: `cnsti` (constant / step), `s` (linear), `2o` (ease out).
-  - `channel.string.key ["t,value"]`, `channel.text.key ["t,text,?,easing"]`: string and text keyframes.
-  - `channel.product [a, b]`, `channel.sum [...]`, `channel.negate [a]`: combine other channels.
-  - `channel.context.is16by9`: `1` on 16:9 screens.
-- `versioning`: format version marker (present in `rgb` and `dre4m1n9`).
+ArcCreate saves a chart's scenecontrol state as `<diff>.sc.json` (sometimes `remote.sc.json`, or named after the song) next to the `.aff`. The game client never reads it and the importer does not copy it.
 
-Examples:
-- `xlo` BYD (`28` nodes): one `tg.2` controller whose alpha is `const(1) × key(-999999→1, 0→1, 4727→0, step)`, i.e. timing group 2 disappears at `4727 ms`. Every other channel is a constant default.
-- `cosmogyral` / `migihidari` FTR: a credit card shown around `76 s`: a spritesheet animation (`channel.key` frame index `59→0` stepping every `~17 ms`) and a `Saira` text whose content changes `str4wberry_m1lk` → `Alison Wang`, faded in and out by an alpha key.
+**It is the compiled result, so Lua never has to be run.** ArcCreate executes the built-in `.aff` commands and the chart's Lua, then stores the resulting controllers and channels. Checked on the library: all `48` packages that ship `.lua` also ship a `.sc.json`; `groupalpha` key times in the graph match the `.aff` in `90` of `90` charts, `hidegroup` in `155` of `156` (exception: `deicide` BYD).
 
-For a native port, the simple case (`tg.N` + one `channel.key` on alpha or position) covers most Batch 17 charts. It can be converted offline into a small table of `(group, channel, keyframes)` at import time, instead of parsing JSON in the client.
+Structure:
+- A flat array of nodes `{"Type", "Properties"}`. Integers in controller and math-channel properties are indexes of other nodes; `null` means "not set".
+- `tg.<N>` is timing group `N`, in `.aff` order (`0` = outside any `timinggroup`). Slots:
+
+  | Slots | Content |
+  | :--- | :--- |
+  | `0`, `1` | parent, **active** (shown when `>= 0.5`; `hidegroup` ends up here) |
+  | `2`, `3..11` | flag, then translation xyz, rotation xyz, scale xyz of the whole group |
+  | `12`, `13..19` | flag, then colour R, G, B, **alpha (slot `16`, `0..255`)**, H, S, V |
+  | `20`, `21..28` | flag, then `anglex`, `angley`, per-note rotation xyz, per-note scale xyz |
+  | `29..33` | judgement size xy and offset xyz (files with 34+ slots) |
+  | `34`, `35` | flag, then drop rate (files with 36 slots) |
+
+  A module only applies when its flag is `true`. Older files stop at `29` slots.
+- Channels: `channel.const [v]`; `channel.key ["t,value,easing", ...]` (holds the first/last value outside its range; `t = -999999` is the initial value; the easing belongs to the key that starts the segment; `s`/`l` = linear, `cnsti` = step); `channel.product`, `channel.sum`, `channel.negate`; `channel.inverse` (`1 / x`); `channel.sine`, `channel.saw`; and `channel.random`, `channel.noise`, `channel.context.*`, which cannot be precomputed exactly.
+- `groupalpha(t, duration, alpha)` adds two linear keys: the current value at `t`, and `alpha / 255` at `t + duration`. That channel is multiplied into slot `16`.
+- `versioning`: feature flags of the file.
+- `bloom`, `vignette`, `chromaticAberration`, `colorGrading`, `lensDistortion`, `grain` and `motionBlur` nodes are **skipped by current ArcCreate** when it loads a graph, so those effects no longer show there either. Low priority for Option B.
+
+What the library needs (`python tools/survey_sc_json.py /path/to/Chart`, `294` files, `266` unique):
+
+| Highest need of the graph | Graphs |
+| :--- | ---: |
+| Nothing animated | 14 |
+| Group show/hide only (native `hidegroup` covers it) | 75 |
+| \+ group alpha | **46** |
+| \+ other group channels (move, rotate, scale, colour) | 1 |
+| \+ track, line or camera controllers | 69 |
+| \+ overlay, HUD or background | 61 |
+
+Alpha is animated in `96` graphs in total. Group moves and rotations are rare (at most `8` graphs per channel) and almost always come with track or overlay controllers. Only `4` graphs use random, noise or live context in a group channel.
+
+For a native port, convert the graph offline into a small table of `(group, channel, keyframes)` at import time instead of parsing JSON in the client.
 
 ### C. Effect on priorities
 - **`groupalpha`**: `+6` charts / `+86` calls (`dre4m1n9`, `dynamism`, `bubbleattack`, `tattoo`, `sugarlessgirl`, `superbia`), all from the same two charter groups (The Quill of Hydrargyrum, Narkissa). Strengthens Option A.
