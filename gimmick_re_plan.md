@@ -21,6 +21,7 @@ All references are deduplicated cleanly under `ArcaeaServerFork/docs/re_scenecon
 Top ROI custom commands found across the library (**`78` unique commands**):
 1. **`groupalpha`** — **97 charts / 5,483 calls** *(built-in ArcCreate; highest single payoff!)*
 2. **BG / Overlay Pack** (`bgcreate` ×18, `bgsetlayer` ×14, `bgshow` ×13, `bgalpha` ×4, `black` ×3, `changetrackskin` ×7)
+   - *Follow-up (deferred)*: Enable the **`somioncernullset`** custom HUD/gauge theme (`database/hud_themes/somioncernullset/`) in `Patch 59` **after** `bgchange` gimmick support is working.
 3. **Post-FX / Shader Pack** (`vignette` ×8, `bloom` ×7, `chroma` ×2, `chromaticaberration` ×1, `lensdistortion` ×1, `glitch` ×2, `fxhit` ×4) — *reuses existing `Patch 58` shaders!*
 4. **UI / HUD / Info Pack** (`setdiff` ×9, `changeinfo` ×9, `disableui` ×7, `enableui` ×7, `comboalpha` ×6, `combochange` ×6, `pausealpha` ×4, `rainbowdiff` ×4, `hudalpha` ×3, `lyrics` ×3, `jacket` ×3)
 5. **High-Complexity Mesh/Transform** (`movegroup`, `shaky`, `lanesplit`, `laneshift_addkey`, `angle`)
