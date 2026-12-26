@@ -46,7 +46,7 @@ already loads our charts.
 **`groupalpha` design.** The event object already holds everything: time `+0x18`, group `+0x50`, duration in `p3` (`+0x68`),
 alpha in `p4` (`+0x6C`). So it needs neither `.sc.json` nor a new parser: add one enum value, let the dispatcher store
 `(start, target, t0, duration)` per group in `.bss`, and multiply in the four renderers. At 20 bytes per group, 512 groups take
-10 KB of the 13 KB available. `celest-audit --fix` must then stop stripping `groupalpha`.
+10 KB; `V73_CAVE_PLAN.md` reserves 88 KB for new state and 48 KB for gimmick code. `celest-audit --fix` must then stop stripping `groupalpha`.
 
 | Subsystem | Verified Address / Hook | Notes |
 | :--- | :--- | :--- |
