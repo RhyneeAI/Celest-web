@@ -31,6 +31,23 @@ Top ROI custom commands found across the library (**`78` unique commands**):
 
 **The `7.3.11` addresses are in [`docs/v73_lib_map`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/docs/v73_lib_map/README.md).** The enum values, the dispatcher logic and the event parameter offsets are unchanged there.
 
+**What can be done before the port (updated 26 Dec 2026).** Finding addresses and designing hooks: yes, on `7.3.11` directly.
+Writing the patches: only after port stage 5 (`V73_PORT_PLAN.md`), because they need the new cave segment and a client that
+already loads our charts.
+
+| Phase | Mapped on `7.3.11` | Still missing |
+| :--- | :--- | :--- |
+| 0 Custom command channel | enum, loader gates, `init`, dispatcher | nothing known |
+| 1 Camera and overlay effects | camera update, dispatcher call site, TriggerFactory (`0x00E01370`) | overlay/text helpers of Patch 58 |
+| 2 `groupalpha` | the four note renderers and their opacity logic | the base opacity of hold and arc; reset on restart and seek |
+| 2 Group move / rotate | event group index, group list (`LogicChart +0x50`) | where `anglex`/`angley` and note positions are applied |
+| 3 Lane split | touch lane range, `TrackLayer` class | track mesh, divide lines, note X position |
+
+**`groupalpha` design.** The event object already holds everything: time `+0x18`, group `+0x50`, duration in `p3` (`+0x68`),
+alpha in `p4` (`+0x6C`). So it needs neither `.sc.json` nor a new parser: add one enum value, let the dispatcher store
+`(start, target, t0, duration)` per group in `.bss`, and multiply in the four renderers. At 20 bytes per group, 512 groups take
+10 KB of the 13 KB available. `celest-audit --fix` must then stop stripping `groupalpha`.
+
 | Subsystem | Verified Address / Hook | Notes |
 | :--- | :--- | :--- |
 | SceneControl name → enum | `0x0184B9B4` (`0x0184BA20..0x0184BB5C`) | Currently maps `redline`..`enwidenlanes` (`1..6`). |
