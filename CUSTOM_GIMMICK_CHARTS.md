@@ -3,8 +3,18 @@
 Dokumen ini dibuat otomatis dari pemindaian silang seluruh chart server (`ArcaeaServerFork/database/songs/`) dan file sumber asli di `/media/luhung/DATA/Chart` (mengabaikan `.project_backup` dan `Autosave`).
 Tujuannya agar pengecekan chart bermasalah, eksperimen RE, maupun perbaikan gimmick bisa langsung difokuskan ke file chart aslinya.
 
-### Ringkasan Cepat
+### Ringkasan Cepat *(diperbarui 28 Des 2026 — engine `difffx_v73`/`trackskin_v73` aktif)*
 - **Tabel 1 — `scenecontrol(...)` Custom / Non-Native (dari sumber asli)**: **113 file `.aff`**
+  - **✅ Selesai / Clear (`groupalpha`)**: **78 chart** (`75` `groupalpha`-only + `3` `groupalpha` dengan typo `enwidenlane` pada `destruction 3,2,1`) — *ditandai selesai atas konfirmasi user*
+  - **🔎 Perlu Cek Terpisah (non-`groupalpha`)**: **35 chart**
+    - **✅/🟡 Live Diverifikasi (`v7.3.11`)**: **5 chart Kat-A** (`villainvirus`, `somioncernullset`, `mayhem`, `androgynos`, `hate`) + **`aimlessdrifting`** (Kat-B ✅ **Lolos**) + **`thrinospygmalion`** (Kat-C ✅ **Lolos**) — *`somioncernullset`: `1,471` `designant` arc **Live OK** (PM `10'001'666`), `hudalpha` Live OK*
+    - **⏭️ Kategori A — Di-skip (tanpa aset `Scenecontrol/` di sumber; `scenecontrol` BG sudah bersih di server)**: **1 chart** (`achromaticcity`/`greycity`)
+    - **🟡 Kategori B — 11+ Live OK (`mopemope`, `merikuri`, `memoria`, `cutter`, `message/2,3`, `aimlessdrifting`, `xhronoxapsule/2,3` BG/UI, `immaculate/2,3`) · Perbaikan baru (`galaxycollapse/3` camera `reset` sebelum `enwiden` + soft vignette `96..120`, `immaculate/2` `"Dream ?"`→`"Dream 10+"` + `immaculate/3` port event `"Inscribed ?"`→`"Inscribed 12"`)**: **20 chart** *(engine `bgfx_v73` **`47/64` slot**, sisa **`17` slot kosong `47..63`**, `47/47` `bg_fx`)*
+    - **🟡 Kategori C — 7/9 Live OK (`rocketlanterns` `difffx` ✅ Live OK, `thrinospygmalion` ✅ +66 `fxrepeat`/`fxhitrise`, `unravelling`/`unwelcomeschoolmrmremix`/`mysticlightquest` `bloom`/`vignette` ✅, `nyarlathotepsdreamland` `disableui`/`enableui` ✅) · 1 Di-Wire (`milie_extralite` `groupalpha`) · 2 Skip (`amara` `tg` mismatch, `2lpm.aff` varian LPM)**: **9 chart**
+- **Ringkasan Engine `v7.3.11` (Sudah vs Belum)**:
+  - **✅ Sudah (Live OK)**: Phase 0 (enum `8..30`, loader, dispatcher, reset), `groupalpha` (SC 8), `laneshift` (SC 15, rail-only `666.lua`), `bgsetlayer` (SC 19), `bgshow` (SC 17, smoothstep + prewarm 1/frame + state cache), `black` (SC 16), `intro` (overlay), `errstorm` (SC 21), `freezescreen` (overlay), `shaky` (SC 9), **`changetrackskin` (SC 20, `trackskin_v73`)**, `vignette` (SC 22), `bloom` (SC 23), `fxhit` (SC 24), `hudalpha` (SC 25), `hideui` (SC 26), `disableui` (SC 27), `enableui` (SC 28) *(4 child `IngameHud` saja: `HpBar`/`UIRight`/`ScoreCounter`/`UILeft`, `PauseLayer` aman saat minimize/resume)*, **`diffbgcolor` (SC 29), `difftext`/`setdiff` (SC 30, 89 preset string)**.
+  - **🟡 Engine Ada / Belum Uji Live atau 0 Call**: `bgalpha` (SC 18), `bgdarken` (SC 11), `lanesplit` (SC 14), `movegroupy` (SC 13), `notemove` (SC 12), `rotateramp` (SC 10).
+  - **⚪ Belum Di-Port**: Shader/Post-FX (`chroma*`, `lensdistortion`, `glitch`, `colorgrade`, `Grain`, `posteffect`, `red`, `CG`), UI/HUD/Text (`changeinfo`, `rainbowdiff`, `combo*`, `pausealpha`, `trackskindisplay`, `lyrics`, `jacket*`, `scoreglitch`, `glitchline`, `charterswitch`, `setsonginfo`, `difficultycolor`), misc (`char_*`, `anglemoving`/`setangle`, `star*`, `plink*`, `endkill`, `faketrack`, `blackcol`, `lpm`, `group`/`realresizegroup`/`translategroup`), dan **compiler `.sc.json` offline** untuk Batch 17–18 (`tg.N` / track controllers).
 - **Tabel 2 — Chart Server dengan `camera(...)` / `enwiden*` / Keduanya**:
   - `camera(...)` saja: **24 chart**
   - `enwiden*` saja: **61 chart**
@@ -14,123 +24,233 @@ Tujuannya agar pengecekan chart bermasalah, eksperimen RE, maupun perbaikan gimm
 
 ---
 
+## Status Verifikasi Custom `scenecontrol` (`v7.3.11`)
+
+### Status per Engine / Command (`CUSTOM_SCENECONTROLS_V73` & Alias Sumber)
+
+| Status | Command (`v7.3.11`) | Alias Sumber (`.aff` asli) | Aktif di Server Saat Ini | Catatan |
+| :---: | :--- | :--- | :--- | :--- |
+| ✅ **Live OK** | `groupalpha` (SC 8) | `groupalpha` | **4 chart / 148 call** (`dre4m1n9/2.aff`, `dynamism/2.aff`, `elysian/4.aff`, `exoplanetarymirage/3.aff`) | Dipastikan aman dijalankan; `78/113` chart Tabel 1 adalah `groupalpha`-only (+3 typo `enwidenlane`) |
+| ✅ **Live OK** | `laneshift` (SC 15) | `laneshift_addkey` | **1 chart / 26 call** (`villainvirus/4.aff`) | Mode rail-only `666.lua` + `enwidenlanes` terverifikasi di Waydroid |
+| ✅ **Live OK** | `bgsetlayer` (SC 19) | `bgcreate` (setup slot) | **10 chart / 31 call** (`somioncernullset`, `villainvirus`, `mayhem`, `androgynos`, `memoria`, `mopemope`, `cutter`, `merikurilostinthesnowstorm`, `galaxycollapse`, `immaculate`) | **`32/32` slot penuh** (`NUM_SLOTS = 32`); Kat-A + `mopemope/3` + `merikuri/3` + `memoria/2` + `cutter/2` **Live OK**; `galaxycollapse/3` & `immaculate/2` di-wire di `feat/cat-b-completion` |
+| ✅ **Live OK** | `bgshow` (SC 17) | `bgshow`, `bghide`, `bg` | **10 chart / 107 call** (`somioncernullset`, `villainvirus`, `mayhem`, `androgynos`, `memoria`, `mopemope`, `cutter`, `merikurilostinthesnowstorm`, `galaxycollapse`, `immaculate`) | Kat-A + `mopemope/3` (24) + `merikuri/3` (26) + `memoria/2` (23) + `cutter/2` (25) **Live OK**; `galaxycollapse/3` (12,27,28) & `immaculate/2` (29..31) di-wire |
+| ✅ **Live OK** | `intro` *(overlay slot)* | `intro` | *(dipasang via slot overlay `bgfx_v73`)* | Spotlight radial vignette terverifikasi di `villainvirus`; `galaxycollapse/3` memakai slot `12` (`vv_vignette.png`) |
+| ✅ **Live OK** | `black` (SC 16) | `black` | **5 chart / 21 call** (`villainvirus/4.aff`, `hate/3.aff`, `message/2.aff`, `message/3.aff`, `immaculate/2.aff`) | Kat-A + **`message/2.aff` & `3.aff` Live OK**; `immaculate/2.aff` (`bg_darken`+`black`) di-wire |
+| ✅ **Live OK** | `errstorm` (SC 21) | `error`, `error_cut` | **1 chart / 5 call** (`villainvirus/4.aff`) | 24-clone jittering cascade terverifikasi live (zero crash) |
+| ✅ **Live OK** | `freezescreen` *(overlay slot)* | `freezescreen` | *(dipasang via slot overlay `vv_freeze.png`)* | White wash + dialog `Arcade.exe` terverifikasi live di ending `villainvirus` |
+| ✅ **Live OK** | `shaky` (SC 9) | `shaky` | **2 chart / 2 call** (`villainvirus/4.aff`, `message/2.aff`) | Terverifikasi live di `villainvirus` & `message/2.aff` (`15273 ms`, `12 px`) |
+| ✅ **Live OK** | `vignette` (SC 22) | `vignette` | **4 chart** (`unravelling/2`, `unwelcomeschoolmrmremix/2`, `mysticlightquest/2`, `devilswhispering/2`) | `postfx_v73.py`: drives `bgfx_v73` Slot `12` (`vv_vignette.png`, `zmode=1`); terverifikasi live |
+| ✅ **Live OK** | `bloom` (SC 23) | `bloom` | **3 chart / 13 call** (`mysticlightquest/2.aff`, `unravelling/2.aff`, `unwelcomeschoolmrmremix/2.aff`) | `postfx_v73.py`: drives `bgfx_v73` Slot `29` (`im_white.png`, `zmode=1`); terverifikasi live |
+| ✅ **Live OK** | `fxhit` (SC 24) | `fxhit`, `fxhitlinear`, `fxhitsidechain`, `fxrepeat`, `fxhitrise`, `chromatic` | **2 chart** (`thrinospygmalion/3.aff` ×126, `mysticlightquest/2.aff` ×6) | `postfx_v73.py`: camera shake (`gimmicks_v73`) + decaying white glow pulse Slot `29`; terverifikasi live |
+| ✅ **Live OK** | `hudalpha` (SC 25) | `hudalpha` | **2 chart** (`somioncernullset/3.aff`, `rei/3.aff`) | `uifx_v73.py`: fade 4 child `IngameHud` (`HpBar`/`UIRight`/`ScoreCounter`/`UILeft`), `PauseLayer` aman saat minimize/resume |
+| ✅ **Live OK** | `hideui` (SC 26) | `hideui` | **1 chart** (`unravelling/2.aff`) | `uifx_v73.py`: logika interpolasi alpha linear sama (`0`/`255`); terverifikasi live |
+| ✅ **Live OK** | `disableui` (SC 27) | `disableui` | **4 chart** (`nyarlathotepsdreamland/2`, `memoria/2`, `immaculate/2`, `xhronoxapsule/2,3`) | `uifx_v73.py`: fade ke `0` pada 4 child `IngameHud`; `PauseLayer` tetap tampil |
+| ✅ **Live OK** | `enableui` (SC 28) | `enableui` | **4 chart** (`nyarlathotepsdreamland/2`, `memoria/2`, `immaculate/2`, `xhronoxapsule/2,3`) | `uifx_v73.py`: fade ke `255` pada 4 child `IngameHud`; terverifikasi live |
+| 🟡 **Abu-abu** | `bgalpha` (SC 18) | `bgalpha` | 0 call | Engine ada; belum di-wire & diuji live (`merikuriaf`, `AimlessDrifting11HD`) |
+| 🟡 **Abu-abu** | `bgdarken` (SC 11) | *(custom)* | 0 call | Engine ada; belum diverifikasi ulang |
+| ✅ **Live OK** | `changetrackskin` (SC 20) | `changetrackskin` | **7 chart** (`memoria/2`, `immaculate/2,3`, `snooze/2`, `merikuriaf/3`, `mopemope/3`, `avenoir/3`, `cutter/2`) | `trackskin_v73.py`: hook `Sprite::setTexture` per-note/track texture (`mopemope/3` Live OK); `immaculate/3` di-wire (+70 ms dari `2.aff`) |
+| ✅ **Live OK** | `diffbgcolor` (SC 29) | `diffbgcolor` | **1 chart** (`rocketlanterns/2.aff`) | `difffx_v73.py`: interpolasi RGB badge `cutoff_dia` (`vtable +0x4A0`), lolos uji user |
+| ✅ **Live OK** | `difftext` / `setdiff` (SC 30) | `difftext`, `setdiff` | **8 chart** (`rocketlanterns/2`, `galaxycollapse/3`, `immaculate/2,3`, `merikuriaf/3`, `mopemope/3`, `avenoir/3`, `rei/3`) | `difffx_v73.py`: `89` preset string (`"Dream 10+"`, `"Inscribed 12"`, dll.), lolos uji user |
+| 🟡 **Abu-abu** | `lanesplit` (SC 14) | `lanesplit` | 0 call | Mode spread simetris lama; `villainvirus` memakai `laneshift` rail-only |
+| 🟡 **Abu-abu** | `movegroupy` (SC 13) | `movegroup` | 0 call | Engine ada; belum diuji live |
+| 🟡 **Abu-abu** | `notemove` (SC 12) | *(custom)* | 0 call | Engine ada; belum diuji live |
+| 🟡 **Abu-abu** | `rotateramp` (SC 10) | `angle` | 0 call | Engine ada; belum diuji live |
+
+---
+
+### Daftar Terpisah: 35 Chart Sumber dengan Custom SC Selain `groupalpha`
+
+#### A0. Sudah Diverifikasi Live (5 chart — zero crash di Waydroid `v7.3.11`)
+
+| # Tabel 1 | Server ID | File Chart Sumber | Tercakup `v7.3.11` | Belum Di-Port / Catatan |
+| :---: | :--- | :--- | :--- | :--- |
+| 8 | `mayhem` | `1batch1/mayhem/mayhem/2.aff` | `bgcreate`, `bgsetlayer`, `bgshow` | ✅ **Live OK** — default `mayhem_1` → `mh_2` (14) → `mh_0` (15) → `mh_2a` (16) → `mh_3` (17) → `mh_4` (18), `AUTO 1.90x` |
+| 15 | `somioncernullset` | `1batch1/somioncernullset/SomniomancerNullSet/3.aff` | `bgcreate`, `bgsetlayer`, `bgshow` | ✅ **Live OK** — `1,471` `,designant` arc terverifikasi di Waydroid (`PURE MEMORY 10'001'666`, zero crash); spotlight `151320..156800 ms` terlewat frame capture; `hudalpha` belum di-port |
+| 39 | `androgynos` | `1batch14/RayClust.Androgynos/Androgynos/2.aff` | `bgcreate`, `bgsetlayer`, `bgshow` | ✅ **Live OK** — cyan `androgynos` (19) → amber `B` (22) → mono `C` (20) + `D` pulse (21), `AUTO 1.90x` |
+| 44 | `villainvirus` | `1batch15/ZydeKun.villainvirus/villainvirus/4.aff` | `angle`, `bg`, `error`, `error_cut`, `freezescreen`, `intro`, `laneshift_addkey`, `lanesplit`, `movegroup`, `shaky` | `blackcol`, `changeinfo`, `endkill`, `faketrack`, `jacket`, `rainbowdiff`, `setdiff` *(core gimmick + ending camera live OK)* |
+| 82 | `hate` | `1batch7/LoneWolf.ハテ/3.aff` | `black` | ✅ **Live OK** — `black` overlay (slot 0) dimmer @ `134966..165443 ms`, `PM 1917` `AUTO 1.75x` |
+
+#### A1. Kategori A — Di-skip / Bersih (1 chart)
+
+| # Tabel 1 | Server ID | File Chart Sumber | Command Sumber | Status / Catatan |
+| :---: | :--- | :--- | :--- | :--- |
+| 31 | `achromaticcity` *(alias `greycity`)* | `1batch12/mitsunemuko.greycity/greycity/2.aff` | `bgcreate`, `bghide`, `bgsetlayer`, `bgshow` | ⏭️ **Skip (Done)** — tidak ada folder `Scenecontrol/` / gambar `1`/`2` di sumber; **`achromaticcity/2.aff` di server sudah 0 `scenecontrol(...)`** |
+
+#### B. Kategori B — Abu-abu / Campuran: Sebagian `v7.3.11`, Sebagian Belum Di-Port (20 chart)
+
+| # Tabel 1 | Server ID | File Chart Sumber | Sudah Tercakup `v7.3.11` | Belum Di-Port (Shader / UI / Misc) |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `lostrequiem` | `1batch1/77 Chemist.LostRequiem/LostRequiem.arcpkg/3.aff` | `intro` | `anglemoving`, `changeinfo`, `charterswitch`, `setangle`, `setdiff` |
+| 9 | `memoria` | `1batch1/memoria/Memoria/2.aff` | `bgcreate`, `bgsetlayer`, `bgshow`, `changetrackskin` *(✅ slot `23` `mm_light.jpg` **Live OK**)* | `disableui`, `enableui` |
+| 19 | `xhronoxapsule` | `1batch1/xhronoxapsule/xhronoxapsule/nostalgia.aff` | `bgcreate`, `bgsetlayer`, `bgshow` | `char_create`, `char_disable`, `char_enable`, `char_setting`, `disableui`, `enableui` |
+| 20 | `xhronoxapsule` | `1batch1/xhronoxapsule/xhronoxapsule/time.aff` | `bgcreate`, `bgsetlayer`, `bgshow` *(🟡 `xhronoxapsule.jpg` → `hexadiver_light.jpg` + prewarm slot `35..45` di `t=12..33 ms`)* | `char_create`, `char_disable`, `char_enable`, `char_setting`, `disableui`, `enableui` |
+| 23 | `immaculate` | `1batch10/RainyuU.Immaculate/Immaculate/2.aff` *(+ `3.aff`)* | `bgcreate`, `bgsetlayer`, `bgshow`, `black`, `disableui`, `enableui`, `changetrackskin`, `setdiff` *(`2.aff`: `"Dream ?"`→`"Dream 10+"`; `3.aff` di-copy +70 ms: `"Inscribed ?"`→`"Inscribed 12"`, slot `0,29..31`)* | `bloom`, `changeinfo`, `colorgrade`, `comboalpha`, `combochange`, `fxhit`, `trackskindisplay` |
+| 28 | `galaxycollapse` | `1batch12/Galaxy Collapse/galaxycollapse/3.aff` | `bg`, `intro`, `setdiff` *(slot `12` soft vignette `96..120`, `27` `gc_boss.jpg`, `28` `gc_conf.jpg`, camera `reset` sebelum `enwiden` @ `332920`/`344919`/`356920`/`356966`/`404735`)* | `changeinfo`, `chromaticaberration`, `fxhit`, `lensdistortion` |
+| 29 | `memoire` | `1batch12/Jotar069.memoire/memoire/2.aff` | `intro` | `fxhit` |
+| 40 | `snooze` | `1batch14/RedlixHD.snooze/snooze/2.aff` | `changetrackskin` | `posteffect` |
+| 55 | `merikurilostinthesnowstorm` | `1batch2/TefrishSan.merikuriaf/merikuriaf/3.aff` | `bgalpha`, `bgcreate`, `changetrackskin` *(✅ slot `26` `mk_obs.jpg` **Live OK**)* | `changeinfo`, `combochange`, `pausealpha`, `rainbowdiff`, `setdiff`, `singlechange`, `vignette` |
+| 56 | `mopemope` | `1batch2/mope.mopemope/mopemope/2.aff` | `bgcreate`, `bgsetlayer`, `bgshow`, `changetrackskin` *(✅ `mopemope/3.aff` slot `24` `mp_conf.jpg` ×16 **Live OK**)* | `changeinfo`, `setdiff` |
+| 61 | `aimlessdrifting` | `1batch3/Element10.AimlessDrifting11HD/0.aff` | ✅ **Live OK** — `bgalpha`, `bgcreate`, `bgsetlayer` (`59` event slot `0,12,32,33`) | `comboalpha`, `combochange`, `lyrics`, `pausealpha`, `star` |
+| 62 | `aimlessdrifting` | `1batch3/Element10.AimlessDrifting11HD/1.aff` | ✅ **Live OK** — `bgalpha`, `bgcreate`, `bgsetlayer` (`59` event slot `0,12,32,33`) | `comboalpha`, `combochange`, `lyrics`, `pausealpha`, `star` |
+| 63 | `aimlessdrifting` | `1batch3/Element10.AimlessDrifting11HD/2.aff` | ✅ **Live OK** — `bgalpha`, `bgcreate`, `bgsetlayer` (`59` event slot `0,12,32,33`) | `comboalpha`, `combochange`, `lyrics`, `pausealpha`, `star` |
+| 80 | `message` | `1batch7/LoneWolf.Message/2.aff` | `black`, `shaky` *(✅ slot `0` `black` ×3 + `shaky` ×1 **Live OK**; `11` trace arc `tg.8`/`tg.9` → `,designant`)* | `CG`, `bloom`, `red`, `vignette` *(animasi `red.lua` scaling/alpha diganti `,designant`)* |
+| 81 | `message` | `1batch7/LoneWolf.Message/3.aff` | `black` *(✅ slot `0` `black` ×4 **Live OK**; **lokal**: `886` trace arc `tg.11`/`tg.14`/`tg.16` → `,designant`)* | `CG`, `Chromatic`, `Grain`, `bloom`, `red`, `vig`, `vignette` *(animasi `red.lua` scaling/alpha diganti `,designant`)* |
+| 89 | `avenoir` | `1batch8/Amorta.MaleficentKismet/Amorta.Avenoir/3.aff` | *(⏭️ event BG di-skip: `base_avenoir.png`/`diamond.png` tidak ada; `Scenecontrol/Backgrounds/` hanya untuk `Entry.lua`/`SCVNE.lua`)* | `changeinfo`, `changetrackskin`, `comboalpha`, `disableui`, `enableui`, `glitchline`, `jacketalpha`, `jacketcreate`, `plink`, `plink2`, `scoreglitch`, `setdiff`, `trackskindisplay` |
+| 91 | `mirrorparticledispersion` | `1batch8/Amorta.MaleficentKismet/Amorta.MirrorParticleDispersion/3.aff` | *(⏭️ event BG di-skip: 3.aff hanya `bgcreate("ca.png")` 0 `bgshow`; `Scenecontrol/Backgrounds/` hanya untuk `Entry.lua`/`SCVNE.lua`)* | `comboalpha`, `combochange`, `disableui`, `enableui`, `fx` |
+| 94 | `cutter` | `1batch8/Arcthesia.SplatteredVirtue/cutter/2.aff` | `bgcreate`, `bgsetlayer`, `bgshow`, `changetrackskin` *(✅ slot `25` `ct_conf.jpg` **Live OK**)* | `trackskindisplay` |
+| 108 | `rei` | `1chart9/Arcanahikari.Rei/Rei/3ori.aff` | `bgcreate`, `bgshow` *(🟡 `5` event `rei/3.aff` slot `12,34` di-wire, audit 8/8)* | `changeinfo`, `chroma`, `glitch`, `hudalpha`, `jacket`, `rainbowdiff`, `setdiff`, `star_create`, `vignette` |
+| 109 | *(belum di server)* | `1chart9/Arcanahikari.sakutorei/sakutorei/3.aff` | `bgcreate`, `bgshow` | `changeinfo`, `chroma`, `glitch`, `hudalpha`, `jacket`, `rainbowdiff`, `setdiff`, `star_create`, `vignette` |
+
+#### C. Kategori C — Sebagian Sudah Di-Wire (`postfx_v73` + `groupalpha` = `1,328` event, branch `feat/cat-b-completion`) (9 chart)
+
+| # Tabel 1 | Server ID | File Chart Sumber | Sudah Di-Wire (`feat/cat-b-completion`) | Belum Di-Port / Catatan |
+| :---: | :--- | :--- | :--- | :--- |
+| 27 | `mysticlightquest` | `1batch11/RainyuU.MysticLightQuest/MysticLightQuest/2.aff` | ✅ **100% Covered** — `groupalpha` ×18 + `bloom` pulse + `chromatic`→6 `fxhit` + `colorgrade`→4 `vignette` | — |
+| 38 | `milie_extralite` | `1batch14/ArcFridge.MiLie_ExtraLite/MiLie_ExtraLite/ultimatekani.aff` | 🟡 `groupalpha` ×32 *(audit 8/8)* | `group`, `realresizegroup`, `translategroup` |
+| 41 | `rocketlanterns` | `1batch14/rayclustyuvx.rocketlantern/rocketlantern/2.aff` | ✅ **100% Covered** — `groupalpha` ×38 + `diffbgcolor` ×5 + `difftext` ×1 (`Festive 9+` **Live OK**) | — |
+| 51 | `unravelling` | `1batch2/Harsyamony.Unravelling/Unravelling/2.aff` | ✅/🟡 `bloom` pulse + `vignette` ×2 + `hideui` ×5 (`uifx_v73`) | `setsonginfo` (×66) |
+| 52 | `unwelcomeschoolmrmremix` | `1batch2/James.unwelcomeMRM/unwelcomeMRM/2.aff` | ✅ **100% Covered** — `vignette` ×2 + `bloom` pulse *(Live OK)* | *(skip `lpm="off"`)* |
+| 53 | `unwelcomeschoolmrmremix` | `1batch2/James.unwelcomeMRM/unwelcomeMRM/2lpm.aff` | ⏭️ **Skip** — hanya varian LPM (`lpm="on"`) dari `2.aff` | — |
+| 58 | `amara` | `1batch2/n1d.amara/amara/2.aff` | ⏭️ **Skip** — `tg` mismatch (`8` server vs `15` sumber) | `difficultycolor` |
+| 84 | `nyarlathotepsdreamland` | `1batch7/kajen.dreamland11th/2.aff` | ✅ **100% Covered** — `groupalpha` ×45 + `disableui`/`enableui` ×4 (`uifx_v73`) | — |
+| 113 | `thrinospygmalion` | `1chart9/wersoviaaltf4.thrinospygmalion/thrinospygmalion/3.aff` | ✅ **100% Covered** — `groupalpha` ×1,118 + `fxhit` ×126 *(incl. +66 `fxrepeat`/`fxhitrise`)* | — |
+
+### Prioritas Langkah Selanjutnya (Kategori B → C)
+
+1. **Quick Wins (muat di sisa `5` slot `bgfx_v73` `27..31` / 0 slot baru)**:
+   - **`avenoir/3.aff`** & **`mirrorparticledispersion/3.aff`**: hanya memakai `black.png` (**0 slot baru**, reuse slot `0`).
+   - **`galaxycollapse/3.aff`**: `bg` (`touhou_boss`/`touhou_conflict` + `black` slot `0`, butuh `2` slot) + `intro`.
+   - **`immaculate/2.aff`**: `bgcreate`/`bgsetlayer`/`bgshow` (`gildedether_*`, butuh `2–3` slot + `black` slot `0`).
+2. **Aktifkan `changetrackskin` (SC 20) — engine sudah ada, 0 call**:
+   - Bisa langsung di-wire ke `mopemope`, `merikurilostinthesnowstorm`, `memoria`, `immaculate`, `snooze`, `avenoir`, `cutter`.
+3. **Uji live 3 chart Kat-B terkunci** (total `298` Frag di akun `Beef`) + push lokal saat siap:
+   - `message/2.aff` (`black` ×3, `shaky` ×1, `11` `,designant` lokal), `memoria/2.aff` (slot `23`), `cutter/2.aff` (slot `25`), dan `message/3.aff` (`886` `,designant` lokal).
+4. **Perluas `bgfx_v73` `MAX_SLOTS > 32` sebelum wiring chart BG-besar**:
+   - `aimlessdrifting/0,1,2.aff` (`8` gambar, `bgalpha` ×56), `rei/3ori.aff` (`6` gambar), `xhronoxapsule` (`20` gambar + `char_*`), `sakutorei` *(belum di server)*.
+5. **Engine Baru (Shader / UI / Misc + `.sc.json` Offline Compiler)**:
+   - Post-FX/shader: `vignette`, `bloom`, `chroma*`, `lensdistortion`, `glitch`, `colorgrade`, `Grain`, `fxhit*`/`fxrepeat`.
+   - UI/HUD/text: `setdiff`, `changeinfo`, `disableui`/`enableui`, `hideui`, `hudalpha`, `combo*`, `pausealpha`, `lyrics`, `jacket*`, `rainbowdiff`.
+   - Misc Kat-C & Batch 17–18: `char_*`, `anglemoving`/`setangle`, `star*`, `plink*`, `endkill`, `faketrack`, `group`/`realresizegroup`/`translategroup`, compiler offline `.sc.json`.
+
+---
+
 ## Tabel 1: Chart Sumber dengan `scenecontrol(...)` Custom / Non-Native
 
-| # | File Chart Sumber (`/media/luhung/DATA/Chart/...`) | Command Non-Native & Jumlah |
-| :---: | :--- | :--- |
-| 1 | `1batch1/77 Chemist.LostRequiem/LostRequiem.arcpkg/3.aff` | `charterswitch` ×17, `groupalpha` ×7, `anglemoving` ×4, `intro` ×3, `setdiff` ×2, `changeinfo` ×2, `setangle` ×2 |
-| 2 | `1batch1/aegleseekerpurview/2.aff` | `groupalpha` ×58 |
-| 3 | `1batch1/akasha/akasha/4.aff` | `groupalpha` ×13 |
-| 4 | `1batch1/artemiguration/2.aff` | `groupalpha` ×8 |
-| 5 | `1batch1/artemiguration/3.aff` | `groupalpha` ×4 |
-| 6 | `1batch1/flay/3.aff` | `groupalpha` ×4 |
-| 7 | `1batch1/lostrequiem/lostrequiem/2.aff` | `groupalpha` ×50 |
-| 8 | `1batch1/mayhem/mayhem/2.aff` | `bgcreate` ×5, `bgsetlayer` ×5, `bgshow` ×5 |
-| 9 | `1batch1/memoria/Memoria/2.aff` | `groupalpha` ×3, `bgshow` ×2, `changetrackskin` ×2, `bgcreate` ×1, `bgsetlayer` ×1, `disableui` ×1, `enableui` ×1 |
-| 10 | `1batch1/mixxion/mixxion/3.aff` | `groupalpha` ×5 |
-| 11 | `1batch1/pasyattocheese/2.aff` | `groupalpha` ×64 |
-| 12 | `1batch1/petrichor/0.aff` | `groupalpha` ×2 |
-| 13 | `1batch1/petrichor/3.aff` | `groupalpha` ×10 |
-| 14 | `1batch1/recollectlines/recollectlines/2.aff` | `groupalpha` ×2 |
-| 15 | `1batch1/somioncernullset/SomniomancerNullSet/3.aff` | `bgshow` ×7, `bgcreate` ×4, `bgsetlayer` ×3, `hudalpha` ×2 |
-| 16 | `1batch1/veil/3.aff` | `groupalpha` ×14 |
-| 17 | `1batch1/walpurugisnachT/4.aff` | `groupalpha` ×1 |
-| 18 | `1batch1/walpurugisnachT/Syarmony.WalpurgisnachT/WalpurgisnachT/4.aff` | `groupalpha` ×1 |
-| 19 | `1batch1/xhronoxapsule/xhronoxapsule/nostalgia.aff` | `bgshow` ×22, `bgcreate` ×12, `bgsetlayer` ×12, `char_enable` ×6, `char_create` ×5, `char_setting` ×5, `groupalpha` ×3, `char_disable` ×3 *(+2 lainnya)* |
-| 20 | `1batch1/xhronoxapsule/xhronoxapsule/time.aff` | `bgshow` ×21, `bgcreate` ×11, `bgsetlayer` ×11, `char_enable` ×6, `char_create` ×5, `char_setting` ×5, `char_disable` ×3, `disableui` ×1 *(+1 lainnya)* |
-| 21 | `1batch10/Kiitsusha.ViyellasMalice/ViyellasMalice/4.aff` | `groupalpha` ×1 |
-| 22 | `1batch10/LightPlay.MARENOL/MARENOL/2.aff` | `groupalpha` ×141 |
-| 23 | `1batch10/RainyuU.Immaculate/Immaculate/2.aff` | `groupalpha` ×16, `bgshow` ×13, `bgcreate` ×9, `bloom` ×8, `trackskindisplay` ×8, `bgsetlayer` ×4, `disableui` ×3, `setdiff` ×3 *(+7 lainnya)* |
-| 24 | `1batch10/cats.immaculate/immaculate/3.aff` | `groupalpha` ×17 |
-| 25 | `1batch10/n1d.christmasnante/christmasnante/2.aff` | `groupalpha` ×6 |
-| 26 | `1batch11/RainyuU.LatentDuality/LatentDuality/3.aff` | `groupalpha` ×1 |
-| 27 | `1batch11/RainyuU.MysticLightQuest/MysticLightQuest/2.aff` | `groupalpha` ×18, `chromatic` ×12, `bloom` ×4, `colorgrade` ×4 |
-| 28 | `1batch12/Galaxy Collapse/galaxycollapse/3.aff` | `setdiff` ×70, `chromaticaberration` ×29, `intro` ×11, `changeinfo` ×2, `bg` ×2, `fxhit` ×1, `lensdistortion` ×1 |
-| 29 | `1batch12/Jotar069.memoire/memoire/2.aff` | `fxhit` ×9, `intro` ×2 |
-| 30 | `1batch12/Nbatam4.Cold_Sea/Cold_Sea/3.aff` | `groupalpha` ×1 |
-| 31 | `1batch12/mitsunemuko.greycity/greycity/2.aff` | `bgshow` ×5, `bghide` ×4, `bgcreate` ×2, `bgsetlayer` ×2 |
-| 32 | `1batch12/mope.destruction_321/destruction 3,2,1/3.aff` | `groupalpha` ×121 |
-| 33 | `1batch12/mope.destruction_321/destruction 3,2,1/狂.aff` | `groupalpha` ×121 |
-| 34 | `1batch12/mope.destruction_321/destruction 3,2,1/蔵.aff` | `groupalpha` ×121 |
-| 35 | `1batch12/noitacretla.supernova/supernova/2.aff` | `groupalpha` ×9 |
-| 36 | `1batch12/noitacretla.supernova/supernova/3.aff` | `groupalpha` ×8 |
-| 37 | `1batch14/ACC6.AssthetikTone/AssthetikTone/2.aff` | `groupalpha` ×86 |
-| 38 | `1batch14/ArcFridge.MiLie_ExtraLite/MiLie_ExtraLite/ultimatekani.aff` | `groupalpha` ×32, `group` ×4, `translategroup` ×2, `realresizegroup` ×1 |
-| 39 | `1batch14/RayClust.Androgynos/Androgynos/2.aff` | `bgshow` ×30, `bgcreate` ×4, `bgsetlayer` ×4 |
-| 40 | `1batch14/RedlixHD.snooze/snooze/2.aff` | `groupalpha` ×12, `posteffect` ×2, `changetrackskin` ×2 |
-| 41 | `1batch14/rayclustyuvx.rocketlantern/rocketlantern/2.aff` | `groupalpha` ×38, `diffbgcolor` ×5, `difftext` ×1 |
-| 42 | `1batch15/Artemis.SeiyaSanka/SeiyaSanka/4.aff` | `groupalpha` ×10 |
-| 43 | `1batch15/Zenth.WHITENIGHT/WHITENIGHT/4.aff` | `groupalpha` ×25 |
-| 44 | `1batch15/ZydeKun.villainvirus/villainvirus/4.aff` | `angle` ×75, `laneshift_addkey` ×48, `intro` ×8, `groupalpha` ×5, `shaky` ×4, `error` ×3, `lanesplit` ×3, `movegroup` ×3 *(+10 lainnya)* |
-| 45 | `1batch16/Afterglow.IrradiantAfterglow/DevilsWhispering/2.aff` | `groupalpha` ×3 |
-| 46 | `1batch16/Afterglow.IrradiantAfterglow/Tsukuyomi/2.aff` | `groupalpha` ×6 |
-| 47 | `1batch16/milthm曲包最终版/Contrasty Angeles/3.aff` | `groupalpha` ×2 |
-| 48 | `1batch16/milthm曲包最终版/brokenconviction/3.aff` | `groupalpha` ×1 |
-| 49 | `1batch16/milthm曲包最终版/hypermemories/2.aff` | `groupalpha` ×18 |
-| 50 | `1batch2/BlueberryTrain[Ftr9.8].Syarmony/Syarmony/2.aff` | `groupalpha` ×1 |
-| 51 | `1batch2/Harsyamony.Unravelling/Unravelling/2.aff` | `setsonginfo` ×66, `bloom` ×6, `hideui` ×5, `vignette` ×2 |
-| 52 | `1batch2/James.unwelcomeMRM/unwelcomeMRM/2.aff` | `bloom` ×3, `vignette` ×2, `lpm` ×1 |
-| 53 | `1batch2/James.unwelcomeMRM/unwelcomeMRM/2lpm.aff` | `bloom` ×3, `vignette` ×2, `lpm` ×1 |
-| 54 | `1batch2/Ray.Syarmony/Syarmony/4.aff` | `groupalpha` ×6 |
-| 55 | `1batch2/TefrishSan.merikuriaf/merikuriaf/3.aff` | `pausealpha` ×4, `vignette` ×2, `setdiff` ×2, `changetrackskin` ×2, `bgcreate` ×1, `combochange` ×1, `bgalpha` ×1, `singlechange` ×1 *(+2 lainnya)* |
-| 56 | `1batch2/mope.mopemope/mopemope/2.aff` | `groupalpha` ×38, `setdiff` ×18, `changeinfo` ×18, `changetrackskin` ×16, `bgshow` ×16, `bgcreate` ×1, `bgsetlayer` ×1 |
-| 57 | `1batch2/mope.technopolis2085/technopolis2085/3.aff` | `groupalpha` ×50 |
-| 58 | `1batch2/n1d.amara/amara/2.aff` | `groupalpha` ×37, `difficultycolor` ×5 |
-| 59 | `1batch2/redalt.merikurilostinthesnowstorm/merikurilostinthesnowstorm/2.aff` | `groupalpha` ×1 |
-| 60 | `1batch3/Aki.VengeanceOfTheV/3.aff` | `groupalpha` ×10 |
-| 61 | `1batch3/Element10.AimlessDrifting11HD/0.aff` | `bgalpha` ×56, `lyrics` ×7, `bgcreate` ×5, `bgsetlayer` ×5, `combochange` ×1, `pausealpha` ×1, `comboalpha` ×1, `star` ×1 |
-| 62 | `1batch3/Element10.AimlessDrifting11HD/1.aff` | `bgalpha` ×56, `lyrics` ×7, `bgcreate` ×5, `bgsetlayer` ×5, `combochange` ×1, `pausealpha` ×1, `comboalpha` ×1, `star` ×1 |
-| 63 | `1batch3/Element10.AimlessDrifting11HD/2.aff` | `bgalpha` ×56, `lyrics` ×7, `bgcreate` ×5, `bgsetlayer` ×5, `star` ×3, `comboalpha` ×2, `groupalpha` ×1, `combochange` ×1 *(+1 lainnya)* |
-| 64 | `1batch3/RainyuU.VengeanceOfTheV/VengeanceOfTheV/3.aff` | `groupalpha` ×10 |
-| 65 | `1batch3/YOUNITHM/2.aff` | `groupalpha` ×106 |
-| 66 | `1batch4/ZydeKun.heavensrain/2.aff` | `groupalpha` ×1 |
-| 67 | `1batch4/james.kurukuru/kurukuru/kuruing.aff` | `groupalpha` ×2 |
-| 68 | `1batch4/wACCT.WACCA ULTRA DREAM MEGAMIX/2.aff` | `groupalpha` ×37 |
-| 69 | `1batch5/Quill.Marigold/Marigold/2.aff` | `groupalpha` ×2 |
-| 70 | `1batch5/dc.eltaw2/eltaw2/2.aff` | `groupalpha` ×8 |
-| 71 | `1batch5/imrich.solarorbitNERFED/4.aff` | `groupalpha` ×25 |
-| 72 | `1batch6/notofu.tsunagite/tsunagite/2.aff` | `groupalpha` ×3 |
-| 73 | `1batch6/notordtofu.chuten(nerfed)/chutenerfdasfas/2.aff` | `groupalpha` ×12 |
-| 74 | `1batch6/notordtofu.dddeathmatch/dddeathmatch/3.aff` | `groupalpha` ×1 |
-| 75 | `1batch6/notordtofu.hiasobi/hiasobi/3.aff` | `groupalpha` ×25 |
-| 76 | `1batch6/notordtofu.hiasobi/hiasobi/33.aff` | `groupalpha` ×25 |
-| 77 | `1batch6/notordtofu.kakuriyo/Kakuriyo/2.aff` | `groupalpha` ×1 |
-| 78 | `1batch7/KikoSpes.ArcCreateXCHUNITHM/AyunaKiko.Makear/2.aff` | `groupalpha` ×3 |
-| 79 | `1batch7/KikoSpes.ArcCreateXCHUNITHM/AyunaKiko.Makear/4.aff` | `groupalpha` ×3 |
-| 80 | `1batch7/LoneWolf.Message/2.aff` | `red` ×22, `vignette` ×6, `CG` ×4, `black` ×3, `bloom` ×2, `shaky` ×1, `groupalpha` ×1 |
-| 81 | `1batch7/LoneWolf.Message/3.aff` | `Chromatic` ×29, `red` ×17, `vignette` ×15, `bloom` ×4, `vig` ×4, `CG` ×4, `black` ×4, `Grain` ×3 *(+1 lainnya)* |
-| 82 | `1batch7/LoneWolf.ハテ/3.aff` | `groupalpha` ×7, `black` ×3 |
-| 83 | `1batch7/Quill.ShukuseiShinpan/2.aff` | `groupalpha` ×8 |
-| 84 | `1batch7/kajen.dreamland11th/2.aff` | `groupalpha` ×45, `disableui` ×2, `enableui` ×2 |
-| 85 | `1batch7/kajen.dreamland11th/endofarcae.aff` | `groupalpha` ×11 |
-| 86 | `1batch7/narkissa.apocalypseray/3.aff` | `groupalpha` ×1 |
-| 87 | `1batch7/narkissa.rebellion/2.aff` | `groupalpha` ×13 |
-| 88 | `1batch7/trisit2.ultimatefate/2.aff` | `groupalpha` ×6 |
-| 89 | `1batch8/Amorta.MaleficentKismet/Amorta.Avenoir/3.aff` | `changeinfo` ×8, `trackskindisplay` ×8, `setdiff` ×6, `plink` ×5, `comboalpha` ×4, `bgshow` ×4, `scoreglitch` ×3, `glitchline` ×3 *(+8 lainnya)* |
-| 90 | `1batch8/Amorta.MaleficentKismet/Amorta.GATEWAYIV/2.aff` | `groupalpha` ×37 |
-| 91 | `1batch8/Amorta.MaleficentKismet/Amorta.MirrorParticleDispersion/3.aff` | `comboalpha` ×6, `fx` ×5, `disableui` ×2, `enableui` ×2, `combochange` ×2, `bgcreate` ×1 |
-| 92 | `1batch8/Amorta.MaleficentKismet/Amorta.ScatterShatter/2.aff` | `groupalpha` ×5 |
-| 93 | `1batch8/Amorta.MaleficentKismet/Amorta.prey/3.aff` | `groupalpha` ×21 |
-| 94 | `1batch8/Arcthesia.SplatteredVirtue/cutter/2.aff` | `bgshow` ×2, `changetrackskin` ×2, `trackskindisplay` ×1, `bgcreate` ×1, `bgsetlayer` ×1 |
-| 95 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/0.aff` | `groupalpha` ×2 |
-| 96 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/1.aff` | `groupalpha` ×2 |
-| 97 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/2.aff` | `groupalpha` ×2 |
-| 98 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/3.aff` | `groupalpha` ×2 |
-| 99 | `1batch8/Counter Clockwise/HEIR/0.aff` | `groupalpha` ×630 |
-| 100 | `1batch8/Counter Clockwise/HEIR/1.aff` | `groupalpha` ×634 |
-| 101 | `1batch8/Counter Clockwise/HEIR/2.aff` | `groupalpha` ×634 |
-| 102 | `1batch8/Counter Clockwise/HEIR/3.aff` | `groupalpha` ×634 |
-| 103 | `1batch8/KikoSpes.ArcCreatexLiminality/AyunaKiko.nightparadeofonehundreddemons/2.aff` | `groupalpha` ×9 |
-| 104 | `1batch8/KikoSpes.ArcCreatexLiminality/AyunaKiko.nightparadeofonehundreddemons/3.aff` | `groupalpha` ×9 |
-| 105 | `1batch8/KikoSpes.Kiko's1YearAnniversary/KikoSpes.WaveandConquer/4.aff` | `groupalpha` ×26 |
-| 106 | `1batch8/KikoSpes.Kiko's1YearAnniversary/KikoSpes.azureiris/2.aff` | `groupalpha` ×33 |
-| 107 | `1batch8/KikoSpes.Kiko's1YearAnniversary/KikoSpes.azureiris/4.aff` | `groupalpha` ×33 |
-| 108 | `1chart9/Arcanahikari.Rei/Rei/3ori.aff` | `chroma` ×37, `glitch` ×10, `hudalpha` ×9, `star_create` ×5, `bgshow` ×5, `bgcreate` ×3, `changeinfo` ×2, `jacket` ×2 *(+4 lainnya)* |
-| 109 | `1chart9/Arcanahikari.sakutorei/sakutorei/3.aff` | `chroma` ×101, `glitch` ×13, `hudalpha` ×9, `star_create` ×5, `bgshow` ×5, `changeinfo` ×4, `vignette` ×4, `bgcreate` ×3 *(+4 lainnya)* |
-| 110 | `1chart9/Pluncks.Observatory/Observatory/4.aff` | `groupalpha` ×40 |
-| 111 | `1chart9/knight.observatory/observatory/2.aff` | `groupalpha` ×2 |
-| 112 | `1chart9/wersovia.heptagramme/heptagramme/2.aff` | `groupalpha` ×36 |
-| 113 | `1chart9/wersoviaaltf4.thrinospygmalion/thrinospygmalion/3.aff` | `groupalpha` ×1118, `fxhitlinear` ×56, `fxrepeat` ×15, `fxhit` ×3, `fxhitsidechain` ×1, `fxhitrise` ×1 |
+| # | File Chart Sumber (`/media/luhung/DATA/Chart/...`) | Command Non-Native & Jumlah | Status |
+| :---: | :--- | :--- | :--- |
+| 1 | `1batch1/77 Chemist.LostRequiem/LostRequiem.arcpkg/3.aff` | `charterswitch` ×17, `groupalpha` ×7, `anglemoving` ×4, `intro` ×3, `setdiff` ×2, `changeinfo` ×2, `setangle` ×2 | ⚪ Abu-abu (B) |
+| 2 | `1batch1/aegleseekerpurview/2.aff` | `groupalpha` ×58 | ✅ Aman (`groupalpha`) |
+| 3 | `1batch1/akasha/akasha/4.aff` | `groupalpha` ×13 | ✅ Aman (`groupalpha`) |
+| 4 | `1batch1/artemiguration/2.aff` | `groupalpha` ×8 | ✅ Aman (`groupalpha`) |
+| 5 | `1batch1/artemiguration/3.aff` | `groupalpha` ×4 | ✅ Aman (`groupalpha`) |
+| 6 | `1batch1/flay/3.aff` | `groupalpha` ×4 | ✅ Aman (`groupalpha`) |
+| 7 | `1batch1/lostrequiem/lostrequiem/2.aff` | `groupalpha` ×50 | ✅ Aman (`groupalpha`) |
+| 8 | `1batch1/mayhem/mayhem/2.aff` | `bgcreate` ×5, `bgsetlayer` ×5, `bgshow` ×5 | ✅ Live OK (`v7.3.11`) |
+| 9 | `1batch1/memoria/Memoria/2.aff` | `groupalpha` ×3, `bgshow` ×2, `changetrackskin` ×2, `bgcreate` ×1, `bgsetlayer` ×1, `disableui` ×1, `enableui` ×1 | 🔒 Di-wire (B, terkunci 104 Frag) |
+| 10 | `1batch1/mixxion/mixxion/3.aff` | `groupalpha` ×5 | ✅ Aman (`groupalpha`) |
+| 11 | `1batch1/pasyattocheese/2.aff` | `groupalpha` ×64 | ✅ Aman (`groupalpha`) |
+| 12 | `1batch1/petrichor/0.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 13 | `1batch1/petrichor/3.aff` | `groupalpha` ×10 | ✅ Aman (`groupalpha`) |
+| 14 | `1batch1/recollectlines/recollectlines/2.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 15 | `1batch1/somioncernullset/SomniomancerNullSet/3.aff` | `bgshow` ×7, `bgcreate` ×4, `bgsetlayer` ×3, `hudalpha` ×2 | ✅/🟡 Live (`designant`+spotlight di-push; `hudalpha` belum) |
+| 16 | `1batch1/veil/3.aff` | `groupalpha` ×14 | ✅ Aman (`groupalpha`) |
+| 17 | `1batch1/walpurugisnachT/4.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 18 | `1batch1/walpurugisnachT/Syarmony.WalpurgisnachT/WalpurgisnachT/4.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 19 | `1batch1/xhronoxapsule/xhronoxapsule/nostalgia.aff` | `bgshow` ×22, `bgcreate` ×12, `bgsetlayer` ×12, `char_enable` ×6, `char_create` ×5, `char_setting` ×5, `groupalpha` ×3, `char_disable` ×3 *(+2 lainnya)* | ⚪ Abu-abu (B) |
+| 20 | `1batch1/xhronoxapsule/xhronoxapsule/time.aff` | `bgshow` ×21, `bgcreate` ×11, `bgsetlayer` ×11, `char_enable` ×6, `char_create` ×5, `char_setting` ×5, `char_disable` ×3, `disableui` ×1 *(+1 lainnya)* | ⚪ Abu-abu (B) |
+| 21 | `1batch10/Kiitsusha.ViyellasMalice/ViyellasMalice/4.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 22 | `1batch10/LightPlay.MARENOL/MARENOL/2.aff` | `groupalpha` ×141 | ✅ Aman (`groupalpha`) |
+| 23 | `1batch10/RainyuU.Immaculate/Immaculate/2.aff` | `groupalpha` ×16, `bgshow` ×13, `bgcreate` ×9, `bloom` ×8, `trackskindisplay` ×8, `bgsetlayer` ×4, `disableui` ×3, `setdiff` ×3 *(+7 lainnya)* | ⚪ Abu-abu (B) |
+| 24 | `1batch10/cats.immaculate/immaculate/3.aff` | `groupalpha` ×17 | ✅ Aman (`groupalpha`) |
+| 25 | `1batch10/n1d.christmasnante/christmasnante/2.aff` | `groupalpha` ×6 | ✅ Aman (`groupalpha`) |
+| 26 | `1batch11/RainyuU.LatentDuality/LatentDuality/3.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 27 | `1batch11/RainyuU.MysticLightQuest/MysticLightQuest/2.aff` | `groupalpha` ×18, `chromatic` ×12, `bloom` ×4, `colorgrade` ×4 | ⚪ Belum Port (C) |
+| 28 | `1batch12/Galaxy Collapse/galaxycollapse/3.aff` | `setdiff` ×70, `chromaticaberration` ×29, `intro` ×11, `changeinfo` ×2, `bg` ×2, `fxhit` ×1, `lensdistortion` ×1 | ⚪ Abu-abu (B) |
+| 29 | `1batch12/Jotar069.memoire/memoire/2.aff` | `fxhit` ×9, `intro` ×2 | ⚪ Abu-abu (B) |
+| 30 | `1batch12/Nbatam4.Cold_Sea/Cold_Sea/3.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 31 | `1batch12/mitsunemuko.greycity/greycity/2.aff` | `bgshow` ×5, `bghide` ×4, `bgcreate` ×2, `bgsetlayer` ×2 | ⏭️ Skip (0 SC di server) |
+| 32 | `1batch12/mope.destruction_321/destruction 3,2,1/3.aff` | `groupalpha` ×121 | ✅ Aman (`groupalpha` + typo `enwidenlane`) |
+| 33 | `1batch12/mope.destruction_321/destruction 3,2,1/狂.aff` | `groupalpha` ×121 | ✅ Aman (`groupalpha` + typo `enwidenlane`) |
+| 34 | `1batch12/mope.destruction_321/destruction 3,2,1/蔵.aff` | `groupalpha` ×121 | ✅ Aman (`groupalpha` + typo `enwidenlane`) |
+| 35 | `1batch12/noitacretla.supernova/supernova/2.aff` | `groupalpha` ×9 | ✅ Aman (`groupalpha`) |
+| 36 | `1batch12/noitacretla.supernova/supernova/3.aff` | `groupalpha` ×8 | ✅ Aman (`groupalpha`) |
+| 37 | `1batch14/ACC6.AssthetikTone/AssthetikTone/2.aff` | `groupalpha` ×86 | ✅ Aman (`groupalpha`) |
+| 38 | `1batch14/ArcFridge.MiLie_ExtraLite/MiLie_ExtraLite/ultimatekani.aff` | `groupalpha` ×32, `group` ×4, `translategroup` ×2, `realresizegroup` ×1 | ⚪ Belum Port (C) |
+| 39 | `1batch14/RayClust.Androgynos/Androgynos/2.aff` | `bgshow` ×30, `bgcreate` ×4, `bgsetlayer` ×4 | ✅ Live OK (`v7.3.11`) |
+| 40 | `1batch14/RedlixHD.snooze/snooze/2.aff` | `groupalpha` ×12, `posteffect` ×2, `changetrackskin` ×2 | ⚪ Abu-abu (B) |
+| 41 | `1batch14/rayclustyuvx.rocketlantern/rocketlantern/2.aff` | `groupalpha` ×38, `diffbgcolor` ×5, `difftext` ×1 | ⚪ Belum Port (C) |
+| 42 | `1batch15/Artemis.SeiyaSanka/SeiyaSanka/4.aff` | `groupalpha` ×10 | ✅ Aman (`groupalpha`) |
+| 43 | `1batch15/Zenth.WHITENIGHT/WHITENIGHT/4.aff` | `groupalpha` ×25 | ✅ Aman (`groupalpha`) |
+| 44 | `1batch15/ZydeKun.villainvirus/villainvirus/4.aff` | `angle` ×75, `laneshift_addkey` ×48, `intro` ×8, `groupalpha` ×5, `shaky` ×4, `error` ×3, `lanesplit` ×3, `movegroup` ×3 *(+10 lainnya)* | ✅/🟡 Live (sisa unported) |
+| 45 | `1batch16/Afterglow.IrradiantAfterglow/DevilsWhispering/2.aff` | `groupalpha` ×3 | ✅ Aman (`groupalpha`) |
+| 46 | `1batch16/Afterglow.IrradiantAfterglow/Tsukuyomi/2.aff` | `groupalpha` ×6 | ✅ Aman (`groupalpha`) |
+| 47 | `1batch16/milthm曲包最终版/Contrasty Angeles/3.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 48 | `1batch16/milthm曲包最终版/brokenconviction/3.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 49 | `1batch16/milthm曲包最终版/hypermemories/2.aff` | `groupalpha` ×18 | ✅ Aman (`groupalpha`) |
+| 50 | `1batch2/BlueberryTrain[Ftr9.8].Syarmony/Syarmony/2.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 51 | `1batch2/Harsyamony.Unravelling/Unravelling/2.aff` | `setsonginfo` ×66, `bloom` ×6, `hideui` ×5, `vignette` ×2 | ⚪ Belum Port (C) |
+| 52 | `1batch2/James.unwelcomeMRM/unwelcomeMRM/2.aff` | `bloom` ×3, `vignette` ×2, `lpm` ×1 | ⚪ Belum Port (C) |
+| 53 | `1batch2/James.unwelcomeMRM/unwelcomeMRM/2lpm.aff` | `bloom` ×3, `vignette` ×2, `lpm` ×1 | ⚪ Belum Port (C) |
+| 54 | `1batch2/Ray.Syarmony/Syarmony/4.aff` | `groupalpha` ×6 | ✅ Aman (`groupalpha`) |
+| 55 | `1batch2/TefrishSan.merikuriaf/merikuriaf/3.aff` | `pausealpha` ×4, `vignette` ×2, `setdiff` ×2, `changetrackskin` ×2, `bgcreate` ×1, `combochange` ×1, `bgalpha` ×1, `singlechange` ×1 *(+2 lainnya)* | ✅/🟡 `bgshow` Live OK (sisa B) |
+| 56 | `1batch2/mope.mopemope/mopemope/2.aff` | `groupalpha` ×38, `setdiff` ×18, `changeinfo` ×18, `changetrackskin` ×16, `bgshow` ×16, `bgcreate` ×1, `bgsetlayer` ×1 | ✅/🟡 `bgshow` Live OK (sisa B) |
+| 57 | `1batch2/mope.technopolis2085/technopolis2085/3.aff` | `groupalpha` ×50 | ✅ Aman (`groupalpha`) |
+| 58 | `1batch2/n1d.amara/amara/2.aff` | `groupalpha` ×37, `difficultycolor` ×5 | ⚪ Belum Port (C) |
+| 59 | `1batch2/redalt.merikurilostinthesnowstorm/merikurilostinthesnowstorm/2.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 60 | `1batch3/Aki.VengeanceOfTheV/3.aff` | `groupalpha` ×10 | ✅ Aman (`groupalpha`) |
+| 61 | `1batch3/Element10.AimlessDrifting11HD/0.aff` | `bgalpha` ×56, `lyrics` ×7, `bgcreate` ×5, `bgsetlayer` ×5, `combochange` ×1, `pausealpha` ×1, `comboalpha` ×1, `star` ×1 | ⚪ Abu-abu (B) |
+| 62 | `1batch3/Element10.AimlessDrifting11HD/1.aff` | `bgalpha` ×56, `lyrics` ×7, `bgcreate` ×5, `bgsetlayer` ×5, `combochange` ×1, `pausealpha` ×1, `comboalpha` ×1, `star` ×1 | ⚪ Abu-abu (B) |
+| 63 | `1batch3/Element10.AimlessDrifting11HD/2.aff` | `bgalpha` ×56, `lyrics` ×7, `bgcreate` ×5, `bgsetlayer` ×5, `star` ×3, `comboalpha` ×2, `groupalpha` ×1, `combochange` ×1 *(+1 lainnya)* | ⚪ Abu-abu (B) |
+| 64 | `1batch3/RainyuU.VengeanceOfTheV/VengeanceOfTheV/3.aff` | `groupalpha` ×10 | ✅ Aman (`groupalpha`) |
+| 65 | `1batch3/YOUNITHM/2.aff` | `groupalpha` ×106 | ✅ Aman (`groupalpha`) |
+| 66 | `1batch4/ZydeKun.heavensrain/2.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 67 | `1batch4/james.kurukuru/kurukuru/kuruing.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 68 | `1batch4/wACCT.WACCA ULTRA DREAM MEGAMIX/2.aff` | `groupalpha` ×37 | ✅ Aman (`groupalpha`) |
+| 69 | `1batch5/Quill.Marigold/Marigold/2.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 70 | `1batch5/dc.eltaw2/eltaw2/2.aff` | `groupalpha` ×8 | ✅ Aman (`groupalpha`) |
+| 71 | `1batch5/imrich.solarorbitNERFED/4.aff` | `groupalpha` ×25 | ✅ Aman (`groupalpha`) |
+| 72 | `1batch6/notofu.tsunagite/tsunagite/2.aff` | `groupalpha` ×3 | ✅ Aman (`groupalpha`) |
+| 73 | `1batch6/notordtofu.chuten(nerfed)/chutenerfdasfas/2.aff` | `groupalpha` ×12 | ✅ Aman (`groupalpha`) |
+| 74 | `1batch6/notordtofu.dddeathmatch/dddeathmatch/3.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 75 | `1batch6/notordtofu.hiasobi/hiasobi/3.aff` | `groupalpha` ×25 | ✅ Aman (`groupalpha`) |
+| 76 | `1batch6/notordtofu.hiasobi/hiasobi/33.aff` | `groupalpha` ×25 | ✅ Aman (`groupalpha`) |
+| 77 | `1batch6/notordtofu.kakuriyo/Kakuriyo/2.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 78 | `1batch7/KikoSpes.ArcCreateXCHUNITHM/AyunaKiko.Makear/2.aff` | `groupalpha` ×3 | ✅ Aman (`groupalpha`) |
+| 79 | `1batch7/KikoSpes.ArcCreateXCHUNITHM/AyunaKiko.Makear/4.aff` | `groupalpha` ×3 | ✅ Aman (`groupalpha`) |
+| 80 | `1batch7/LoneWolf.Message/2.aff` | `red` ×22, `vignette` ×6, `CG` ×4, `black` ×3, `bloom` ×2, `shaky` ×1, `groupalpha` ×1 | 🔒 Di-wire (B, terkunci 96 Frag; +11 `designant` lokal) |
+| 81 | `1batch7/LoneWolf.Message/3.aff` | `Chromatic` ×29, `red` ×17, `vignette` ×15, `bloom` ×4, `vig` ×4, `CG` ×4, `black` ×4, `Grain` ×3 *(+1 lainnya)* | ✅/🟡 `black` Live OK (+886 `designant` lokal, sisa B) |
+| 82 | `1batch7/LoneWolf.ハテ/3.aff` | `groupalpha` ×7, `black` ×3 | ✅ Live OK (`v7.3.11`) |
+| 83 | `1batch7/Quill.ShukuseiShinpan/2.aff` | `groupalpha` ×8 | ✅ Aman (`groupalpha`) |
+| 84 | `1batch7/kajen.dreamland11th/2.aff` | `groupalpha` ×45, `disableui` ×2, `enableui` ×2 | ⚪ Belum Port (C) |
+| 85 | `1batch7/kajen.dreamland11th/endofarcae.aff` | `groupalpha` ×11 | ✅ Aman (`groupalpha`) |
+| 86 | `1batch7/narkissa.apocalypseray/3.aff` | `groupalpha` ×1 | ✅ Aman (`groupalpha`) |
+| 87 | `1batch7/narkissa.rebellion/2.aff` | `groupalpha` ×13 | ✅ Aman (`groupalpha`) |
+| 88 | `1batch7/trisit2.ultimatefate/2.aff` | `groupalpha` ×6 | ✅ Aman (`groupalpha`) |
+| 89 | `1batch8/Amorta.MaleficentKismet/Amorta.Avenoir/3.aff` | `changeinfo` ×8, `trackskindisplay` ×8, `setdiff` ×6, `plink` ×5, `comboalpha` ×4, `bgshow` ×4, `scoreglitch` ×3, `glitchline` ×3 *(+8 lainnya)* | ⚪ Abu-abu (B) |
+| 90 | `1batch8/Amorta.MaleficentKismet/Amorta.GATEWAYIV/2.aff` | `groupalpha` ×37 | ✅ Aman (`groupalpha`) |
+| 91 | `1batch8/Amorta.MaleficentKismet/Amorta.MirrorParticleDispersion/3.aff` | `comboalpha` ×6, `fx` ×5, `disableui` ×2, `enableui` ×2, `combochange` ×2, `bgcreate` ×1 | ⚪ Abu-abu (B) |
+| 92 | `1batch8/Amorta.MaleficentKismet/Amorta.ScatterShatter/2.aff` | `groupalpha` ×5 | ✅ Aman (`groupalpha`) |
+| 93 | `1batch8/Amorta.MaleficentKismet/Amorta.prey/3.aff` | `groupalpha` ×21 | ✅ Aman (`groupalpha`) |
+| 94 | `1batch8/Arcthesia.SplatteredVirtue/cutter/2.aff` | `bgshow` ×2, `changetrackskin` ×2, `trackskindisplay` ×1, `bgcreate` ×1, `bgsetlayer` ×1 | 🔒 Di-wire (B, terkunci 98 Frag) |
+| 95 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/0.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 96 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/1.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 97 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/2.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 98 | `1batch8/Counter Clockwise/FINAL PHASE (DELAY EDIT)/3.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 99 | `1batch8/Counter Clockwise/HEIR/0.aff` | `groupalpha` ×630 | ✅ Aman (`groupalpha`) |
+| 100 | `1batch8/Counter Clockwise/HEIR/1.aff` | `groupalpha` ×634 | ✅ Aman (`groupalpha`) |
+| 101 | `1batch8/Counter Clockwise/HEIR/2.aff` | `groupalpha` ×634 | ✅ Aman (`groupalpha`) |
+| 102 | `1batch8/Counter Clockwise/HEIR/3.aff` | `groupalpha` ×634 | ✅ Aman (`groupalpha`) |
+| 103 | `1batch8/KikoSpes.ArcCreatexLiminality/AyunaKiko.nightparadeofonehundreddemons/2.aff` | `groupalpha` ×9 | ✅ Aman (`groupalpha`) |
+| 104 | `1batch8/KikoSpes.ArcCreatexLiminality/AyunaKiko.nightparadeofonehundreddemons/3.aff` | `groupalpha` ×9 | ✅ Aman (`groupalpha`) |
+| 105 | `1batch8/KikoSpes.Kiko's1YearAnniversary/KikoSpes.WaveandConquer/4.aff` | `groupalpha` ×26 | ✅ Aman (`groupalpha`) |
+| 106 | `1batch8/KikoSpes.Kiko's1YearAnniversary/KikoSpes.azureiris/2.aff` | `groupalpha` ×33 | ✅ Aman (`groupalpha`) |
+| 107 | `1batch8/KikoSpes.Kiko's1YearAnniversary/KikoSpes.azureiris/4.aff` | `groupalpha` ×33 | ✅ Aman (`groupalpha`) |
+| 108 | `1chart9/Arcanahikari.Rei/Rei/3ori.aff` | `chroma` ×37, `glitch` ×10, `hudalpha` ×9, `star_create` ×5, `bgshow` ×5, `bgcreate` ×3, `changeinfo` ×2, `jacket` ×2 *(+4 lainnya)* | ⚪ Abu-abu (B) |
+| 109 | `1chart9/Arcanahikari.sakutorei/sakutorei/3.aff` | `chroma` ×101, `glitch` ×13, `hudalpha` ×9, `star_create` ×5, `bgshow` ×5, `changeinfo` ×4, `vignette` ×4, `bgcreate` ×3 *(+4 lainnya)* | ⚪ Abu-abu (B) |
+| 110 | `1chart9/Pluncks.Observatory/Observatory/4.aff` | `groupalpha` ×40 | ✅ Aman (`groupalpha`) |
+| 111 | `1chart9/knight.observatory/observatory/2.aff` | `groupalpha` ×2 | ✅ Aman (`groupalpha`) |
+| 112 | `1chart9/wersovia.heptagramme/heptagramme/2.aff` | `groupalpha` ×36 | ✅ Aman (`groupalpha`) |
+| 113 | `1chart9/wersoviaaltf4.thrinospygmalion/thrinospygmalion/3.aff` | `groupalpha` ×1118, `fxhitlinear` ×56, `fxrepeat` ×15, `fxhit` ×3, `fxhitsidechain` ×1, `fxhitrise` ×1 | ⚪ Belum Port (C) |
 
 ---
 
