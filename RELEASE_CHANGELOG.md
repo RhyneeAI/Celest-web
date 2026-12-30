@@ -37,6 +37,24 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v3.0.0` — 2026-12-30 *(Base Client: Arcaea `7.3.11`)*
+- **Full Arcaea `7.3.11` Migration & Release Bundle (`arcelest_3.0.0_release.apk`)**:
+  - Upgraded active base client from `7.1.0c` to **`7.3.11`** while keeping `patch_arcaea.py` intact for `7.1.0c` safety; built via [`build_v73_apk.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/build_v73_apk.py).
+  - **Custom SceneControl Engines (`SC 8..41`)**:
+    - `gimmicks_v73.py` (`groupalpha`, `shaky`, `rotateramp`, `bgdarken`, `notemove`, `movegroupy`), `lanesplit_v73.py` (`laneshift` rail-only `666.lua` + `lanesplit`), `bgfx_v73.py` (`58/64` overlay slots, `60/60` assets, smoothstep `bgshow` + 1/frame prewarm + state cache), `errfx_v73.py` (`24`-clone jitter cascade).
+    - `postfx_v73.py` (`vignette`=22, `bloom`=23, `fxhit`=24), `uifx_v73.py` (`hudalpha`/`pausealpha`=25, `hideui`=26, `disableui`=27, `enableui`=28), `trackskin_v73.py` (`changetrackskin`=20).
+    - `difffx_v73.py` (`diffbgcolor`=29, `difftext`/`setdiff`=30 with **`106` preset strings** incl. `lostrequiem/3` `charterswitch` BPM `"100 bpm".."240 bpm"`), `infofx_v73.py` (`rainbowdiff`=31, `setsonginfo`/`changeinfo`=32 with `96` strings), `groupscale_v73.py` (`groupscale`/`realresizegroup`=33).
+    - `combofx_v73.py` (`comboalpha`=34, `combochange`=35, `jacketalpha`=36, `jacket`=37), `shaderfx_v73.py` (`chroma`=38, `glitch`=39, `lensdistortion`=40, `grain`=41; `788B RX, 0B .bss`), and `speedsync_v73.py` (scales `camera`, `trackdisplay`/`trackshow`/`trackhide`, `redline`, `arcahvdebris` with Practice Mod speed `0.25x–2.0x`).
+  - **Performance Optimizations (`perf_v73.py`)**:
+    - Steps B–E: lossless hidden-TG early-out, `0ms` trace Z-cull & `LogicArc` bypass, active-pool eviction/skip-add, and RB-tree bucket range scan (`RenderManager::update`).
+  - **Offline `.sc.json` Compiler & Chart Milestones**:
+    - `compile_sc_json.py --all-batches --include-l4l5`: **`113` charts / `+14,454` events** (Batch 1–18, `1chart9`, and `54` `L4`/`L5` charts).
+    - Final actionable `L4` chart ported: **`ordirehv/2.aff`** (`40` events: `trackdisplay` ×18, `enwidenlanes` ×4, `black` ×18) — **Live Verified / Lolos**.
+    - **`message/2.aff` & `message/3.aff`** (`black`, `shaky`, `chroma`, `grain`) marked **Lolos** by user.
+    - **`villainvirus/4.aff`** `endkill` (`vv_endkill.jpg` Slot `11` + `disableui(263077)`).
+  - **Custom Partners**: Remapped colliding IDs `102 → 109`, `103 → 110` on `7.3.11` so native `102` (Amiya L2D) & `103` (Nonoka Winter) remain intact alongside `104..110` + `111` (Ling Spine L2D).
+- **Documentation**: Updated [`APK_PATCH_DOCUMENTATION.md`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/APK_PATCH_DOCUMENTATION.md) with full `v7.3.11` engine catalog (Section 8).
+
 ### `v2.8.17` — 2026-12-25
 - **Chart Constant Adjustments (`songlist` + `chart` table + rating recalculation, `7.1.2817`)**:
   - `assthetiktonartificiel` (FTR `rc=2`): `11.7` → `11.5` (`11`)
