@@ -37,6 +37,15 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v3.1.0` — 2026-12-31 *(Base Client: Arcaea `7.3.11`)*
+- **Player EXP System, Lobby `v7` Redesign & `NOW PLAYING` Mini Player (`arcelest_3.1.0_release.apk`)**:
+  - **Server-Authoritative EXP Backend (`core/exp.py`, `server/user.py`)**:
+    - All players start at `LV. 1` (`next_exp(lv) = 500 + 50n + floor(0.6n²)`), `base = full partner OVER`, grade multipliers, additive bonuses (`First Clear +0.50`, `New PB +0.25`, `Daily First 3 +1.00`) or RNG gacha `0.95x–1.10x`, World Mode stamina bonus (`+0.10/stamina`), daily login streak (`+1..+10 EXP/day`), native `present` inbox level-up rewards (no Ether Drop), and cached `last_song_{id,title,artist}` emitted in `celest_exp`.
+  - **M1 — `exp_v73.py`** (`4,744 / 4,896 B` RX, `256 B` `.bss`): parses `celest_exp` from `/user/me` & `/score/song`, renders compact `+EXP` strip under `LOST` on all 8 `ResultScene` variants (hidden on `AUTOPLAY` / assisted plays), and displays a 100%-reused native `Dialog.csb` `LEVEL UP` popup (`0 KB` added; muted gold `#A8823C` on every-10 milestones, plum `#5B4474` standard).
+  - **M2 — `lobby_v73.py`** (`4,188 / 4,232 B` RX, `256 B` `.bss`) + 3 pre-composited PNGs (`~101 KB` total, `gen_lobby_bg.py`): split Lobby `v7` with fractured crystal chevron seam (anchor `(1.0, 0.5)` at `56%` across 4:3/16:9/20:9+), dynamic right-side partner (incl. Spine L2D `111` Ling), `v3` profile block (partner diamond, `rating_X.png` PTT, name, `LEVEL`, EXP bar, `Next reward`, tap → native `openCharacterSelect`), `Music Play` hero + compact jacket-free `World` (live stamina) & `Course`, `Story` & `More` only, `TopBar` `Settings`/`Fragments`/`Memories` untouched, and `CustomizeButton` bottom-right.
+  - **M3 — `nowplay_v73.py`** (`1,596 / 3,676 B` RX, `256 B` `.bss`): `NOW PLAYING` mini player above `Story · More` with live track title/artist and diamond Play/Pause button toggling MainMenu BGM via `FMOD_ChannelGroup_SetPaused` through the `libfmodProvider` bridge.
+  - **Tests**: `20/20` unit tests passing (`test_exp_system.py` + Unicorn ARM64 suites for `exp_v73`, `lobby_v73`, and `nowplay_v73`).
+
 ### `v3.0.0` — 2026-12-30 *(Base Client: Arcaea `7.3.11`)*
 - **Full Arcaea `7.3.11` Migration & Release Bundle (`arcelest_3.0.0_release.apk`)**:
   - Upgraded active base client from `7.1.0c` to **`7.3.11`** while keeping `patch_arcaea.py` intact for `7.1.0c` safety; built via [`build_v73_apk.py`](file:///home/luhung/Documents/project/Celestl/ArcaeaServerFork/tools/build_v73_apk.py).
