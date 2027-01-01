@@ -1,9 +1,6 @@
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import fs from 'fs';
 import { db, schema } from '../database/index.ts';
-import { getServerDbPath, getServerSonglistPath } from './server-paths.ts';
-import { fetchChartsFromVps, fetchSonglistFromVps } from './vps-sync.ts';
+import { gameApi } from './game-api.ts';
+import { getSonglist } from './songlist.ts';
 
 export interface SongMetadataLookup {
     songTitles: Record<string, string>;
@@ -31,14 +28,22 @@ function formatRatingFromConstant(constant: number): string {
 /**
  * Build unified song metadata and chart constant lookup across:
  * 1. Official catalog in celestl.sqlite (provides offline APK songs like infinityheaven)
- * 2. Server `chart` table (live VPS first, local SQLite fallback)
- * 3. Server `songlist` JSON (live VPS first, local file fallback)
+ * 2. Server `chart` table
+ * 3. Server `songlist` JSON
+ *
+ * Throws when the game server cannot be read: the official constants alone would
+ * give ratings that look right and are wrong.
  */
 export async function loadSongMetadataLookup(): Promise<SongMetadataLookup> {
     const songTitles: Record<string, string> = {};
     const songArtists: Record<string, string> = {};
     const songConstants: Record<string, Record<number, number>> = {};
     const songRatings: Record<string, Record<number, string>> = {};
+
+    const [{ charts }, { songs }] = await Promise.all([
+        gameApi<{ charts: any[] }>('GET', '/web/charts'),
+        getSonglist(),
+    ]);
 
     // 1. Official catalog (celestl.sqlite) for built-in offline APK songs
     try {
@@ -82,78 +87,46 @@ export async function loadSongMetadataLookup(): Promise<SongMetadataLookup> {
         console.warn('[Song Metadata] Failed to load official catalog:', err);
     }
 
-    // 2. Server `chart` table (VPS live first, local SQLite fallback)
-    try {
-        let chartRows = await fetchChartsFromVps();
-        if (!chartRows) {
-            const dbPath = getServerDbPath();
-            if (dbPath && fs.existsSync(dbPath)) {
-                const sqliteDb = new Database(dbPath, { readonly: true });
-                chartRows = sqliteDb.prepare(
-                    'SELECT song_id, name, rating_pst, rating_prs, rating_ftr, rating_byn, rating_etr FROM chart'
-                ).all() as any[];
-                sqliteDb.close();
-            }
+    // 2. Server `chart` table
+    for (const row of charts) {
+        const sid = row.song_id;
+        if (!sid) continue;
+        if (row.name && !songTitles[sid]) {
+            songTitles[sid] = row.name;
         }
+        if (!songConstants[sid]) songConstants[sid] = {};
+        if (!songRatings[sid]) songRatings[sid] = {};
 
-        if (chartRows) {
-            for (const row of chartRows) {
-                const sid = row.song_id;
-                if (!sid) continue;
-                if (row.name && !songTitles[sid]) {
-                    songTitles[sid] = row.name;
-                }
-                if (!songConstants[sid]) songConstants[sid] = {};
-                if (!songRatings[sid]) songRatings[sid] = {};
-
-                const rawVals: Array<[number, number]> = [
-                    [0, row.rating_pst],
-                    [1, row.rating_prs],
-                    [2, row.rating_ftr],
-                    [3, row.rating_byn],
-                    [4, row.rating_etr],
-                ];
-                for (const [rc, val] of rawVals) {
-                    if (typeof val === 'number' && val > 0) {
-                        const cc = Number((val / 10).toFixed(1));
-                        songConstants[sid][rc] = cc;
-                        if (!songRatings[sid][rc]) {
-                            songRatings[sid][rc] = formatRatingFromConstant(cc);
-                        }
-                    }
+        const rawVals: Array<[number, number]> = [
+            [0, row.rating_pst],
+            [1, row.rating_prs],
+            [2, row.rating_ftr],
+            [3, row.rating_byn],
+            [4, row.rating_etr],
+        ];
+        for (const [rc, val] of rawVals) {
+            if (typeof val === 'number' && val > 0) {
+                const cc = Number((val / 10).toFixed(1));
+                songConstants[sid][rc] = cc;
+                if (!songRatings[sid][rc]) {
+                    songRatings[sid][rc] = formatRatingFromConstant(cc);
                 }
             }
         }
-    } catch (err) {
-        console.warn('[Song Metadata] Failed to load server chart table:', err);
     }
 
-    // 3. Server `songlist` (VPS live first, local file fallback)
-    try {
-        let rawSonglist: any = await fetchSonglistFromVps();
-        if (!rawSonglist) {
-            const songlistPath = getServerSonglistPath();
-            if (songlistPath && fs.existsSync(songlistPath)) {
-                rawSonglist = JSON.parse(fs.readFileSync(songlistPath, 'utf-8'));
-            }
-        }
+    // 3. Server `songlist`
+    for (const s of songs) {
+        songTitles[s.id] = s.title_localized?.en || songTitles[s.id] || s.id;
+        songArtists[s.id] = s.artist || songArtists[s.id] || 'Unknown Artist';
+        if (!songConstants[s.id]) songConstants[s.id] = {};
+        if (!songRatings[s.id]) songRatings[s.id] = {};
 
-        if (rawSonglist?.songs) {
-            for (const s of rawSonglist.songs) {
-                songTitles[s.id] = s.title_localized?.en || songTitles[s.id] || s.id;
-                songArtists[s.id] = s.artist || songArtists[s.id] || 'Unknown Artist';
-                if (!songConstants[s.id]) songConstants[s.id] = {};
-                if (!songRatings[s.id]) songRatings[s.id] = {};
-
-                for (const d of s.difficulties || []) {
-                    songConstants[s.id][d.ratingClass] = d.constant ?? d.rating ?? 0;
-                    const rVal = d.rating !== undefined ? d.rating : Math.floor(d.constant || 0);
-                    songRatings[s.id][d.ratingClass] = d.ratingPlus ? `${rVal}+` : `${rVal}`;
-                }
-            }
+        for (const d of s.difficulties || []) {
+            songConstants[s.id][d.ratingClass] = d.constant ?? d.rating ?? 0;
+            const rVal = d.rating !== undefined ? d.rating : Math.floor(d.constant || 0);
+            songRatings[s.id][d.ratingClass] = d.ratingPlus ? `${rVal}+` : `${rVal}`;
         }
-    } catch (err) {
-        console.warn('[Song Metadata] Failed to load server songlist:', err);
     }
 
     return {

@@ -1,9 +1,6 @@
 import { defineEventHandler, getQuery } from 'h3';
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import { getServerDbPath } from '../../../utils/server-paths.ts';
 import { playRating, grade, type Lamp } from '../../../../app/utils/arcaea-rating.ts';
-import { fetchLeaderboardFromVps } from '../../../utils/vps-sync.ts';
+import { gameApi } from '../../../utils/game-api.ts';
 import { loadSongMetadataLookup } from '../../../utils/song-metadata.ts';
 
 function clearTypeToLamp(clearType: number): Lamp {
@@ -40,7 +37,10 @@ export default defineEventHandler(async (event) => {
         ? Number(query.difficulty)
         : null;
 
-    const { songTitles, songConstants } = await loadSongMetadataLookup();
+    const [{ songTitles, songConstants }, { users, scores }] = await Promise.all([
+        loadSongMetadataLookup(),
+        gameApi<{ users: any[]; scores: any[] }>('GET', `/web/scores${diffFilter === null ? '' : `?difficulty=${diffFilter}`}`),
+    ]);
 
     const processEntries = (users: any[], scores: any[]): LeaderboardEntry[] => {
         const userStats: Record<number, {
@@ -119,77 +119,9 @@ export default defineEventHandler(async (event) => {
         return entries;
     };
 
-    // 1. Try fetching from VPS live database first (Option A)
-    try {
-        const vpsData = await fetchLeaderboardFromVps(diffFilter);
-        if (vpsData && vpsData.users) {
-            const leaderboard = processEntries(vpsData.users, vpsData.scores || []);
-            return {
-                total: leaderboard.length,
-                leaderboard,
-                source: 'vps',
-            };
-        }
-    } catch (vpsErr) {
-        console.warn('[Leaderboard] VPS fetch error, falling back to local DB:', vpsErr);
-    }
-
-    // 2. Fallback to local database
-    const serverDbPath = getServerDbPath();
-    if (!serverDbPath) {
-        return {
-            total: 0,
-            leaderboard: [] as LeaderboardEntry[],
-            message: 'Arcaea server database not found',
-        };
-    }
-
-    try {
-        const db = new Database(serverDbPath, { readonly: true });
-        const users = db.prepare(`
-            SELECT user_id, name, user_code, rating_ptt, character_id
-            FROM user
-            ORDER BY rating_ptt DESC
-        `).all() as Array<{
-            user_id: number;
-            name: string;
-            user_code: string;
-            rating_ptt: number;
-            character_id: number | null;
-        }>;
-
-        let scoreQuery = `
-            SELECT 
-                user_id, song_id, difficulty, score, clear_type, time_played
-            FROM best_score
-        `;
-        if (diffFilter !== null && !isNaN(diffFilter)) {
-            scoreQuery += ` WHERE difficulty = ${diffFilter}`;
-        }
-        scoreQuery += ` ORDER BY score DESC`;
-
-        const scores = db.prepare(scoreQuery).all() as Array<{
-            user_id: number;
-            song_id: string;
-            difficulty: number;
-            score: number;
-            clear_type: number;
-            time_played: number;
-        }>;
-        db.close();
-
-        const leaderboard = processEntries(users, scores);
-
-        return {
-            total: leaderboard.length,
-            leaderboard,
-            source: 'local',
-        };
-    } catch (e: any) {
-        return {
-            total: 0,
-            leaderboard: [] as LeaderboardEntry[],
-            error: e.message,
-        };
-    }
+    const leaderboard = processEntries(users, scores);
+    return {
+        total: leaderboard.length,
+        leaderboard,
+    };
 });

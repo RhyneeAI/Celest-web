@@ -1,8 +1,5 @@
 import { defineEventHandler, getCookie, getQuery } from 'h3';
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import { getServerDbPath } from '../../utils/server-paths.ts';
-import { fetchPlayerFromVps } from '../../utils/vps-sync.ts';
+import { gameApi } from '../../utils/game-api.ts';
 
 export default defineEventHandler(async (event) => {
     const cookieUid = getCookie(event, 'celest_player_uid');
@@ -15,31 +12,8 @@ export default defineEventHandler(async (event) => {
         };
     }
 
-    let row: any = null;
-
-    // 1. Try fetching from VPS live database first
-    try {
-        row = await fetchPlayerFromVps(Number(targetUid) || targetUid);
-    } catch {
-        // ignore and fallback
-    }
-
-    // 2. Fall back to local database if not found on VPS or VPS unreachable
-    if (!row) {
-        const dbPath = getServerDbPath();
-        if (dbPath) {
-            try {
-                const db = new Database(dbPath, { readonly: true });
-                row = db.prepare(`
-                    SELECT user_id, name, user_code, rating_ptt, character_id
-                    FROM user
-                    WHERE user_id = ?
-                    LIMIT 1
-                `).get(Number(targetUid)) as any;
-                db.close();
-            } catch { }
-        }
-    }
+    const { player: row } = await gameApi<{ player: any }>(
+        'GET', `/web/players/lookup?${new URLSearchParams({ identifier: targetUid })}`);
 
     if (!row) {
         return {

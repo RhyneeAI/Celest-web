@@ -1,5 +1,6 @@
 <template>
   <div class="space-y-6">
+    <AdminLoadError :errors="[error]" />
     <!-- Page Header & Counter Badges -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -494,7 +495,7 @@ interface StoreItemPayload {
   pack_songs?: string[];
 }
 
-const { data, refresh } = await useFetch<{
+const { data, refresh, error } = await useFetch<{
   items: StoreItemPayload[];
   total: number;
   counts: { all: number; packs: number; singles: number; onSale: number };

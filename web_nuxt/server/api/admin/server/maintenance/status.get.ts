@@ -1,7 +1,6 @@
 import { defineEventHandler } from 'h3';
 import fs from 'fs';
-import { getServerDbPath, getServerSonglistPath } from '../../../../utils/server-paths.ts';
-import { gameServerUrl, hasGameApiToken } from '../../../../utils/game-api.ts';
+import { gameApi, gameServerUrl, hasGameApiToken } from '../../../../utils/game-api.ts';
 
 async function isServerUp(): Promise<boolean> {
     try {
@@ -12,67 +11,53 @@ async function isServerUp(): Promise<boolean> {
     }
 }
 
+interface FileInfo {
+    exists: boolean;
+    path: string;
+    size: number;
+    modified_ms: number;
+}
+
 const formatDate = (ms: number) =>
     new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default defineEventHandler(async () => {
-    const isRunning = await isServerUp();
-
-    // 1. Database statistics (read-only mount of the server's database)
-    const dbPath = getServerDbPath();
-    let dbStats = {
-        exists: false,
-        path: dbPath || 'Not found',
-        sizeBytes: 0,
-        sizeFormatted: '0 B',
-        lastModified: '—',
-    };
-
-    if (dbPath && fs.existsSync(dbPath)) {
-        const stat = fs.statSync(dbPath);
-        dbStats = {
-            exists: true,
-            path: dbPath,
-            sizeBytes: stat.size,
-            sizeFormatted: `${(stat.size / (1024 * 1024)).toFixed(2)} MB`,
-            lastModified: formatDate(stat.mtimeMs),
-        };
-    }
-
-    // 2. Songlist statistics
-    const songlistPath = getServerSonglistPath();
-    let songlistStats = {
-        exists: false,
-        path: songlistPath || 'Not found',
-        totalSongs: 0,
-        totalCharts: 0,
-        lastModified: '—',
-    };
-
-    if (songlistPath && fs.existsSync(songlistPath)) {
-        try {
-            const stat = fs.statSync(songlistPath);
-            const songs: any[] = JSON.parse(fs.readFileSync(songlistPath, 'utf-8')).songs || [];
-            songlistStats = {
-                exists: true,
-                path: songlistPath,
-                totalSongs: songs.length,
-                totalCharts: songs.reduce((total, song) => total + (song.difficulties || []).length, 0),
-                lastModified: formatDate(stat.mtimeMs),
-            };
-        } catch { }
-    }
+    // This page must still load when the game server is down, so the error is part of the answer.
+    let error: string | null = null;
+    const [isRunning, files] = await Promise.all([
+        isServerUp(),
+        gameApi<{ database: FileInfo; songlist: FileInfo & { songs: number; charts: number } }>(
+            'GET', '/web/status', undefined, 5_000).catch((err: any) => {
+            error = err.message;
+            return null;
+        }),
+    ]);
+    const database = files?.database;
+    const songlist = files?.songlist;
 
     return {
         success: true,
+        error,
         daemon: {
             isRunning,
             port: 8765,
             // Start/stop scripts only exist on the development machine.
             canControl: fs.existsSync('/home/luhung/.local/bin/celest-server-start'),
         },
-        database: dbStats,
-        songlist: songlistStats,
+        database: {
+            exists: Boolean(database?.exists),
+            path: database?.path || 'Unknown',
+            sizeBytes: database?.size ?? 0,
+            sizeFormatted: database ? `${(database.size / (1024 * 1024)).toFixed(2)} MB` : '—',
+            lastModified: database?.exists ? formatDate(database.modified_ms) : '—',
+        },
+        songlist: {
+            exists: Boolean(songlist?.exists),
+            path: songlist?.path || 'Unknown',
+            totalSongs: songlist?.songs ?? 0,
+            totalCharts: songlist?.charts ?? 0,
+            lastModified: songlist?.exists ? formatDate(songlist.modified_ms) : '—',
+        },
         api: {
             host: new URL(gameServerUrl()).host,
             hasToken: hasGameApiToken(),

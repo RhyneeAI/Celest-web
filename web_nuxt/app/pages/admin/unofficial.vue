@@ -1,5 +1,6 @@
 <template>
   <div>
+    <AdminLoadError :errors="[error]" />
     <!-- Split Layout: Master (Song List) & Detail (Song & Chart Info) -->
     <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(400px,1fr)]">
       <!-- Left Panel: Custom songs List -->
@@ -990,7 +991,7 @@ watch(selectedId, () => {
   selectedDiffRc.value = null;
 });
 
-const { data, refresh } = await useFetch('/api/admin/server/songs');
+const { data, refresh, error } = await useFetch('/api/admin/server/songs');
 const songs = computed<ServerSongItem[]>(() => (data.value?.songs || []) as ServerSongItem[]);
 
 // Auto-select first song
@@ -1102,7 +1103,6 @@ const loadingAff = ref<boolean>(false);
 const savingAff = ref<boolean>(false);
 const affSaveSuccess = ref<string>('');
 const affSaveError = ref<string>('');
-const affSource = ref<'vps' | 'local'>('local');
 const copied = ref<boolean>(false);
 
 const affLineCount = computed(() => (affContent.value ? affContent.value.split('\n').length : 0));
@@ -1139,7 +1139,6 @@ async function loadAff(songId: string, rc: number) {
   try {
     const res: any = await $fetch(`/api/admin/server/charts/aff?song_id=${encodeURIComponent(songId)}&ratingClass=${rc}`);
     affContent.value = res.content || '';
-    affSource.value = res.source || 'local';
   } catch (err: any) {
     affSaveError.value = err?.data?.statusMessage || err.message || 'Failed to load chart .aff';
   } finally {

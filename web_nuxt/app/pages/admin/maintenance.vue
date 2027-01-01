@@ -1,5 +1,6 @@
 <template>
   <div class="space-y-6">
+    <AdminLoadError :errors="[statusError, status?.error]" />
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
@@ -273,7 +274,7 @@ useHead({
   title: 'Admin · Server Maintenance',
 });
 
-const { data: status, pending, refresh } = await useFetch<any>('/api/admin/server/maintenance/status');
+const { data: status, pending, refresh, error: statusError } = await useFetch<any>('/api/admin/server/maintenance/status');
 
 const actionLoading = ref(false);
 const runningTask = ref<string | null>(null);

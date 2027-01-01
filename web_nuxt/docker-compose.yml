@@ -7,10 +7,14 @@ services:
       - "172.17.0.1:3005:3000"
     env_file:
       - .env
+    environment:
+      # Wins over .env. Plain http is fine: it never leaves the celest-internal network.
+      ARCAEA_SERVER_URL: http://celest-arcaea-server:8765
     volumes:
       - ./data:/app/data
       - ./storage:/app/storage:ro
       - ./packlist.json:/app/data/packlist.json:ro
+      # Song files only (jackets, audio, packages). Everything else comes from the API.
       - /home/sefeo-english/celest-server/database:/app/ArcaeaServerFork/database:ro
     mem_limit: 256m
     networks:

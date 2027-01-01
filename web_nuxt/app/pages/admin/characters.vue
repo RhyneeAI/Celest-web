@@ -1,5 +1,6 @@
 <template>
   <div class="space-y-6">
+    <AdminLoadError :errors="[error]" />
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
@@ -807,11 +808,10 @@ definePageMeta({
   middleware: 'admin',
 });
 
-const { data: charactersData, pending, refresh } = await useFetch<{
+const { data: charactersData, pending, refresh, error } = await useFetch<{
   success: boolean;
   total: number;
   uncappedCount: number;
-  dataSource?: 'vps' | 'local';
   characters: AdminCharacterItem[];
 }>('/api/admin/server/characters');
 

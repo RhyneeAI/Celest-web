@@ -1,8 +1,5 @@
 import { defineEventHandler, getQuery, createError } from 'h3';
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import { getServerDbPath } from '../../../../utils/server-paths.ts';
-import { fetchPlayerActivityFromVps } from '../../../../utils/vps-sync.ts';
+import { gameApi } from '../../../../utils/game-api.ts';
 import { loadSongMetadataLookup } from '../../../../utils/song-metadata.ts';
 import { grade } from '../../../../../app/utils/arcaea-rating.ts';
 
@@ -68,135 +65,59 @@ export default defineEventHandler(async (event) => {
     const query = getQuery(event);
     const userId = query.userId ? Number(query.userId) : null;
 
-    if (!userId) {
+    if (!userId || !Number.isInteger(userId) || userId < 0) {
         throw createError({ statusCode: 400, statusMessage: 'Valid userId parameter required' });
     }
 
-    const { songTitles } = await loadSongMetadataLookup();
+    const [{ songTitles }, data] = await Promise.all([
+        loadSongMetadataLookup(),
+        gameApi<{ user: any; logins: any[]; recent_plays: any[] }>('GET', `/web/players/${userId}/activity`),
+    ]);
 
-    // 1. Try VPS first
-    try {
-        const vpsData = await fetchPlayerActivityFromVps(userId);
-        if (vpsData && vpsData.user) {
-            const u = vpsData.user;
-            const logins = (vpsData.logins || []).map(l => ({
-                loginTime: l.login_time,
-                formattedTime: formatDateTime(l.login_time),
-                relativeTime: formatRelativeTime(l.login_time),
-                ipAddress: l.login_ip || '—',
-                device: l.login_device || '—',
-            }));
+    const u = data.user;
+    const logins = data.logins.map(l => ({
+        loginTime: l.login_time,
+        formattedTime: formatDateTime(l.login_time),
+        relativeTime: formatRelativeTime(l.login_time),
+        ipAddress: l.login_ip || '—',
+        device: l.login_device || '—',
+    }));
 
-            const recentPlays = (vpsData.recentPlays || []).map(p => {
-                const lamp = clearTypeToLamp(p.clear_type);
-                return {
-                    songId: p.song_id,
-                    songTitle: songTitles[p.song_id] || p.song_id,
-                    difficulty: p.difficulty,
-                    difficultyCode: difficultyCode(p.difficulty),
-                    score: p.score,
-                    scoreFormatted: formatScore(p.score),
-                    grade: grade(p.score),
-                    clearType: p.clear_type,
-                    lamp,
-                    rating: p.rating,
-                    timePlayed: p.time_played,
-                    formattedTime: formatDateTime(p.time_played),
-                    relativeTime: formatRelativeTime(p.time_played),
-                };
-            });
-
-            return {
-                success: true,
-                user: {
-                    userId: u.user_id,
-                    name: u.name,
-                    userCode: u.user_code,
-                    email: u.email || '',
-                    ratingPtt: u.rating_ptt,
-                    characterId: u.character_id ?? 0,
-                    characterAvatar: `/storage/characters/${u.character_id ?? 0}_icon.png`,
-                    memories: u.ticket ?? 0,
-                    joinDate: u.join_date ? formatDateTime(Number(u.join_date)) : '—',
-                    isBanned: Boolean(!u.password || (u.ban_flag && String(u.ban_flag) !== '0')),
-                    banReason: u.ban_flag || null,
-                },
-                logins,
-                recentPlays,
-                source: 'vps',
-            };
-        }
-    } catch (vpsErr) {
-        console.warn('[Player Activity] VPS fetch error, falling back to local DB:', vpsErr);
-    }
-
-    // 2. Fallback to local DB
-    const dbPath = getServerDbPath();
-    if (!dbPath) {
-        throw createError({ statusCode: 500, statusMessage: 'Database not available' });
-    }
-
-    try {
-        const db = new Database(dbPath, { readonly: true });
-        const user = db.prepare('SELECT user_id, name, user_code, email, rating_ptt, character_id, ticket, join_date, ban_flag, password FROM user WHERE user_id = ?').get(userId) as any;
-        if (!user) {
-            db.close();
-            throw createError({ statusCode: 404, statusMessage: 'Player not found' });
-        }
-
-        const loginsRaw = db.prepare('SELECT login_time, login_ip, login_device FROM login WHERE user_id = ? ORDER BY login_time DESC LIMIT 50').all(userId) as any[];
-        const playsRaw = db.prepare('SELECT song_id, difficulty, score, clear_type, time_played, rating FROM recent30 WHERE user_id = ? ORDER BY time_played DESC LIMIT 30').all(userId) as any[];
-        db.close();
-
-        const logins = loginsRaw.map(l => ({
-            loginTime: l.login_time,
-            formattedTime: formatDateTime(l.login_time),
-            relativeTime: formatRelativeTime(l.login_time),
-            ipAddress: l.login_ip || '—',
-            device: l.login_device || '—',
-        }));
-
-        const recentPlays = playsRaw.map(p => {
-            const lamp = clearTypeToLamp(p.clear_type);
-            return {
-                songId: p.song_id,
-                songTitle: songTitles[p.song_id] || p.song_id,
-                difficulty: p.difficulty,
-                difficultyCode: difficultyCode(p.difficulty),
-                score: p.score,
-                scoreFormatted: formatScore(p.score),
-                grade: grade(p.score),
-                clearType: p.clear_type,
-                lamp,
-                rating: p.rating,
-                timePlayed: p.time_played,
-                formattedTime: formatDateTime(p.time_played),
-                relativeTime: formatRelativeTime(p.time_played),
-            };
-        });
-
+    const recentPlays = data.recent_plays.map(p => {
+        const lamp = clearTypeToLamp(p.clear_type);
         return {
-            success: true,
-            user: {
-                userId: user.user_id,
-                name: user.name,
-                userCode: user.user_code,
-                email: user.email || '',
-                ratingPtt: user.rating_ptt,
-                characterId: user.character_id ?? 0,
-                characterAvatar: `/storage/characters/${user.character_id ?? 0}_icon.png`,
-                memories: user.ticket ?? 0,
-                joinDate: user.join_date ? formatDateTime(Number(user.join_date)) : '—',
-                isBanned: Boolean(!user.password || (user.ban_flag && String(user.ban_flag) !== '0')),
-                banReason: user.ban_flag || null,
-            },
-            logins,
-            recentPlays,
-            source: 'local',
+            songId: p.song_id,
+            songTitle: songTitles[p.song_id] || p.song_id,
+            difficulty: p.difficulty,
+            difficultyCode: difficultyCode(p.difficulty),
+            score: p.score,
+            scoreFormatted: formatScore(p.score),
+            grade: grade(p.score),
+            clearType: p.clear_type,
+            lamp,
+            rating: p.rating,
+            timePlayed: p.time_played,
+            formattedTime: formatDateTime(p.time_played),
+            relativeTime: formatRelativeTime(p.time_played),
         };
-    } catch (err: any) {
-        if (err.statusCode) throw err;
-        throw createError({ statusCode: 500, statusMessage: err.message || 'Failed to fetch player activity' });
-    }
-});
+    });
 
+    return {
+        success: true,
+        user: {
+            userId: u.user_id,
+            name: u.name,
+            userCode: u.user_code,
+            email: u.email || '',
+            ratingPtt: u.rating_ptt,
+            characterId: u.character_id ?? 0,
+            characterAvatar: `/storage/characters/${u.character_id ?? 0}_icon.png`,
+            memories: u.ticket ?? 0,
+            joinDate: u.join_date ? formatDateTime(Number(u.join_date)) : '—',
+            isBanned: Boolean(u.is_locked || (u.ban_flag && String(u.ban_flag) !== '0')),
+            banReason: u.ban_flag || null,
+        },
+        logins,
+        recentPlays,
+    };
+});

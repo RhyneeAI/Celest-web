@@ -1,5 +1,6 @@
 <template>
   <div class="max-w-5xl space-y-8">
+    <AdminLoadError :errors="[serverError]" />
     <h1 class="text-xl font-semibold">Dashboard</h1>
 
     <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
@@ -41,7 +42,7 @@ definePageMeta({
 });
 
 const { data: stats } = await useFetch('/api/admin/stats');
-const { data: server } = await useFetch<{ total: number }>('/api/celest/songs');
+const { data: server, error: serverError } = await useFetch<{ total: number }>('/api/celest/songs');
 
 const totals = computed(() => [
   { label: 'Official songs', value: stats.value?.totalSongs ?? 0 },

@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery, createError } from 'h3';
-import { fetchChartAff } from '../../../../utils/vps-sync.ts';
+import { gameApi } from '../../../../utils/game-api.ts';
 
 export default defineEventHandler(async (event) => {
     const query = getQuery(event);
@@ -13,22 +13,14 @@ export default defineEventHandler(async (event) => {
         });
     }
 
-    try {
-        const result = await fetchChartAff(songId, rcRaw);
-        return {
-            success: true,
-            song_id: songId,
-            ratingClass: rcRaw,
-            filename: `${rcRaw}.aff`,
-            content: result.content,
-            source: result.source,
-            size: result.size,
-        };
-    } catch (err: any) {
-        throw createError({
-            statusCode: err.statusCode || 404,
-            statusMessage: err.message || `Failed to fetch chart .aff for ${songId} (rc: ${rcRaw})`,
-        });
-    }
+    const { filename, content, size } = await gameApi<{ filename: string; content: string; size: number }>(
+        'GET', `/web/songs/${encodeURIComponent(songId)}/${rcRaw}/aff`);
+    return {
+        success: true,
+        song_id: songId,
+        ratingClass: rcRaw,
+        filename,
+        content,
+        size,
+    };
 });
-

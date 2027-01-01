@@ -1,38 +1,8 @@
 import path from 'path';
 import fs from 'fs';
 
-export function getServerDbPath(): string | null {
-    const candidates = [
-        path.resolve(process.cwd(), 'ArcaeaServerFork/database/arcaea_database.db'),
-        path.resolve(process.cwd(), '../ArcaeaServerFork/database/arcaea_database.db'),
-    ];
-    for (const c of candidates) {
-        if (fs.existsSync(c)) return c;
-    }
-    return null;
-}
-
-export function getServerLogDbPath(): string | null {
-    const candidates = [
-        path.resolve(process.cwd(), 'ArcaeaServerFork/database/arcaea_log.db'),
-        path.resolve(process.cwd(), '../ArcaeaServerFork/database/arcaea_log.db'),
-    ];
-    for (const c of candidates) {
-        if (fs.existsSync(c)) return c;
-    }
-    return null;
-}
-
-export function getServerSonglistPath(): string | null {
-    const candidates = [
-        path.resolve(process.cwd(), 'ArcaeaServerFork/database/songs/songlist'),
-        path.resolve(process.cwd(), '../ArcaeaServerFork/database/songs/songlist'),
-    ];
-    for (const c of candidates) {
-        if (fs.existsSync(c)) return c;
-    }
-    return null;
-}
+// Only files that the API does not serve (audio, packages, pack names) are read from disk.
+// Accounts, scores, charts and the songlist come from `game-api.ts` and `songlist.ts`.
 
 export function getServerSongsDir(): string | null {
     const candidates = [

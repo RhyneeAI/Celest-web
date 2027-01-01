@@ -83,16 +83,21 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
 - DB aplikasi: **SQLite**, bukan MySQL: `web_nuxt/server/database/data/celestl.sqlite` (override `CELESTL_DB_PATH`).
   Tabel dibuat otomatis saat start (`CREATE TABLE IF NOT EXISTS` di `server/database/index.ts`), dan skema
   Drizzle ada di `schema.ts`. `runtimeConfig.databaseUrl` (MySQL) di `nuxt.config.ts` sisa lama, tidak dipakai.
-- Data private server dibaca langsung dari `ArcaeaServerFork/database/` (`arcaea_database.db`,
-  `songs/songlist`, `songs/`, `songs_official/`). Path dicari relatif ke cwd lewat `server/utils/server-paths.ts`,
-  jadi `web_nuxt` bisa dijalankan dari root repo maupun dari `web_nuxt/`. Di produksi folder itu di-mount read-only
-  (`docker-compose.yml`).
-- **Semua perubahan data game dari admin lewat API server game** (`server/utils/game-api.ts` → `/api/v1`),
-  bukan menulis SQLite/songlist langsung dan bukan SSH: di produksi mount-nya read-only. Aksi baru yang mengubah
-  data perlu endpoint di `ArcaeaServerFork/api/`.
-- Env: `ARCAEA_API_TOKEN` (wajib untuk menyimpan apa pun; sama dengan `API_TOKEN` di `config.py` server),
-  `ARCAEA_SERVER_URL` (default `https://api.celest.my.id`), `SESSION_SECRET` (opsional), `ADMIN_TOTP_SECRET`,
-  `VISION_SERVICE_URL`, `APP_URL`.
+- **Semua data game dibaca dan diubah lewat API server game** (`server/utils/game-api.ts` → `/api/v1`), bukan
+  membuka SQLite-nya dan bukan SSH. Database server memakai mode WAL (`database/init/tables.sql`), dan SQLite tidak
+  bisa membuka database WAL dari mount read-only (`SQLITE_CANTOPEN`). Endpoint baca ada di
+  `ArcaeaServerFork/api/web_views.py` (`/api/v1/web/...`, tidak pernah mengirim password/access token). Aksi atau
+  tampilan baru perlu endpoint di `ArcaeaServerFork/api/`, dan **server harus di-deploy sebelum web**.
+- Songlist: pakai `getSonglist()` (`server/utils/songlist.ts`), selalu live lewat ETag/304. `allowStale` hanya untuk
+  halaman publik. Hasilnya dipakai bersama antar-request, jangan dimutasi.
+- Yang masih dibaca dari disk (`server/utils/server-paths.ts`, mount read-only di produksi) hanya berkas lagu:
+  jacket, `base.ogg` (durasi), paket unduhan, dan nama pack. Path dicari relatif ke cwd, jadi `web_nuxt` bisa
+  dijalankan dari root repo maupun dari `web_nuxt/`.
+- Halaman admin yang memuat data dari server game menaruh `<AdminLoadError :errors="[error]" />`. Jangan menelan
+  error jadi daftar kosong.
+- Env: `ARCAEA_API_TOKEN` (**wajib**, juga untuk membaca; sama dengan `API_TOKEN` di `config.py` server),
+  `ARCAEA_SERVER_URL` (default `https://api.celest.my.id`; di produksi `docker-compose.yml` mengisinya dengan alamat
+  jaringan internal Docker), `SESSION_SECRET` (opsional), `ADMIN_TOTP_SECRET`, `VISION_SERVICE_URL`, `APP_URL`.
 - Push ke `main` yang menyentuh `web_nuxt/**` langsung build & deploy ke VPS.
 
 ### `vision/`
@@ -596,7 +601,8 @@ yang sudah dilakukan (lihat § Skema private server yang sudah dipetakan di bawa
 langsung di puluhan file, bukan lewat abstraction layer — ganti ke MySQL berarti fork + rewrite besar ke kode
 orang lain, bukan sekadar ganti connection string. **Keputusan: Celestl buka koneksi DB kedua (read-only)**
 langsung ke file SQLite-nya buat baca `best_score`/`user` nanti (skor pemain) — belum dikerjakan, masih di
-tahap langkah berikutnya setelah fitur upload ini.
+tahap langkah berikutnya setelah fitur upload ini. *(Keputusan ini sudah diganti:
+`web_nuxt` membaca lewat API server, lihat § `web_nuxt/`.)*
 
 **Prinsip penting:** jangan percaya kolom `rating`/grade bawaan private server buat perhitungan — sudah
 dicek, ambang grade-nya beda dari yang sudah tervalidasi Celestl dari gambar resmi (mis. grade C mulai

@@ -1,8 +1,5 @@
 import { defineEventHandler, readBody, createError, setCookie } from 'h3';
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import { getServerDbPath } from '../../utils/server-paths.ts';
-import { fetchPlayerFromVps } from '../../utils/vps-sync.ts';
+import { gameApi } from '../../utils/game-api.ts';
 
 export default defineEventHandler(async (event) => {
     const body = await readBody<{ username?: string }>(event);
@@ -15,33 +12,8 @@ export default defineEventHandler(async (event) => {
         });
     }
 
-    let row: any = null;
-
-    // 1. Try fetching from VPS live database first (skipCache: true for live auth)
-    try {
-        row = await fetchPlayerFromVps(username, true);
-    } catch (e) {
-        console.warn('[Player Login] VPS lookup error, falling back to local DB:', e);
-    }
-
-    // 2. Fall back to local database if not found on VPS or VPS unreachable
-    if (!row) {
-        const dbPath = getServerDbPath();
-        if (dbPath) {
-            try {
-                const db = new Database(dbPath, { readonly: true });
-                row = db.prepare(`
-                    SELECT user_id, name, user_code, rating_ptt, character_id
-                    FROM user
-                    WHERE name = ? COLLATE NOCASE OR user_code = ?
-                    LIMIT 1
-                `).get(username, username) as any;
-                db.close();
-            } catch (err) {
-                console.warn('[Player Login] Local DB lookup error:', err);
-            }
-        }
-    }
+    const { player: row } = await gameApi<{ player: any }>(
+        'GET', `/web/players/lookup?${new URLSearchParams({ identifier: username })}`);
 
     if (!row) {
         throw createError({

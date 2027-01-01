@@ -1,9 +1,6 @@
 import { defineEventHandler } from 'h3';
-// @ts-ignore: better-sqlite3 uses export = Database CommonJS syntax
-import Database from 'better-sqlite3';
-import { getServerDbPath } from '../../../utils/server-paths.ts';
 import { playRating, grade, type Lamp } from '../../../../app/utils/arcaea-rating.ts';
-import { fetchRecentScoresFromVps } from '../../../utils/vps-sync.ts';
+import { gameApi } from '../../../utils/game-api.ts';
 import { loadSongMetadataLookup } from '../../../utils/song-metadata.ts';
 
 function clearTypeToLamp(clearType: number): Lamp {
@@ -57,17 +54,22 @@ export interface ServerScoreItem {
 }
 
 export default defineEventHandler(async () => {
-    const { songTitles, songConstants } = await loadSongMetadataLookup();
+    const [{ songTitles, songConstants }, data] = await Promise.all([
+        loadSongMetadataLookup(),
+        gameApi<{ users: any[]; scores: any[] }>('GET', '/web/scores'),
+    ]);
+    const players = new Map(data.users.map((u) => [u.user_id, u]));
 
     const mapRow = (r: any): ServerScoreItem => {
+        const player = players.get(r.user_id);
         const lamp = clearTypeToLamp(r.clear_type);
         const constant = songConstants[r.song_id]?.[r.difficulty] ?? 10.0;
         const recalculatedRating = playRating(constant, r.score, lamp);
 
         return {
             userId: r.user_id,
-            playerName: r.player_name || `Player #${r.user_id}`,
-            playerCode: r.player_code || '',
+            playerName: player?.name || `Player #${r.user_id}`,
+            playerCode: player?.user_code || '',
             songId: r.song_id,
             songTitle: songTitles[r.song_id] || r.song_id,
             difficulty: difficultyCode(r.difficulty),
@@ -82,75 +84,16 @@ export default defineEventHandler(async () => {
             clearType: r.clear_type,
             lamp,
             constant,
-            serverRating: r.server_rating ?? 0,
+            serverRating: r.rating ?? 0,
             recalculatedRating,
             playedAt: r.time_played,
         };
     };
 
-    // 1. Try fetching from VPS live database first (Option A)
-    try {
-        const vpsRows = await fetchRecentScoresFromVps();
-        if (vpsRows) {
-            const scores: ServerScoreItem[] = vpsRows.map(mapRow);
-            scores.sort((a, b) => b.recalculatedRating - a.recalculatedRating);
-            return {
-                total: scores.length,
-                scores,
-                source: 'vps',
-            };
-        }
-    } catch (vpsErr) {
-        console.warn('[Admin Scores] VPS fetch error, falling back to local DB:', vpsErr);
-    }
-
-    // 2. Fallback to local database
-    const serverDbPath = getServerDbPath();
-    if (!serverDbPath) {
-        return {
-            total: 0,
-            scores: [] as ServerScoreItem[],
-            message: 'Arcaea server database not found',
-        };
-    }
-
-    try {
-        const db = new Database(serverDbPath, { readonly: true });
-        const rows = db.prepare(`
-            SELECT 
-                b.user_id,
-                b.song_id,
-                b.difficulty,
-                b.score,
-                b.shiny_perfect_count,
-                b.perfect_count,
-                b.near_count,
-                b.miss_count,
-                b.health,
-                b.clear_type,
-                b.rating AS server_rating,
-                b.time_played,
-                u.name AS player_name,
-                u.user_code AS player_code
-            FROM best_score b
-            LEFT JOIN user u ON b.user_id = u.user_id
-            ORDER BY b.score DESC
-        `).all();
-        db.close();
-
-        const scores: ServerScoreItem[] = rows.map(mapRow);
-        scores.sort((a, b) => b.recalculatedRating - a.recalculatedRating);
-
-        return {
-            total: scores.length,
-            scores,
-            source: 'local',
-        };
-    } catch (e: any) {
-        return {
-            total: 0,
-            scores: [] as ServerScoreItem[],
-            error: e.message,
-        };
-    }
+    const scores: ServerScoreItem[] = data.scores.map(mapRow);
+    scores.sort((a, b) => b.recalculatedRating - a.recalculatedRating);
+    return {
+        total: scores.length,
+        scores,
+    };
 });

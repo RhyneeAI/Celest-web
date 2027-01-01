@@ -1,5 +1,6 @@
 <template>
   <div class="space-y-6">
+    <AdminLoadError :errors="[error]" />
     <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
       <h1 class="text-xl font-semibold">Players</h1>
       <p class="text-sm text-muted">
@@ -585,7 +586,7 @@ export interface PlayerItem {
   } | null;
 }
 
-const { data, pending, refresh } = await useFetch<{
+const { data, pending, refresh, error } = await useFetch<{
   success: boolean;
   total: number;
   activeCount: number;

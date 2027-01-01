@@ -1,5 +1,6 @@
 <template>
   <div class="relative min-h-[90vh] bg-bg text-text font-sans antialiased rounded-3xl overflow-hidden shadow-2xl border border-line">
+    <AdminLoadError :errors="[error]" />
     <!-- Top Cathedral Atmosphere Banner (Arcaea base_conflict.jpg) -->
     <div class="relative h-64 sm:h-72 w-full overflow-hidden">
       <img
@@ -625,7 +626,7 @@ function getDifficultyPillClass(rc: number): string {
   }
 }
 
-const { data, pending } = await useFetch('/api/admin/server/player-scores', {
+const { data, pending, error } = await useFetch('/api/admin/server/player-scores', {
   query: computed(() => ({
     userId: activeUserId.value || undefined,
     difficulty: selectedDiff.value !== null ? selectedDiff.value : undefined,

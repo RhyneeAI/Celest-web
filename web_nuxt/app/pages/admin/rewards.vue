@@ -1,5 +1,6 @@
 <template>
   <div class="space-y-6">
+    <AdminLoadError :errors="[presentsError, redeemError, playersError, songsError, storeError, coresError]" />
     <!-- Header & Navigation -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
@@ -743,7 +744,7 @@ useHead({
 const activeTab = ref<'presents' | 'redeem'>('presents');
 
 // 1. Fetch Presents
-const { data: presentsData, refresh: refreshPresents } = await useFetch<{
+const { data: presentsData, refresh: refreshPresents, error: presentsError } = await useFetch<{
   success: boolean;
   total: number;
   activeCount: number;
@@ -761,7 +762,7 @@ const { data: presentsData, refresh: refreshPresents } = await useFetch<{
 const presents = computed(() => presentsData.value?.presents || []);
 
 // 2. Fetch Redeem Codes
-const { data: redeemData, refresh: refreshRedeem } = await useFetch<{
+const { data: redeemData, refresh: refreshRedeem, error: redeemError } = await useFetch<{
   success: boolean;
   total: number;
   codes: Array<{
@@ -777,22 +778,22 @@ const { data: redeemData, refresh: refreshRedeem } = await useFetch<{
 const redeemCodes = computed(() => redeemData.value?.codes || []);
 
 // 3. Fetch Player list for recipient selector
-const { data: playersData } = await useFetch<{
+const { data: playersData, error: playersError } = await useFetch<{
   players: Array<{ userId: number; name: string; userCode: string }>;
 }>('/api/admin/server/players');
 
 const playerOptions = computed(() => playersData.value?.players || []);
 
 // 4. Fetch Song & Pack lists for single/pack reward selectors
-const { data: songsData } = await useFetch<{
+const { data: songsData, error: songsError } = await useFetch<{
   songs: Array<{ id: string; title: string; set: string }>;
 }>('/api/admin/server/songs');
 
-const { data: storeData } = await useFetch<{
+const { data: storeData, error: storeError } = await useFetch<{
   items: Array<{ purchase_name: string; title: string; category: string; items?: Array<{ item_id: string; type: string }> }>;
 }>('/api/admin/server/store');
 
-const { data: coresData } = await useFetch<{
+const { data: coresData, error: coresError } = await useFetch<{
   cores: Array<{ id: string; label: string }>;
 }>('/api/admin/server/rewards/cores');
 
