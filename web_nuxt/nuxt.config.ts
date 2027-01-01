@@ -8,6 +8,12 @@ export default defineNuxtConfig({
   css: [
     '~/assets/css/main.css'
   ],
+  routeRules: {
+    // Addresses from before the public site was only about Celest.
+    '/celest': { redirect: '/' },
+    '/packs': { redirect: '/' },
+    '/celest-constants': { redirect: '/constants' }
+  },
   runtimeConfig: {
     // Private keys on server (Nitro)
     databaseUrl: process.env.DATABASE_URL || 'mysql://root:@127.0.0.1:3306/celestl',
@@ -23,11 +29,11 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'Celestl — Arcaea Score & Rating Tracker',
+      title: 'Celest',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Arcaea score tracking, play rating calculator, and server manager.' }
+        { name: 'description', content: 'Songs, chart previews, leaderboard, and rating calculator of the Celest server.' }
       ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

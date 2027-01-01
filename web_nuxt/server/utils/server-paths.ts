@@ -28,6 +28,16 @@ export function getPacklistPath(): string | null {
     return null;
 }
 
+/** Names of the song packs on the Celest server. Packs that come with the game itself are left out. */
+export function getSongPackNames(): Map<string, string> {
+    try {
+        const { packs } = JSON.parse(fs.readFileSync(path.join(getServerSongsDir()!, 'packlist'), 'utf8'));
+        return new Map(packs.filter((p: any) => p.section !== 'arcaea').map((p: any) => [p.id, p.name_localized?.en || p.id]));
+    } catch {
+        return new Map();
+    }
+}
+
 export function getOfficialSongsDir(): string | null {
     const candidates = [
         path.resolve(process.cwd(), 'ArcaeaServerFork/database/songs_official'),

@@ -65,7 +65,7 @@ import { jacketGradient } from '~/utils/jacket';
 import { DIFFICULTY_COLOR, DIFFICULTY_ORDER, type DifficultyCode } from '~/utils/difficulty';
 import { levelValue } from '~/utils/level';
 
-useHead({ title: 'Celest constant table — Celestl' });
+useHead({ title: 'Constant table — Celest' });
 
 // Spelled out so Tailwind can see the class names.
 const BORDER: Record<DifficultyCode, string> = {

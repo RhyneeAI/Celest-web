@@ -31,7 +31,8 @@
             <img :src="s.jacketUrl.replace('size=md', 'size=sm')" alt="" loading="lazy" class="h-full w-full object-cover" />
           </span>
           <span class="min-w-0 flex-1">
-            <NuxtLink :to="`/songs/${s.songId}`" class="block truncate text-sm font-semibold hover:underline">{{ s.songTitle }}</NuxtLink>
+            <NuxtLink v-if="!s.isOfficial" :to="`/songs/${s.songId}`" class="block truncate text-sm font-semibold hover:underline">{{ s.songTitle }}</NuxtLink>
+            <span v-else class="block truncate text-sm font-semibold">{{ s.songTitle }}</span>
             <span class="block truncate text-xs tabular-nums text-muted">
               <span :class="DIFFICULTY_COLOR[s.difficulty as DifficultyCode]?.[0]">{{ s.difficulty }} {{ s.constant.toFixed(1) }}</span>
               · {{ formatScore(s.score) }} · {{ s.grade }} · {{ LAMP[s.lamp] }}
@@ -63,7 +64,7 @@ import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 import { jacketGradient } from '~/utils/jacket';
 
 definePageMeta({ middleware: 'player' });
-useHead({ title: 'Account — Celestl' });
+useHead({ title: 'Account — Celest' });
 
 const LAMP: Record<Lamp, string> = {
   pure_memory: 'Pure Memory',
@@ -74,7 +75,7 @@ const LAMP: Record<Lamp, string> = {
   lost: 'Track Lost',
 };
 
-const { data } = await useFetch<{ player: PlayerProfile; scores: PlayerScoreItem[]; potentialHistory: PotentialHistoryPoint[] }>('/api/account');
+const { data } = await useFetch<{ player: PlayerProfile; scores: (PlayerScoreItem & { isOfficial: boolean })[]; potentialHistory: PotentialHistoryPoint[] }>('/api/account');
 
 const showAll = ref(false);
 const showImage = ref(false);

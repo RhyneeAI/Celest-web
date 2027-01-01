@@ -34,7 +34,7 @@ definePageMeta({
     if (player) return navigateTo('/account');
   },
 });
-useHead({ title: 'Sign in — Celestl' });
+useHead({ title: 'Sign in — Celest' });
 
 const name = ref('');
 const password = ref('');

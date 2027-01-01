@@ -2,7 +2,7 @@
   <div class="flex min-h-screen flex-col bg-bg font-sans text-text antialiased">
     <header class="sticky top-0 z-30 h-14 border-b border-line bg-bg">
       <div class="mx-auto flex h-full w-full max-w-5xl items-center gap-4 px-4 sm:px-6">
-        <NuxtLink to="/" class="font-brand text-base font-semibold tracking-wide">Celestl</NuxtLink>
+        <NuxtLink to="/" class="font-brand text-base font-semibold tracking-wide">Celest</NuxtLink>
         <nav class="ml-auto flex h-full gap-3 overflow-x-auto text-[13px] font-semibold sm:gap-5">
           <NuxtLink
             v-for="item in nav"
@@ -34,8 +34,8 @@
 
     <footer class="border-t border-line py-5 text-xs text-dim">
       <p class="mx-auto max-w-5xl px-4 sm:px-6">
-        Celestl is an unofficial, non-commercial fan tool and is not affiliated with lowiro. Song titles belong to their owners.
-        The placeholder jacket is recoloured from
+        Celest is a non-commercial community server and is not affiliated with lowiro. Songs and jackets belong to their owners.
+        Note textures and the placeholder jacket (recoloured) come from
         <a href="https://github.com/Arcaea-Infinity/OpenArcaeaArts" rel="noopener" target="_blank" class="underline">OpenArcaeaArts</a>
         (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license" target="_blank" class="underline">CC BY-NC 4.0</a>).
       </p>
@@ -47,17 +47,15 @@
 const route = useRoute();
 
 const nav = [
-  { to: '/calculator', label: 'Calculator' },
   { to: '/', label: 'Songs' },
   { to: '/leaderboard', label: 'Leaderboard' },
+  { to: '/calculator', label: 'Calculator' },
   { to: '/account', label: 'Account' },
 ];
 
 const songTabs = [
-  { to: '/', label: 'Arcaea' },
-  { to: '/packs', label: 'Packs' },
-  { to: '/celest', label: 'Celest' },
-  { to: '/celest-constants', label: 'Celest constants' },
+  { to: '/', label: 'All songs' },
+  { to: '/constants', label: 'By constant' },
 ];
 
 function isActive(to: string): boolean {

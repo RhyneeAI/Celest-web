@@ -20,11 +20,11 @@
             class="w-full rounded-lg bg-card px-4 py-2.5 text-sm placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
           />
           <ul v-if="searchQuery && filteredSongs.length" class="absolute z-20 mt-1 max-h-80 w-full divide-y divide-line overflow-y-auto rounded-lg border border-line bg-card">
-            <li v-for="s in filteredSongs" :key="`${s.source}-${s.slug}`">
+            <li v-for="s in filteredSongs" :key="s.slug">
               <button type="button" class="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-card-alt" @click="selectSong(s)">
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-sm font-semibold">{{ s.title }}</span>
-                  <span class="block truncate text-xs text-muted">{{ s.artist }} · {{ s.source }}</span>
+                  <span class="block truncate text-xs text-muted">{{ s.artist }} · {{ s.pack }}</span>
                 </span>
                 <span class="flex shrink-0 gap-2 text-xs font-semibold tabular-nums">
                   <span v-for="c in s.charts" :key="c.difficulty" :class="getDifficultyColor(c.difficulty)[0]">{{ c.level }}</span>
@@ -176,25 +176,19 @@ const route = useRoute();
 const { data: me } = await useFetch<{ player: { name: string; ratingPtt: number } | null }>('/api/account/me');
 const player = computed(() => me.value?.player ?? null);
 
-// Songs data (Official + Celest Custom Songs)
 // `transform` also shrinks what gets embedded in the server-rendered page.
-const { data: officialData } = await useFetch('/api/songs', {
-  key: 'calculator-official',
-  transform: (r: any) => (r.songs || []).map((s: any) => toSong(s.slug, s, s.packName || 'Single', 'Arcaea', s.charts)),
-});
 const { data: celestData } = await useFetch('/api/celest/charts', {
   key: 'calculator-celest',
-  transform: (r: any) => (r.songs || []).map((s: any) => toSong(s.id, s, s.set, 'Celest', s.charts)),
+  transform: (r: any) => (r.songs || []).map((s: any) => toSong(s)),
 });
 
-function toSong(slug: string, s: any, pack: string, source: string, charts: any[]) {
+function toSong(s: any) {
   return {
-    slug,
+    slug: s.id,
     title: s.title,
     artist: s.artist,
-    pack,
-    source,
-    charts: charts
+    pack: s.packName,
+    charts: s.charts
       .map((c: any) => ({
         difficulty: c.difficulty,
         level: c.level,
@@ -205,7 +199,7 @@ function toSong(slug: string, s: any, pack: string, source: string, charts: any[
   };
 }
 
-const allAvailableSongs = computed<any[]>(() => [...(officialData.value || []), ...(celestData.value || [])]);
+const allAvailableSongs = computed<any[]>(() => celestData.value || []);
 
 const searchQuery = ref('');
 const selectedSong = ref<any>(null);

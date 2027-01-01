@@ -24,10 +24,11 @@
           <option value="newest">Newest first</option>
           <option value="level">Highest level</option>
         </select>
-        <NuxtLink v-if="packFilter" :to="route.path" class="rounded-lg border border-lav px-2 py-1 text-muted hover:text-text">
-          {{ allSongs[0]?.packName ?? packFilter }} ✕
-        </NuxtLink>
-        <span class="ml-auto tabular-nums text-muted">{{ filtered.length }} / {{ allSongs.length }}</span>
+        <select v-model="pack" aria-label="Pack" class="max-w-[11rem] rounded-lg bg-card px-2 py-1.5">
+          <option value="">All packs</option>
+          <option v-for="[id, name] in packs" :key="id" :value="id">{{ name }}</option>
+        </select>
+        <span class="ml-auto tabular-nums text-muted">{{ filtered.length }} / {{ songs.length }}</span>
       </div>
 
       <div class="grid items-end text-[11px] font-semibold" :class="COLUMNS">
@@ -53,7 +54,7 @@
           <span class="min-w-0">
             <span class="block truncate text-sm font-semibold">{{ song.title }}</span>
             <span class="block truncate text-xs text-muted">
-              {{ song.artist }}<span v-if="song.pack" class="hidden text-dim sm:inline"> · {{ song.pack }}</span>
+              {{ song.artist }}<span class="hidden text-dim sm:inline"> · {{ song.packName }}</span>
             </span>
           </span>
           <span v-for="d in BASE" :key="d" class="text-center text-[15px] font-semibold tabular-nums" :class="DIFFICULTY_COLOR[d][0]">
@@ -89,10 +90,8 @@ const BASE: DifficultyCode[] = ['PST', 'PRS', 'FTR'];
 
 const props = defineProps<{ songs: any[] }>();
 const route = useRoute();
-const packFilter = computed(() => String(route.query.pack ?? ''));
-const allSongs = computed<any[]>(() =>
-  packFilter.value ? props.songs.filter((s) => (s.packSlug ?? s.pack) === packFilter.value) : props.songs,
-);
+const pack = ref(String(route.query.pack ?? ''));
+const packs = computed(() => [...new Map<string, string>(props.songs.map((s) => [s.pack, s.packName]))].sort((a, b) => a[1].localeCompare(b[1])));
 
 const search = ref('');
 const difficulty = ref('');
@@ -101,7 +100,7 @@ const sort = ref('default');
 const visibleCount = ref(100);
 
 const levels = computed(() => {
-  const all = allSongs.value.flatMap((s) => s.charts.map((c: any) => String(c.level)));
+  const all = props.songs.flatMap((s) => s.charts.map((c: any) => String(c.level)));
   return [...new Set(all)].filter((l) => levelValue(l) > 0).sort((a, b) => levelValue(b) - levelValue(a));
 });
 
@@ -116,7 +115,8 @@ function top(song: any): number {
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
-  const list = allSongs.value.filter((s) => {
+  const list = props.songs.filter((s) => {
+    if (pack.value && s.pack !== pack.value) return false;
     if (q && ![s.title, s.artist, s.packName].some((v) => v?.toLowerCase().includes(q))) return false;
     const charts = scoped(s);
     if (!charts.length) return false;
@@ -129,7 +129,7 @@ const filtered = computed(() => {
   return list;
 });
 
-watch([search, difficulty, level, sort, packFilter], () => (visibleCount.value = 100));
+watch([search, difficulty, level, sort, pack], () => (visibleCount.value = 100));
 
 function levelOf(song: any, diff: DifficultyCode): string {
   const chart = song.charts.find((c: any) => c.difficulty === diff);

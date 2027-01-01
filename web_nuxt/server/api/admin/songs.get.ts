@@ -1,4 +1,4 @@
-import { db, schema } from '../../database/index';
+import { db, schema } from '../../database/index.ts';
 import { eq, like, or } from 'drizzle-orm';
 
 export default defineEventHandler(async (event) => {

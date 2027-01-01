@@ -28,11 +28,14 @@ export interface LeaderboardEntry {
     topRating: number;
     topSongTitle: string;
     topSongId: string;
+    topDifficulty: number;
+    topScore: number;
     topGrade: string;
     topLamp: Lamp;
 }
 
-export async function loadLeaderboard(difficulty: number | null = null): Promise<LeaderboardEntry[]> {
+/** `skip` leaves songs out of the play counts and best plays. The potential itself comes from the game server. */
+export async function loadLeaderboard(difficulty: number | null = null, skip: Set<string> = new Set()): Promise<LeaderboardEntry[]> {
     const [{ songTitles, songConstants }, { users, scores }] = await Promise.all([
         loadSongMetadataLookup(),
         gameApi<{ users: any[]; scores: any[] }>('GET', `/web/scores${difficulty === null ? '' : `?difficulty=${difficulty}`}`),
@@ -44,11 +47,14 @@ export async function loadLeaderboard(difficulty: number | null = null): Promise
         topRating: number;
         topSongTitle: string;
         topSongId: string;
+        topDifficulty: number;
+        topScore: number;
         topGrade: string;
         topLamp: Lamp;
     }> = {};
 
     for (const s of scores) {
+        if (skip.has(s.song_id)) continue;
         const constant = songConstants[s.song_id]?.[s.difficulty] ?? 10.0;
         const lamp = clearTypeToLamp(s.clear_type);
         const r = playRating(constant, s.score, lamp);
@@ -60,6 +66,8 @@ export async function loadLeaderboard(difficulty: number | null = null): Promise
                 topRating: 0,
                 topSongTitle: songTitles[s.song_id] || s.song_id,
                 topSongId: s.song_id,
+                topDifficulty: s.difficulty,
+                topScore: s.score,
                 topGrade: grade(s.score),
                 topLamp: lamp,
             };
@@ -72,6 +80,8 @@ export async function loadLeaderboard(difficulty: number | null = null): Promise
             st.topRating = r;
             st.topSongTitle = songTitles[s.song_id] || s.song_id;
             st.topSongId = s.song_id;
+            st.topDifficulty = s.difficulty;
+            st.topScore = s.score;
             st.topGrade = grade(s.score);
             st.topLamp = lamp;
         }
@@ -98,6 +108,8 @@ export async function loadLeaderboard(difficulty: number | null = null): Promise
                 topRating: Number(st.topRating.toFixed(3)),
                 topSongTitle: st.topSongTitle,
                 topSongId: st.topSongId,
+                topDifficulty: st.topDifficulty,
+                topScore: st.topScore,
                 topGrade: st.topGrade,
                 topLamp: st.topLamp,
             };

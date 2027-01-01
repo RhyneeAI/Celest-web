@@ -42,7 +42,7 @@ definePageMeta({
 });
 
 const { data: stats } = await useFetch('/api/admin/stats');
-const { data: server, error: serverError } = await useFetch<{ total: number }>('/api/celest/songs');
+const { data: server, error: serverError } = await useFetch<{ total: number }>('/api/admin/server/songs');
 
 const totals = computed(() => [
   { label: 'Official songs', value: stats.value?.totalSongs ?? 0 },

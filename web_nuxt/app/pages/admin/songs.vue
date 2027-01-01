@@ -455,8 +455,8 @@ function saveNewSong() {
 }
 
 // Fetch Songs & Packs
-const { data: songsData } = await useFetch('/api/songs');
-const { data: packsData } = await useFetch('/api/packs');
+const { data: songsData } = await useFetch('/api/admin/songs');
+const { data: packsData } = await useFetch('/api/admin/packs');
 
 const songs = computed<SongRow[]>(() => {
   return (songsData.value?.songs || []) as SongRow[];

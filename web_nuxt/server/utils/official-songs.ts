@@ -4,10 +4,10 @@ import { getSonglist } from './songlist.ts';
 let known: { ids: Set<string>; until: number } | null = null;
 
 /**
- * Whether a song comes from Arcaea itself. Its jacket, audio and charts belong to
- * lowiro and the song's owners, so this site must not hand them out.
+ * Songs that come from Arcaea itself. Their jacket, audio and charts belong to lowiro and
+ * the song's owners, so the public pages neither list them nor hand them out.
  */
-export async function isOfficialSong(id: string): Promise<boolean> {
+export async function officialSongIds(): Promise<Set<string>> {
     if (!known || known.until < Date.now()) {
         const ids = new Set(db.select({ slug: schema.officialSongs.slug }).from(schema.officialSongs).all().map((s) => s.slug));
         let minutes = 5;
@@ -20,5 +20,9 @@ export async function isOfficialSong(id: string): Promise<boolean> {
         }
         known = { ids, until: Date.now() + minutes * 60_000 };
     }
-    return known.ids.has(id);
+    return known.ids;
+}
+
+export async function isOfficialSong(id: string): Promise<boolean> {
+    return (await officialSongIds()).has(id);
 }

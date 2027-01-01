@@ -23,9 +23,8 @@
           </div>
         </dl>
         <div class="flex flex-wrap gap-2 text-[13px] font-semibold">
-          <NuxtLink to="/calculator" class="rounded-md bg-text px-3 py-1.5 text-bg hover:bg-text/90">Calculator</NuxtLink>
+          <NuxtLink :to="`/calculator?song=${song.slug}`" class="rounded-md bg-text px-3 py-1.5 text-bg hover:bg-text/90">Calculator</NuxtLink>
           <a v-if="song.hasServerPackage" :href="`/api/songs/${song.slug}/download`" download class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Download package (.zip)</a>
-          <a v-if="(song as any).isOfficial" :href="fandomWikiUrl" target="_blank" rel="noopener noreferrer" class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Arcaea Wiki ↗</a>
         </div>
       </div>
     </header>
@@ -56,7 +55,7 @@
       </div>
     </section>
 
-    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :charts="previews" />
+    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :bpm-base="song.bpmBase" :charts="previews" />
   </div>
 </template>
 
@@ -69,7 +68,9 @@ import { levelValue } from '~/utils/level';
 const route = useRoute();
 const slug = computed(() => route.params.slug as string);
 
-const { data } = await useFetch(`/api/songs/${slug.value}`);
+const { data, error } = await useFetch(`/api/songs/${slug.value}`);
+if (error.value) throw createError({ statusCode: error.value.statusCode || 500, statusMessage: 'Song not found', fatal: true });
+useHead({ title: () => `${data.value?.song.title ?? 'Song'} — Celest` });
 const song = computed(() => data.value?.song);
 const charts = computed(() => data.value?.charts || []);
 
@@ -78,12 +79,6 @@ const previews = computed(() =>
   (song.value as any)?.hasServerPackage ? (charts.value as any[]).filter((c) => c.ratingClass !== undefined && levelValue(c.level) > 0).map((c) => ({ rc: c.ratingClass, difficulty: c.difficulty, level: c.level })) : [],
 );
 
-const fandomWikiUrl = computed(() => {
-  if (!song.value?.title) return 'https://arcaea.fandom.com/wiki/Arcaea_Wiki';
-  const cleanTitle = song.value.title.replace(/ /g, '_');
-  return `https://arcaea.fandom.com/wiki/${encodeURIComponent(cleanTitle)}`;
-});
-
 function getDiffColor(diff: string) {
   return DIFFICULTY_COLOR[diff as DifficultyCode] || ['text-gray-400', 'bg-gray-400'];
 }
@@ -91,7 +86,7 @@ function getDiffColor(diff: string) {
 const meta = computed(() => {
   const s: any = song.value ?? {};
   return [
-    ['Pack', s.packName || 'Memory Archive (Single)'],
+    ['Pack', s.packName || '—'],
     ['BPM', s.bpm || '—'],
     ['Length', formatLength(s.length)],
     ['Side', formatSide(s.side)],
