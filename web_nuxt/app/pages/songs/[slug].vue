@@ -25,7 +25,7 @@
         <div class="flex flex-wrap gap-2 text-[13px] font-semibold">
           <NuxtLink to="/calculator" class="rounded-md bg-text px-3 py-1.5 text-bg hover:bg-text/90">Calculator</NuxtLink>
           <a v-if="song.hasServerPackage" :href="`/api/songs/${song.slug}/download`" download class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Download package (.zip)</a>
-          <a :href="fandomWikiUrl" target="_blank" rel="noopener noreferrer" class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Arcaea Wiki ↗</a>
+          <a v-if="(song as any).isOfficial" :href="fandomWikiUrl" target="_blank" rel="noopener noreferrer" class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Arcaea Wiki ↗</a>
         </div>
       </div>
     </header>
@@ -55,6 +55,8 @@
         </table>
       </div>
     </section>
+
+    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :charts="previews" />
   </div>
 </template>
 
@@ -62,6 +64,7 @@
 import { computed } from 'vue';
 import { jacketGradient } from '~/utils/jacket';
 import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
+import { levelValue } from '~/utils/level';
 
 const route = useRoute();
 const slug = computed(() => route.params.slug as string);
@@ -69,6 +72,11 @@ const slug = computed(() => route.params.slug as string);
 const { data } = await useFetch(`/api/songs/${slug.value}`);
 const song = computed(() => data.value?.song);
 const charts = computed(() => data.value?.charts || []);
+
+// Level 0 is a placeholder for a difficulty that does not exist.
+const previews = computed(() =>
+  (song.value as any)?.hasServerPackage ? (charts.value as any[]).filter((c) => c.ratingClass !== undefined && levelValue(c.level) > 0).map((c) => ({ rc: c.ratingClass, difficulty: c.difficulty, level: c.level })) : [],
+);
 
 const fandomWikiUrl = computed(() => {
   if (!song.value?.title) return 'https://arcaea.fandom.com/wiki/Arcaea_Wiki';
