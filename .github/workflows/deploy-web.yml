@@ -60,6 +60,7 @@ jobs:
           ssh -i ~/.ssh/deploy_key "${VPS_USER}@${VPS_HOST}" '
             set -e
             cd /home/sefeo-english/celest-web
+            docker network inspect celest-internal >/dev/null 2>&1 || docker network create celest-internal
             docker compose pull
             docker compose up -d
             docker image prune -f >/dev/null 2>&1 || true

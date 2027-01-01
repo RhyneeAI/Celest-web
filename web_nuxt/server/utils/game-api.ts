@@ -22,6 +22,13 @@ function fail(statusCode: number, message: string): never {
     throw createError({ statusCode, statusMessage: message, message });
 }
 
+const INTERNAL_HTTP_HOSTS = new Set([
+    'localhost',
+    '127.0.0.1',
+    'celest-arcaea-server',
+    'celest-server',
+]);
+
 export async function gameApi<T = any>(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
@@ -35,8 +42,8 @@ export async function gameApi<T = any>(
 
     const base = gameServerUrl();
     const { protocol, hostname } = new URL(base);
-    if (protocol !== 'https:' && hostname !== 'localhost' && hostname !== '127.0.0.1') {
-        fail(503, 'ARCAEA_SERVER_URL must use https, otherwise the admin token is sent in clear text.');
+    if (protocol !== 'https:' && !INTERNAL_HTTP_HOSTS.has(hostname)) {
+        fail(503, 'ARCAEA_SERVER_URL must use https (or a trusted internal Docker hostname), otherwise the admin token is sent in clear text.');
     }
 
     let status: number;

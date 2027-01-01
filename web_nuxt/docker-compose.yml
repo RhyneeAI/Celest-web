@@ -13,3 +13,11 @@ services:
       - ./packlist.json:/app/data/packlist.json:ro
       - /home/sefeo-english/celest-server/database:/app/ArcaeaServerFork/database:ro
     mem_limit: 256m
+    networks:
+      - default
+      - celest-internal
+
+networks:
+  celest-internal:
+    name: celest-internal
+    external: true
