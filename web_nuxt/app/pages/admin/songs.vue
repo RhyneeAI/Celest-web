@@ -79,10 +79,10 @@
             ]"
           >
             <!-- Jacket Thumbnail (38px) -->
-            <div
-              class="size-[38px] flex-none rounded-[10px] bg-cover bg-center shadow-sm border border-line overflow-hidden"
-              :style="{ background: artworkBackground(song.jacket, song.title) }"
-            />
+            <div class="size-[38px] flex-none rounded-[10px] shadow-sm border border-line overflow-hidden" :style="{ background: jacketGradient(song.title) }">
+              <!-- An <img>, because a CSS background of a row that is not on screen is loaded too. -->
+              <img v-if="song.jacket" :src="`${song.jacket}?size=sm`" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+            </div>
 
             <!-- Title & Artist -->
             <div class="min-w-0 flex-1">
@@ -126,7 +126,7 @@
               type="button"
               @click="lightboxBg = artworkBackground(currentBannerJacket, selected.title)"
               class="aspect-video w-full cursor-zoom-in rounded-2xl bg-cover bg-center shadow-lg border border-line hover:brightness-105 transition-all overflow-hidden"
-              :style="{ background: artworkBackground(currentBannerJacket, selected.title) }"
+              :style="{ background: artworkBackground(withSize(currentBannerJacket, 'md'), selected.title) }"
               title="Click to view full artwork"
             />
             <!-- If diff jacket preview is active, show badge indicator with reset button -->
@@ -375,7 +375,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { artworkBackground } from '~/utils/jacket';
+import { artworkBackground, jacketGradient, withSize } from '~/utils/jacket';
 import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 
 definePageMeta({

@@ -5,7 +5,7 @@
     <header class="flex flex-col gap-5 sm:flex-row">
       <div class="relative h-40 w-40 shrink-0 overflow-hidden rounded-md sm:h-52 sm:w-52" :style="{ background: jacketGradient(song.slug) }">
         <img
-          :src="`/api/jacket/${song.slug}`"
+          :src="`/api/jacket/${song.slug}?size=md`"
           alt=""
           class="absolute inset-0 h-full w-full object-cover"
           @error="(e: Event) => ((e.target as HTMLElement).style.display = 'none')"

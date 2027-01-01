@@ -12,6 +12,11 @@ export function jacketGradient(seed: string): string {
     return `linear-gradient(${hash % 360}deg, ${PALETTE[a]}, ${PALETTE[b]})`;
 }
 
+/** Ask the server for a small copy: `sm` for list rows, `md` for cards, `lg` for banners. */
+export function withSize(url: string | null | undefined, size: 'sm' | 'md' | 'lg'): string {
+    return url ? `${url}${url.includes('?') ? '&' : '?'}size=${size}` : '';
+}
+
 export function artworkBackground(url: string | null | undefined, seed: string): string {
     const trimmed = (url || '').trim();
     if (trimmed) {

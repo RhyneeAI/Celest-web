@@ -68,7 +68,8 @@
           </span>
           <span class="flex min-w-0 items-center gap-3">
             <img
-              :src="p.characterAvatar || '/storage/characters/0_icon.png'"
+              :src="`${p.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
+              loading="lazy"
               alt=""
               class="h-9 w-9 shrink-0 rounded-md bg-card-alt object-cover"
               @error="onImgFallback($event)"
@@ -153,7 +154,7 @@
                 <div class="h-9 w-9 rotate-45 overflow-hidden rounded-lg bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
                   <div class="relative h-full w-full overflow-hidden rounded-md bg-slate-900">
                     <img
-                      :src="activityPlayer.characterAvatar || '/storage/characters/0_icon.png'"
+                      :src="`${activityPlayer.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
                       :alt="activityPlayer.name"
                       class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover select-none"
                     />

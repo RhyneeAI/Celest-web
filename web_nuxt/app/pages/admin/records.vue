@@ -4,7 +4,7 @@
     <!-- Top Cathedral Atmosphere Banner (Arcaea base_conflict.jpg) -->
     <div class="relative h-64 sm:h-72 w-full overflow-hidden">
       <img
-        :src="'/storage/backgrounds/base_conflict.jpg'"
+        :src="'/storage/backgrounds/base_conflict.jpg?size=lg'"
         alt="Arcaea Conflict Cathedral"
         class="h-full w-full object-cover object-top filter brightness-90 opacity-75"
         @error="onBgError"
@@ -57,7 +57,7 @@
           <div class="h-11 w-11 rotate-45 overflow-hidden rounded-xl bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
             <div class="relative h-full w-full overflow-hidden rounded-lg bg-slate-900">
               <img
-                :src="selectedPlayer?.characterAvatar || '/storage/characters/0_icon.png'"
+                :src="`${selectedPlayer?.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
                 alt="Avatar"
                 class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
                 @error="onAvatarError"
@@ -128,7 +128,7 @@
               >
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="h-8 w-8 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-line">
-                    <img :src="p.characterAvatar" class="h-full w-full object-cover" @error="onAvatarError" />
+                    <img :src="`${p.characterAvatar}?size=sm`" class="h-full w-full object-cover" @error="onAvatarError" />
                   </div>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-text group-hover:text-text truncate transition">

@@ -141,7 +141,7 @@ export default defineEventHandler(async (event) => {
             recalculatedRating: Number(recalculatedRating.toFixed(3)),
             playedAt: r.time_played,
             dateObtained: formatDate(r.time_played),
-            jacketUrl: `/api/jacket/${r.song_id}?diff=${r.difficulty}`,
+            jacketUrl: `/api/jacket/${r.song_id}?diff=${r.difficulty}&size=md`,
             shinyPerfectCount: r.shiny_perfect_count ?? 0,
             perfectCount: r.perfect_count ?? 0,
             nearCount: r.near_count ?? 0,

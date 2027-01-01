@@ -4,7 +4,7 @@
     <!-- Top Cathedral Atmosphere Banner (Arcaea base_conflict.jpg) -->
     <div class="relative h-64 sm:h-72 w-full overflow-hidden">
       <img
-        :src="'/storage/backgrounds/base_conflict.jpg'"
+        :src="'/storage/backgrounds/base_conflict.jpg?size=lg'"
         alt="Arcaea Conflict Cathedral"
         class="h-full w-full object-cover object-top filter brightness-90 opacity-75"
         @error="onBgError"
@@ -141,7 +141,7 @@
               <div class="h-16 w-16 rotate-45 overflow-hidden rounded-2xl bg-card-alt   p-1 shadow-xl border-2 border-white/20">
                 <div class="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
                   <img
-                    :src="featuredPlayer.characterAvatar"
+                    :src="`${featuredPlayer.characterAvatar}?size=sm`"
                     :alt="featuredPlayer.name"
                     class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
                     @error="onAvatarError"
@@ -214,7 +214,8 @@
               >
                 <div class="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
                   <img
-                    :src="entry.characterAvatar"
+                    :src="`${entry.characterAvatar}?size=sm`"
+                    loading="lazy"
                     :alt="entry.name"
                     class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
                     @error="onAvatarError"

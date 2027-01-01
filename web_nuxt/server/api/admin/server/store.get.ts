@@ -76,15 +76,15 @@ export default defineEventHandler(async () => {
     const CUSTOM_PACK_METAS: Record<string, { title: string; image: string }> = {
         yue: {
             title: "Yue's Collection",
-            image: '/storage/packs/yue.png',
+            image: '/storage/packs/yue.png?size=md',
         },
         kurumi: {
             title: 'Kurumi',
-            image: '/storage/packs/kurumi.png',
+            image: '/storage/packs/kurumi.png?size=md',
         },
         wanderlust: {
             title: 'Wanderlust Eternal',
-            image: '/storage/packs/wanderlust.png',
+            image: '/storage/packs/wanderlust.png?size=md',
         },
     };
 
@@ -173,12 +173,12 @@ export default defineEventHandler(async () => {
             const sMeta = songMap.get(sid);
             displayTitle = sMeta ? sMeta.title : p.purchase_name;
             artist = sMeta?.artist;
-            jacketUrl = `/api/jacket/${sid}`;
+            jacketUrl = `/api/jacket/${sid}?size=md`;
         } else if (category === 'pack') {
             const customMeta = CUSTOM_PACK_METAS[p.purchase_name.toLowerCase()];
             displayTitle = customMeta?.title || packMap.get(p.purchase_name) || p.purchase_name;
             artist = 'Arcaea Custom Pack';
-            jacketUrl = customMeta?.image || `/storage/packs/${p.purchase_name}.png`;
+            jacketUrl = customMeta?.image || `/storage/packs/${p.purchase_name}.png?size=md`;
             packSongs = packSongsMap.get(p.purchase_name.toLowerCase()) || [];
         }
 

@@ -1,14 +1,7 @@
-import { defineEventHandler, getRouterParam, createError, setHeader, getQuery, handleCacheHeaders, type H3Event } from 'h3';
+import { defineEventHandler, getRouterParam, createError, setHeader, getQuery } from 'h3';
 import fs from 'fs';
 import path from 'path';
-
-/** Sends a file from disk, answering 304 when the browser already has this version. */
-function sendImage(event: H3Event, full: string) {
-    const { mtime, mtimeMs, size } = fs.statSync(full);
-    setHeader(event, 'Content-Type', path.extname(full).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg');
-    if (handleCacheHeaders(event, { maxAge: 86400, modifiedTime: mtime, etag: `"${size}-${mtimeMs}"` })) return;
-    return fs.readFileSync(full);
-}
+import { sendImage } from '../../utils/image.ts';
 
 function firstExisting(dirs: string[], files: string[]): string | null {
     for (const dir of dirs) {
@@ -76,6 +69,8 @@ export default defineEventHandler((event) => {
     ];
 
     const storageDirs = [
+        // The volume that docker-compose mounts in production.
+        path.resolve(process.cwd(), 'storage/jackets'),
         path.resolve(process.cwd(), 'public/storage/jackets'),
         path.resolve(process.cwd(), 'web_nuxt/public/storage/jackets'),
         path.resolve(process.cwd(), '../web/storage/app/public/jackets'),
@@ -85,21 +80,17 @@ export default defineEventHandler((event) => {
         path.resolve(process.cwd(), 'server/database/data/jackets'),
     ];
 
-    // Lists render jackets at 40-72px, so they ask for the 256px copy the song folders ship with.
-    const small = query.size === 'sm';
     const hasDiff = rc !== null && code !== null;
 
     const found =
         // 1. Difficulty-specific override jackets first
-        (hasDiff && small && firstExisting(songDirs, [`${rc}_256.jpg`, `1080_${rc}_256.jpg`])) ||
         (hasDiff && firstExisting(songDirs, [`1080_${rc}.jpg`, `${rc}.jpg`, `1080_${rc}.png`, `${rc}.png`, `${rc}_256.jpg`, `1080_${rc}_256.jpg`])) ||
         (hasDiff && firstExisting(storageDirs, [`${songId}_${code}.jpg`, `${songId}_${code}.png`, `${songId}_${rc}.jpg`, `${songId}_${rc}.png`, `${songId}_${code}_256.jpg`])) ||
         // 2. Base jacket
-        (small && (firstExisting(storageDirs, [`${songId}_256.jpg`]) || firstExisting(songDirs, ['base_256.jpg', '1080_base_256.jpg']))) ||
         firstExisting(storageDirs, [`${songId}.jpg`, `${songId}.png`, `${songId}_256.jpg`]) ||
         firstExisting(songDirs, ['1080_base.jpg', 'base.jpg', 'base.png', 'base_256.jpg', '1080_base_256.jpg']);
 
-    if (found) return sendImage(event, found);
+    if (found) return sendImage(event, found, query.size);
 
     // 3. Default SVG fallback placeholder if no jacket found
     setHeader(event, 'Content-Type', 'image/svg+xml');

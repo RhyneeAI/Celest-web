@@ -93,6 +93,9 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
 - Yang masih dibaca dari disk (`server/utils/server-paths.ts`, mount read-only di produksi) hanya berkas lagu:
   jacket, `base.ogg` (durasi), paket unduhan, dan nama pack. Path dicari relatif ke cwd, jadi `web_nuxt` bisa
   dijalankan dari root repo maupun dari `web_nuxt/`.
+- Gambar di daftar **wajib** versi kecil: tambahkan `?size=sm` (baris/avatar), `md` (kartu), atau `lg` (banner) ke
+  `/api/jacket/...` dan `/storage/...` (`server/utils/image.ts`, WebP dibuat sekali lalu disimpan di
+  `data/celestl-thumbs`). Pakai `<img loading="lazy">`, bukan CSS background: background dimuat walau di luar layar.
 - Halaman admin yang memuat data dari server game menaruh `<AdminLoadError :errors="[error]" />`. Jangan menelan
   error jadi daftar kosong.
 - Env: `ARCAEA_API_TOKEN` (**wajib**, juga untuk membaca; sama dengan `API_TOKEN` di `config.py` server),

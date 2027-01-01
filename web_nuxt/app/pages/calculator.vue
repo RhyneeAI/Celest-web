@@ -5,7 +5,7 @@
 
       <div v-if="player" class="flex items-center gap-3 text-sm">
         <img
-          :src="player.characterAvatar || '/storage/characters/0_icon.png'"
+          :src="`${player.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
           alt=""
           class="h-8 w-8 rounded-md bg-card-alt object-cover"
           @error="(e: Event) => ((e.target as HTMLImageElement).style.visibility = 'hidden')"

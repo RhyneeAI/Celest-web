@@ -172,7 +172,7 @@
 
           <!-- Character Portrait Art -->
           <img
-            :src="getCardPortrait(c)"
+            :src="`${getCardPortrait(c)}?size=md`"
             :alt="c.displayName"
             class="absolute inset-0 size-full object-contain object-top drop-shadow-[0_12px_24px_rgba(0,0,0,0.8)] transition-transform duration-500  select-none"
             loading="lazy"
@@ -864,7 +864,7 @@ function getCardPortrait(c: AdminCharacterItem): string {
 function onPortraitError(e: Event, char: AdminCharacterItem) {
   const target = e.target as HTMLImageElement;
   // If portrait fails to load, fallback to icon
-  if (!target.src.endsWith('_icon.png')) {
+  if (!target.src.includes('_icon.png')) {
     target.src = char.iconNormal;
   }
 }

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { defineEventHandler, getRouterParam, createError, setHeader, sendStream } from 'h3';
+import { defineEventHandler, getQuery, getRouterParam, createError, setHeader, sendStream } from 'h3';
+import { isResizable, sendImage } from '../../utils/image.ts';
 
 const MIME_MAP: Record<string, string> = {
     '.png': 'image/png',
@@ -44,6 +45,8 @@ export default defineEventHandler((event) => {
     if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
         throw createError({ statusCode: 404, statusMessage: 'Not found' });
     }
+
+    if (isResizable(target)) return sendImage(event, target, getQuery(event).size);
 
     const ext = path.extname(target).toLowerCase();
     setHeader(event, 'Content-Type', MIME_MAP[ext] || 'application/octet-stream');
