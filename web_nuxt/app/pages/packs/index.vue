@@ -1,7 +1,5 @@
 <template>
   <div class="space-y-8">
-    <h1 class="text-xl font-semibold">Packs</h1>
-
     <section v-for="(packs, name) in data?.sections ?? {}" :key="name" class="grid gap-2 sm:grid-cols-[11rem_1fr] sm:gap-6">
       <h2 class="text-sm font-semibold text-muted">{{ name }}</h2>
       <ul class="divide-y divide-line border-y border-line">

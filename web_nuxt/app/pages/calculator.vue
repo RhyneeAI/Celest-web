@@ -3,29 +3,11 @@
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-xl font-semibold">Rating calculator</h1>
 
-      <div v-if="player" class="flex items-center gap-3 text-sm">
-        <img
-          :src="`${player.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
-          alt=""
-          class="h-8 w-8 rounded-md bg-card-alt object-cover"
-          @error="(e: Event) => ((e.target as HTMLImageElement).style.visibility = 'hidden')"
-        />
+      <NuxtLink v-if="player" to="/account" class="flex items-center gap-3 text-sm hover:underline">
+        <PlayerAvatar :name="player.name" class="h-8 w-8 rounded-md" />
         <span class="font-semibold">{{ player.name }}</span>
-        <span class="tabular-nums text-muted">PTT {{ player.ratingPttFormatted }}</span>
-        <button type="button" class="text-muted underline underline-offset-4 hover:text-text" @click="disconnectPlayer">Disconnect</button>
-      </div>
-      <form v-else class="flex gap-2 text-[13px]" @submit.prevent="connectPlayer">
-        <input
-          v-model="loginUsername"
-          type="text"
-          placeholder="Celest player name or code"
-          aria-label="Celest player name or user code"
-          class="w-56 rounded-lg bg-card px-3 py-1.5 placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
-        />
-        <button type="submit" :disabled="connecting || !loginUsername.trim()" class="rounded-lg border border-line px-3 py-1.5 hover:bg-card disabled:opacity-40">
-          {{ connecting ? 'Checking…' : 'Connect' }}
-        </button>
-      </form>
+        <span class="tabular-nums text-muted">PTT {{ player.ratingPtt.toFixed(3) }}</span>
+      </NuxtLink>
     </header>
 
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -189,53 +171,12 @@ import { playRating, modifier, isClear, grade, formatScore, CLEAR_BONUS, type La
 import { jacketGradient } from '~/utils/jacket';
 import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 
-interface PlayerData {
-  userId: number;
-  name: string;
-  userCode: string;
-  ratingPtt: number;
-  ratingPttFormatted: string;
-  characterId: number;
-  characterAvatar: string;
-}
-
 const route = useRoute();
 
-// 1. Celest Server Player Session
-const { data: playerData, refresh: refreshPlayer } = await useFetch<{ player: PlayerData | null }>('/api/celest/player');
-const player = computed(() => playerData.value?.player || null);
+const { data: me } = await useFetch<{ player: { name: string; ratingPtt: number } | null }>('/api/account/me');
+const player = computed(() => me.value?.player ?? null);
 
-const loginUsername = ref('');
-const connecting = ref(false);
-
-async function connectPlayer() {
-  const name = loginUsername.value.trim();
-  if (!name) return;
-  connecting.value = true;
-  try {
-    const res = await $fetch<{ success: boolean; player: PlayerData }>('/api/celest/player', {
-      method: 'POST',
-      body: { username: name },
-    });
-    if (res.success) {
-      await refreshPlayer();
-      loginUsername.value = '';
-    }
-  } catch (err: any) {
-    alert(err?.data?.statusMessage || err?.message || 'Player not found on Celest Server.');
-  } finally {
-    connecting.value = false;
-  }
-}
-
-async function disconnectPlayer() {
-  try {
-    await $fetch('/api/celest/logout', { method: 'POST' });
-    await refreshPlayer();
-  } catch {}
-}
-
-// 2. Songs Data (Official + Celest Custom Songs)
+// Songs data (Official + Celest Custom Songs)
 // `transform` also shrinks what gets embedded in the server-rendered page.
 const { data: officialData } = await useFetch('/api/songs', {
   key: 'calculator-official',

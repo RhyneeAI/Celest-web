@@ -4,7 +4,6 @@ import {
     getCharacterSkillInfo,
     getCharacterTypeInfo,
     getCharacterMeta,
-    getCharacterPortraits,
     formatCharacterDisplayName,
     type CharacterSkillInfo,
     type CharacterTypeInfo,
@@ -38,14 +37,6 @@ export interface AdminCharacterItem {
         prog30: number;
         overdrive30: number;
     };
-    portraitNormal: string;
-    portraitUncapped: string;
-    hasUncappedPortrait: boolean;
-    portraitAlt: string;
-    hasAltPortrait: boolean;
-    iconNormal: string;
-    iconUncapped: string;
-    hasUncappedIcon: boolean;
 }
 
 export default defineEventHandler(async () => {
@@ -56,7 +47,6 @@ export default defineEventHandler(async () => {
         const rawName = r.name || `Partner ${id}`;
         const displayName = formatCharacterDisplayName(rawName, id);
         const meta = getCharacterMeta(id);
-        const portraits = getCharacterPortraits(id);
         const charType = Number(r.char_type ?? 0);
         const charTypeInfo = getCharacterTypeInfo(charType);
         const skillInfo = getCharacterSkillInfo(r.skill_id || '');
@@ -89,7 +79,6 @@ export default defineEventHandler(async () => {
                 prog30: Number(r.prog30 ?? 0),
                 overdrive30: Number(r.overdrive30 ?? 0),
             },
-            ...portraits,
         };
     });
 

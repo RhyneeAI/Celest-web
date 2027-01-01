@@ -1,19 +1,7 @@
 <template>
   <div class="relative min-h-[90vh] bg-bg text-text font-sans antialiased rounded-3xl overflow-hidden shadow-2xl border border-line">
     <AdminLoadError :errors="[error]" />
-    <!-- Top Cathedral Atmosphere Banner (Arcaea base_conflict.jpg) -->
-    <div class="relative h-64 sm:h-72 w-full overflow-hidden">
-      <img
-        :src="'/storage/backgrounds/base_conflict.jpg?size=lg'"
-        alt="Arcaea Conflict Cathedral"
-        class="h-full w-full object-cover object-top filter brightness-90 opacity-75"
-        @error="onBgError"
-      />
-      <!-- Gradient overlay fading smoothly into dark body -->
-      <div class="absolute inset-0 bg-card-alt   "></div>
-      <!-- Top Vignette -->
-      <div class="absolute inset-x-0 top-0 h-24 bg-card-alt  "></div>
-    </div>
+    <div class="h-64 sm:h-72 w-full bg-card-alt"></div>
 
     <!-- Main Content Container (Arcaea Center Canvas) -->
     <div class="relative -mt-44 sm:-mt-48 mx-auto w-full max-w-[620px] px-4 pb-16 space-y-6">
@@ -56,12 +44,7 @@
           <!-- Active Player Avatar Diamond -->
           <div class="h-11 w-11 rotate-45 overflow-hidden rounded-xl bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
             <div class="relative h-full w-full overflow-hidden rounded-lg bg-slate-900">
-              <img
-                :src="`${selectedPlayer?.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
-                alt="Avatar"
-                class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
-                @error="onAvatarError"
-              />
+              <PlayerAvatar :name="selectedPlayer?.name || ''" class="absolute inset-0 -rotate-45 scale-150" />
             </div>
           </div>
 
@@ -128,7 +111,7 @@
               >
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="h-8 w-8 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-line">
-                    <img :src="`${p.characterAvatar}?size=sm`" class="h-full w-full object-cover" @error="onAvatarError" />
+                    <PlayerAvatar :name="p.name" class="h-full w-full" />
                   </div>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-text group-hover:text-text truncate transition">
@@ -702,16 +685,6 @@ watch([search, selectedDiff, sortMode, activeUserId], () => {
 });
 
 function onJacketError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/favicon.svg';
-}
-
-function onAvatarError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/storage/characters/0_icon.png';
-}
-
-function onBgError(e: Event) {
   const target = e.target as HTMLImageElement;
   target.style.display = 'none';
 }

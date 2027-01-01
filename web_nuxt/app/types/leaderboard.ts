@@ -6,7 +6,6 @@ export interface LeaderboardEntry {
     name: string;
     userCode: string;
     characterId: number;
-    characterAvatar: string;
     ratingPtt: number;
     totalScore: number;
     totalScoreFormatted: string;
@@ -47,7 +46,6 @@ export interface PlayerProfile {
     name: string;
     userCode: string;
     characterId: number;
-    characterAvatar: string;
     ratingPtt: number;
     totalScores: number;
     b50Average?: number;

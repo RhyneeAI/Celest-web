@@ -1,6 +1,6 @@
-import { defineEventHandler, readBody, setCookie, createError, getRequestHeader, getRequestProtocol } from 'h3';
+import { defineEventHandler, readBody, setCookie, createError, getRequestProtocol } from 'h3';
 import { isTotpConfigured, verifyTotpCode, createAdminSessionToken } from '../../../utils/totp.ts';
-import { isLoginBlocked, recordLoginFailure, clearLoginFailures } from '../../../utils/login-throttle.ts';
+import { adminLogins, clientIp } from '../../../utils/login-throttle.ts';
 
 export default defineEventHandler(async (event) => {
     if (!isTotpConfigured()) {
@@ -10,11 +10,8 @@ export default defineEventHandler(async (event) => {
         });
     }
 
-    // The last entry is the one our own proxy appended; earlier ones are the client's claim.
-    const ip = getRequestHeader(event, 'x-forwarded-for')?.split(',').pop()?.trim()
-        || event.node.req.socket.remoteAddress
-        || 'unknown';
-    if (isLoginBlocked(ip)) {
+    const ip = clientIp(event);
+    if (adminLogins.isBlocked(ip)) {
         throw createError({
             statusCode: 429,
             statusMessage: 'Too many failed codes. Try again later.',
@@ -33,14 +30,14 @@ export default defineEventHandler(async (event) => {
 
     const isValid = verifyTotpCode(code);
     if (!isValid) {
-        recordLoginFailure(ip);
+        adminLogins.recordFailure(ip);
         throw createError({
             statusCode: 401,
             statusMessage: 'That code is not valid right now.',
         });
     }
 
-    clearLoginFailures(ip);
+    adminLogins.clear(ip);
     const sessionToken = createAdminSessionToken();
     setCookie(event, 'celestl_admin_session', sessionToken, {
         httpOnly: true,

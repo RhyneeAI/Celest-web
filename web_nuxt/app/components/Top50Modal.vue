@@ -15,7 +15,7 @@
               </span>
             </h2>
             <p class="text-[10px] text-[#9a99a8]">
-              Arcaea Portrait B50 Poster &bull; Official lowiro Aesthetic
+              Portrait poster
             </p>
           </div>
         </div>
@@ -117,7 +117,7 @@
             height: isExporting ? `${canvasHeight}px` : `${canvasHeight * previewScale}px`,
           }"
         >
-          <!-- 1445px Authentic lowiro Portrait Canvas -->
+          <!-- 1445px portrait canvas -->
           <div
             ref="exportCanvasRef"
             id="b50-export-canvas"
@@ -128,15 +128,7 @@
               transform: isExporting ? 'none' : `scale(${previewScale})`,
             }"
           >
-            <!-- Background Layer: Desaturated Key-art with Vignette -->
             <div class="bg-layer">
-              <img
-                :src="'/storage/backgrounds/base_light.jpg'"
-                alt="Arcaea Atmosphere Wallpaper"
-                class="bg-img"
-                crossorigin="anonymous"
-                @error="onBgError"
-              />
               <div class="bg-overlay"></div>
               <div class="bg-vignette"></div>
             </div>
@@ -157,16 +149,7 @@
 
             <!-- HEADER SECTION (~270px) -->
             <div class="header">
-              <!-- Top Left Arcaea Wordmark / Official Logo -->
-              <div class="logo-wrap">
-                <img
-                  src="/img/arcaea_logo.png"
-                  alt="ARCAEA"
-                  class="arcaea-logo"
-                  crossorigin="anonymous"
-                  @error="onLogoError"
-                />
-              </div>
+              <div class="wordmark">CELEST</div>
 
               <!-- Thin Gold/Cream Lines extending across header -->
               <svg class="gold-lines" viewBox="0 0 1445 270">
@@ -188,13 +171,7 @@
                   <!-- Diamond Character Avatar at right end of plate -->
                   <div class="avatar-diamond-frame">
                     <div class="avatar-diamond-inner">
-                      <img
-                        :src="player?.characterAvatar || '/storage/characters/0_icon.png'"
-                        alt="Avatar"
-                        class="avatar-img"
-                        crossorigin="anonymous"
-                        @error="onAvatarError"
-                      />
+                      <PlayerAvatar :name="player?.name || ''" class="avatar-img" />
                     </div>
                   </div>
                 </div>
@@ -303,7 +280,7 @@
 
             <!-- FOOTER (~100px) -->
             <div class="footer">
-              <div class="footer-left">Celest Arcaea Server &bull; Arcaea by lowiro</div>
+              <div class="footer-left">Celest server &bull; unofficial, not affiliated with lowiro</div>
               <div class="footer-center">
                 {{ displayedCards.length }} Records &bull; Modern B50 (+0.2 Clear)
               </div>
@@ -506,23 +483,7 @@ function getLampLetter(lamp: string): string {
 }
 
 function onJacketError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/storage/characters/0_icon.png';
-}
-
-function onAvatarError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/storage/characters/0_icon.png';
-}
-
-function onBgError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/storage/backgrounds/base_conflict.jpg';
-}
-
-function onLogoError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.style.display = 'none';
+  (e.target as HTMLImageElement).style.visibility = 'hidden';
 }
 
 async function renderPng(): Promise<string | null> {
@@ -541,7 +502,7 @@ async function renderPng(): Promise<string | null> {
     });
     return dataUrl;
   } catch (err) {
-    console.error('Failed to render lowiro B50 image:', err);
+    console.error('Failed to render the B50 image:', err);
     return null;
   } finally {
     isExporting.value = false;
@@ -555,7 +516,7 @@ async function downloadImage() {
   const link = document.createElement('a');
   const safeName = (props.player?.name || 'Player').replace(/[^a-zA-Z0-9_-]/g, '_');
   const suffix = viewMode.value === 'all' ? 'B50' : (viewMode.value === 'top25' ? 'Top25' : 'Next25');
-  link.download = `Arcaea_${suffix}_${safeName}_${currentDate.value.replace(/\//g, '')}.png`;
+  link.download = `Celest_${suffix}_${safeName}_${currentDate.value.replace(/\//g, '')}.png`;
   link.href = dataUrl;
   link.click();
 }
@@ -582,7 +543,7 @@ async function copyImage() {
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
-/* 1445px Standard lowiro Canvas */
+/* 1445px canvas */
 #b50-export-canvas {
   font-family: 'Exo 2', -apple-system, BlinkMacSystemFont, sans-serif;
   overflow: hidden;
@@ -597,18 +558,11 @@ async function copyImage() {
   z-index: 0;
   overflow: hidden;
 }
-.bg-img {
-  width: calc(100% + 40px);
-  height: calc(100% + 40px);
-  object-fit: cover;
-  object-position: center top;
-  filter: blur(28px) saturate(0.35) brightness(1.22) contrast(0.88);
-  transform: scale(1.05);
-}
 .bg-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 8%, rgba(246, 248, 244, 0.85) 0%, rgba(220, 228, 228, 0.75) 30%, rgba(140, 155, 168, 0.7) 65%, rgba(45, 48, 62, 0.85) 100%);
+  background-color: #73808b;
+  background-image: radial-gradient(ellipse at 50% 8%, rgba(246, 248, 244, 0.85) 0%, rgba(220, 228, 228, 0.75) 30%, rgba(140, 155, 168, 0.7) 65%, rgba(45, 48, 62, 0.85) 100%);
 }
 .bg-vignette {
   position: absolute;
@@ -679,17 +633,17 @@ async function copyImage() {
   width: 100%;
 }
 
-/* Top Left Arcaea Logo */
-.logo-wrap {
+.wordmark {
   position: absolute;
-  top: 36px;
+  top: 42px;
   left: 65px;
   z-index: 12;
-}
-.arcaea-logo {
-  width: 270px;
-  height: auto;
-  filter: drop-shadow(0 2px 5px rgba(0,0,0,0.45));
+  color: #ffffff;
+  font-size: 44px;
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 
 /* Thin Gold/Cream Lines */
@@ -783,7 +737,7 @@ async function copyImage() {
   inset: -25%;
   width: 150%;
   height: 150%;
-  object-fit: cover;
+  font-size: 32px;
   transform: rotate(-45deg);
 }
 

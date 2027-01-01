@@ -12,8 +12,8 @@ export function jacketGradient(seed: string): string {
     return `linear-gradient(${hash % 360}deg, ${PALETTE[a]}, ${PALETTE[b]})`;
 }
 
-/** Ask the server for a small copy: `sm` for list rows, `md` for cards, `lg` for banners. */
-export function withSize(url: string | null | undefined, size: 'sm' | 'md' | 'lg'): string {
+/** Ask the server for a small copy: `sm` for list rows, `md` for cards. */
+export function withSize(url: string | null | undefined, size: 'sm' | 'md'): string {
     return url ? `${url}${url.includes('?') ? '&' : '?'}size=${size}` : '';
 }
 

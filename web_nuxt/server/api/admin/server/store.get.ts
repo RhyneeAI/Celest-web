@@ -73,18 +73,15 @@ export default defineEventHandler(async () => {
     }
 
     // 4. Custom packs metadata mapping
-    const CUSTOM_PACK_METAS: Record<string, { title: string; image: string }> = {
+    const CUSTOM_PACK_METAS: Record<string, { title: string }> = {
         yue: {
             title: "Yue's Collection",
-            image: '/storage/packs/yue.png?size=md',
         },
         kurumi: {
             title: 'Kurumi',
-            image: '/storage/packs/kurumi.png?size=md',
         },
         wanderlust: {
             title: 'Wanderlust Eternal',
-            image: '/storage/packs/wanderlust.png?size=md',
         },
     };
 
@@ -178,7 +175,6 @@ export default defineEventHandler(async () => {
             const customMeta = CUSTOM_PACK_METAS[p.purchase_name.toLowerCase()];
             displayTitle = customMeta?.title || packMap.get(p.purchase_name) || p.purchase_name;
             artist = 'Arcaea Custom Pack';
-            jacketUrl = customMeta?.image || `/storage/packs/${p.purchase_name}.png?size=md`;
             packSongs = packSongsMap.get(p.purchase_name.toLowerCase()) || [];
         }
 

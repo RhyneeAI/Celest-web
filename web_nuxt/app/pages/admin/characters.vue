@@ -11,7 +11,7 @@
           </span>
         </h1>
         <p class="text-xs sm:text-[13px] text-muted mt-1">
-          High-resolution partner portraits, skill mechanics, stat progression curves (Frag, Step, Overdrive), and live user equip assignments.
+          Skill mechanics, stat progression curves (Frag, Step, Overdrive), and live user equip assignments.
         </p>
       </div>
 
@@ -94,25 +94,6 @@
           </button>
         </div>
 
-        <!-- Master Awakened View Switcher -->
-        <button
-          type="button"
-          @click="toggleGlobalAwakenedView"
-          :class="[
-            'px-3 py-1.5 text-xs font-bold rounded-xl border transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm',
-            globalAwakenedView
-              ? 'bg-card-alt text-text border-lav hover:bg-card-alt'
-              : 'bg-bg text-muted border-line hover:text-white'
-          ]"
-          title="Toggle between Normal and Awakened portrait previews for all partners"
-        >
-          <!-- FontAwesome fa-wand-magic-sparkles -->
-          <svg class="size-3.5 text-text" viewBox="0 0 512 512" fill="currentColor">
-            <path d="M432.8 52.5C419 38.7 396.6 38.7 382.8 52.5L344 91.3l-28.7-28.7c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9L310.1 125l-71.5 71.5c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0L344 158.9l28.7 28.7c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9L377.9 125l38.8-38.8c13.8-13.8 13.8-36.2 0-50zM224 288c-17.7 0-32 14.3-32 32l0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-128c0-17.7-14.3-32-32-32zm-64-64c0-17.7-14.3-32-32-32L32 192c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32zM320 384c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0z"/>
-          </svg>
-          <span>{{ globalAwakenedView ? 'Awakened Art' : 'Normal Art' }}</span>
-        </button>
-
         <!-- Sort Select -->
         <select
           v-model="sortBy"
@@ -146,7 +127,7 @@
       <svg class="h-7 w-7 animate-spin mx-auto text-text mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
       </svg>
-      <span>Loading partner portraits and skill database…</span>
+      <span>Loading partners…</span>
     </div>
 
     <div v-else-if="filteredCharacters.length === 0" class="py-16 text-center text-xs text-muted rounded-2xl bg-card border border-line">
@@ -160,8 +141,8 @@
         :key="c.characterId"
         class="rounded-3xl bg-[#151728]/95 border border-[#1f223f] shadow-2xl p-4 flex flex-col justify-between space-y-4 hover:border-lav  transition-all group"
       >
-        <!-- Hero Portrait Section -->
-        <div class="relative h-64 sm:h-72 w-full overflow-hidden rounded-2xl bg-card-alt    border border-line flex items-center justify-center group-hover:border-line transition-colors">
+        <!-- Banner -->
+        <div class="relative h-32 w-full overflow-hidden rounded-2xl border border-line bg-card-alt">
           <!-- Background Ambient Glow based on charType -->
           <div
             class="absolute inset-0 opacity-20 pointer-events-none blur-2xl"
@@ -170,17 +151,7 @@
             }"
           ></div>
 
-          <!-- Character Portrait Art -->
-          <img
-            :src="`${getCardPortrait(c)}?size=md`"
-            :alt="c.displayName"
-            class="absolute inset-0 size-full object-contain object-top drop-shadow-[0_12px_24px_rgba(0,0,0,0.8)] transition-transform duration-500  select-none"
-            loading="lazy"
-            @error="onPortraitError($event, c)"
-          />
-
-          <!-- Bottom Fade Gradient for text readability -->
-          <div class="absolute inset-x-0 bottom-0 h-28 bg-card-alt    pointer-events-none"></div>
+          <PlayerAvatar :name="c.displayName" class="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-xl text-2xl" />
 
           <!-- Top-Left Badges (ID & Character Type) -->
           <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
@@ -215,44 +186,6 @@
             >
               Lv.{{ c.maxLevel }}
             </span>
-          </div>
-
-          <!-- Bottom Action Buttons inside Portrait (Artwork Lightbox & Normal/Awakened Toggle) -->
-          <div class="absolute bottom-2.5 inset-x-3 flex items-center justify-between z-10">
-            <!-- Normal / Awakened Toggle Button -->
-            <button
-              v-if="c.hasUncappedPortrait"
-              type="button"
-              @click.stop="toggleCharacterPortrait(c.characterId)"
-              class="px-2.5 py-1 rounded-xl text-[10px] font-bold font-mono shadow-lg border cursor-pointer transition-transform  flex items-center gap-1.5 backdrop-blur-md"
-              :class="[
-                isShowingAwakened(c.characterId)
-                  ? 'bg-text text-bg border-lav font-semibold'
-                  : 'bg-bg/85 text-muted border-white/15 hover:text-white'
-              ]"
-              :title="isShowingAwakened(c.characterId) ? 'Click to show Normal Portrait' : 'Click to show Awakened Portrait'"
-            >
-              <!-- FontAwesome fa-wand-magic-sparkles -->
-              <svg class="size-3" viewBox="0 0 512 512" fill="currentColor">
-                <path d="M432.8 52.5C419 38.7 396.6 38.7 382.8 52.5L344 91.3l-28.7-28.7c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9L310.1 125l-71.5 71.5c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0L344 158.9l28.7 28.7c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9L377.9 125l38.8-38.8c13.8-13.8 13.8-36.2 0-50zM224 288c-17.7 0-32 14.3-32 32l0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-128c0-17.7-14.3-32-32-32zm-64-64c0-17.7-14.3-32-32-32L32 192c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32zM320 384c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0z"/>
-              </svg>
-              <span>{{ isShowingAwakened(c.characterId) ? 'AWAKENED' : 'NORMAL' }}</span>
-            </button>
-            <div v-else></div>
-
-            <!-- Full Artwork Lightbox View Button -->
-            <button
-              type="button"
-              @click.stop="openArtworkModal(c)"
-              class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-bg/85 hover:bg-lav text-white border border-white/15 backdrop-blur-md shadow-lg transition-colors cursor-pointer flex items-center gap-1.5"
-              title="View full-resolution uncropped artwork"
-            >
-              <!-- FontAwesome fa-eye -->
-              <svg class="size-3.5 text-text" viewBox="0 0 576 512" fill="currentColor">
-                <path d="M288 80c-65.2 0-118.8 29.6-159.9 67.7C89.6 183.5 63 226 49.4 256c13.6 30 40.2 72.5 78.6 108.3C169.2 402.4 222.8 432 288 432s118.8-29.6 159.9-67.7C486.4 328.5 513 286 526.6 256c-13.6-30-40.2-72.5-78.6-108.3C406.8 109.6 353.2 80 288 80zM95.4 112.6C142.5 68.8 207.2 32 288 32s145.5 36.8 192.6 80.6c46.8 43.5 78.1 95.4 93 131.1c3.3 7.9 3.3 16.7 0 24.6c-14.9 35.7-46.2 87.7-93 131.1C433.5 443.2 368.8 480 288 480s-145.5-36.8-192.6-80.6C48.6 356 17.3 304 2.5 268.3c-3.3-7.9-3.3-16.7 0-24.6C17.3 208 48.6 156 95.4 112.6zM288 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/>
-              </svg>
-              <span>Full Art</span>
-            </button>
           </div>
         </div>
 
@@ -495,11 +428,7 @@
             <div class="relative size-14 shrink-0 flex items-center justify-center">
               <div class="h-10 w-10 rotate-45 overflow-hidden rounded-xl bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
                 <div class="relative h-full w-full overflow-hidden rounded-lg bg-slate-900">
-                  <img
-                    :src="editingCharacter.iconNormal"
-                    :alt="editingCharacter.name"
-                    class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover select-none"
-                  />
+                  <PlayerAvatar :name="editingCharacter.displayName" class="absolute inset-0 -rotate-45 scale-150 text-sm" />
                 </div>
               </div>
             </div>
@@ -694,108 +623,6 @@
         </form>
       </div>
     </div>
-
-    <!-- High-Resolution Artwork Lightbox Modal -->
-    <div
-      v-if="viewingArtwork"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto"
-      @click.self="viewingArtwork = null"
-    >
-      <div class="w-full max-w-4xl rounded-3xl bg-[#131525] border border-[#24274c] p-6 shadow-2xl space-y-4 my-8">
-        <!-- Modal Header -->
-        <div class="flex items-center justify-between border-b border-[#24274c] pb-3">
-          <div>
-            <h3 class="text-lg font-semibold  text-white flex items-center gap-2">
-              <span>{{ viewingArtwork.displayName }}</span>
-              <span class="text-xs font-mono text-muted">#{{ viewingArtwork.characterId }}</span>
-            </h3>
-            <p class="text-xs text-dim font-mono">
-              High-Resolution Partner Portrait
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <!-- Normal / Awakened / Alt Artwork Switcher in Lightbox -->
-            <div class="flex items-center rounded-xl bg-bg p-1 border border-[#24274c]">
-              <button
-                type="button"
-                @click="lightboxVariant = 'normal'"
-                :class="[
-                  'px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer',
-                  lightboxVariant === 'normal' ? 'bg-card text-white shadow-sm' : 'text-dim hover:text-muted'
-                ]"
-              >
-                Normal
-              </button>
-              <button
-                v-if="viewingArtwork.hasUncappedPortrait"
-                type="button"
-                @click="lightboxVariant = 'uncapped'"
-                :class="[
-                  'px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer',
-                  lightboxVariant === 'uncapped' ? 'bg-card-alt text-text shadow-sm' : 'text-dim hover:text-muted'
-                ]"
-              >
-                Awakened
-              </button>
-              <button
-                v-if="viewingArtwork.hasAltPortrait"
-                type="button"
-                @click="lightboxVariant = 'alt'"
-                :class="[
-                  'px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer',
-                  lightboxVariant === 'alt' ? 'bg-amber-500/20 text-amber-300 shadow-sm' : 'text-dim hover:text-muted'
-                ]"
-              >
-                Alt
-              </button>
-            </div>
-
-            <button
-              @click="viewingArtwork = null"
-              class="rounded-xl p-2 text-dim hover:text-white transition-colors cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-
-        <!-- Artwork Display Canvas -->
-        <div class="relative w-full h-[65vh] rounded-2xl bg-card-alt    border border-line flex items-center justify-center overflow-hidden">
-          <img
-            :src="getLightboxImageSrc(viewingArtwork)"
-            :alt="viewingArtwork.displayName"
-            class="size-full object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.9)] select-none"
-          />
-        </div>
-
-        <!-- Modal Footer Summary -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-muted">
-          <div class="flex items-center gap-4">
-            <div>
-              <span class="text-dim">Skill:</span>
-              <span class="text-white font-medium ml-1">{{ viewingArtwork.skillInfo.name }}</span>
-            </div>
-            <div>
-              <span class="text-dim">Max Cap:</span>
-              <span class="text-warn font-mono font-bold ml-1">Lv.{{ viewingArtwork.maxLevel }}</span>
-            </div>
-          </div>
-
-          <a
-            :href="getLightboxImageSrc(viewingArtwork)"
-            target="_blank"
-            class="text-text hover:underline flex items-center gap-1.5 font-semibold"
-          >
-            <span>Open Original Image</span>
-            <!-- FontAwesome fa-arrow-up-right-from-square -->
-            <svg class="size-3 text-text" viewBox="0 0 512 512" fill="currentColor">
-              <path d="M320 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l82.7 0L201.4 265.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L448 109.3l0 82.7c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-17.7-14.3-32-32-32L320 0zM80 32C35.8 32 0 67.8 0 112L0 432c0 44.2 35.8 80 80 80l320 0c44.2 0 80-35.8 80-80l0-112c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 112c0 8.8-7.2 16-16 16L80 448c-8.8 0-16-7.2-16-16L64 112c0-8.8 7.2-16 16-16l112 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L80 32z"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -826,67 +653,6 @@ const filterTabs = [
   { id: 'light' as const, label: 'Light' },
   { id: 'special' as const, label: 'Special' },
 ];
-
-// Per-character preview toggle: characterId -> boolean (true = show awakened)
-const characterAwakenedToggle = reactive<Record<number, boolean>>({});
-
-// Global preview switch
-const globalAwakenedView = ref(false);
-
-function toggleGlobalAwakenedView() {
-  globalAwakenedView.value = !globalAwakenedView.value;
-  if (!charactersData.value?.characters) return;
-  for (const c of charactersData.value.characters) {
-    if (c.hasUncappedPortrait) {
-      characterAwakenedToggle[c.characterId] = globalAwakenedView.value;
-    }
-  }
-}
-
-function isShowingAwakened(characterId: number): boolean {
-  if (typeof characterAwakenedToggle[characterId] === 'boolean') {
-    return characterAwakenedToggle[characterId];
-  }
-  return globalAwakenedView.value;
-}
-
-function toggleCharacterPortrait(characterId: number) {
-  characterAwakenedToggle[characterId] = !isShowingAwakened(characterId);
-}
-
-function getCardPortrait(c: AdminCharacterItem): string {
-  if (isShowingAwakened(c.characterId) && c.hasUncappedPortrait) {
-    return c.portraitUncapped;
-  }
-  return c.portraitNormal;
-}
-
-function onPortraitError(e: Event, char: AdminCharacterItem) {
-  const target = e.target as HTMLImageElement;
-  // If portrait fails to load, fallback to icon
-  if (!target.src.includes('_icon.png')) {
-    target.src = char.iconNormal;
-  }
-}
-
-// Lightbox viewing modal
-const viewingArtwork = ref<AdminCharacterItem | null>(null);
-const lightboxVariant = ref<'normal' | 'uncapped' | 'alt'>('normal');
-
-function openArtworkModal(c: AdminCharacterItem) {
-  viewingArtwork.value = c;
-  lightboxVariant.value = isShowingAwakened(c.characterId) && c.hasUncappedPortrait ? 'uncapped' : 'normal';
-}
-
-function getLightboxImageSrc(c: AdminCharacterItem): string {
-  if (lightboxVariant.value === 'uncapped' && c.hasUncappedPortrait) {
-    return c.portraitUncapped;
-  }
-  if (lightboxVariant.value === 'alt' && c.hasAltPortrait) {
-    return c.portraitAlt;
-  }
-  return c.portraitNormal;
-}
 
 // Quick stats
 const inUseCount = computed(() => {

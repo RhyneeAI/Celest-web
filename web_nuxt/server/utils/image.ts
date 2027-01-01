@@ -8,7 +8,6 @@ import path from 'path';
 const WIDTHS: Record<string, number> = {
     sm: 160, // list rows and avatars
     md: 480, // cards
-    lg: 1280, // page banners
 };
 
 const MIME: Record<string, string> = {
@@ -17,10 +16,6 @@ const MIME: Record<string, string> = {
     '.jpeg': 'image/jpeg',
     '.webp': 'image/webp',
 };
-
-export function isResizable(file: string): boolean {
-    return path.extname(file).toLowerCase() in MIME;
-}
 
 /** `data/` is a volume in production, so the copies survive a deploy. */
 function cacheDir(): string {

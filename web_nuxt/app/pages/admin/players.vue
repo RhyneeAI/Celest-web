@@ -67,13 +67,7 @@
             {{ p.worldRank ?? '–' }}
           </span>
           <span class="flex min-w-0 items-center gap-3">
-            <img
-              :src="`${p.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
-              loading="lazy"
-              alt=""
-              class="h-9 w-9 shrink-0 rounded-md bg-card-alt object-cover"
-              @error="onImgFallback($event)"
-            />
+            <PlayerAvatar :name="p.name" class="h-9 w-9 shrink-0 rounded-md" />
             <span class="min-w-0">
               <span class="flex items-baseline gap-2">
                 <span class="truncate font-semibold">{{ p.name }}</span>
@@ -153,11 +147,7 @@
               <div class="relative size-13 shrink-0 flex items-center justify-center">
                 <div class="h-9 w-9 rotate-45 overflow-hidden rounded-lg bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
                   <div class="relative h-full w-full overflow-hidden rounded-md bg-slate-900">
-                    <img
-                      :src="`${activityPlayer.characterAvatar || '/storage/characters/0_icon.png'}?size=sm`"
-                      :alt="activityPlayer.name"
-                      class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover select-none"
-                    />
+                    <PlayerAvatar :name="activityPlayer.name" class="absolute inset-0 -rotate-45 scale-150 text-sm" />
                   </div>
                 </div>
               </div>
@@ -565,7 +555,6 @@ export interface PlayerItem {
   worldRank: number | null;
   memories: number;
   characterId: number;
-  characterAvatar: string;
   isBanned: boolean;
   isMockAccount: boolean;
   banReason: string | null;
@@ -644,9 +633,6 @@ function getGradeBadgeClass(grade: string): string {
   }
 }
 
-function onImgFallback(e: Event) {
-  (e.target as HTMLImageElement).src = '/storage/characters/0_icon.png';
-}
 
 const filteredPlayers = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();

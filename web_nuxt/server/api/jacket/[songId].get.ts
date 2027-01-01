@@ -1,7 +1,17 @@
-import { defineEventHandler, getRouterParam, createError, setHeader, getQuery } from 'h3';
+import { defineEventHandler, getRouterParam, createError, setHeader, getQuery, sendRedirect } from 'h3';
 import fs from 'fs';
 import path from 'path';
 import { sendImage } from '../../utils/image.ts';
+import { isOfficialSong } from '../../utils/official-songs.ts';
+
+/** Number of files in `public/arts`: the OpenArcaeaArts jacket in different colours. */
+const GENERIC_JACKETS = 12;
+
+function genericJacket(songId: string): string {
+    let hash = 0;
+    for (const char of songId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    return `/arts/jacket-${hash % GENERIC_JACKETS}.webp`;
+}
 
 function firstExisting(dirs: string[], files: string[]): string | null {
     for (const dir of dirs) {
@@ -13,7 +23,7 @@ function firstExisting(dirs: string[], files: string[]): string | null {
     return null;
 }
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
     const rawSongId = getRouterParam(event, 'songId') || '';
     let songId = rawSongId.replace(/\.(jpg|png|webp)$/i, '').trim();
 
@@ -35,29 +45,28 @@ export default defineEventHandler((event) => {
         }
     }
 
-    // Normalize difficulty into numeric ratingClass (0..5) and code string ('pst'..'ins')
+    const sendGeneric = () => {
+        setHeader(event, 'Cache-Control', 'public, max-age=86400');
+        return sendRedirect(event, genericJacket(songId));
+    };
+    if (await isOfficialSong(songId)) return sendGeneric();
+
+    // Normalize difficulty into numeric ratingClass (0..5)
     let rc: number | null = null;
-    let code: string | null = null;
     if (diffParam !== undefined && diffParam !== null && diffParam !== '') {
         const s = String(diffParam).toLowerCase().trim();
         if (s === '0' || s === 'pst' || s === 'past') {
             rc = 0;
-            code = 'pst';
         } else if (s === '1' || s === 'prs' || s === 'present') {
             rc = 1;
-            code = 'prs';
         } else if (s === '2' || s === 'ftr' || s === 'future') {
             rc = 2;
-            code = 'ftr';
         } else if (s === '3' || s === 'byd' || s === 'beyond') {
             rc = 3;
-            code = 'byd';
         } else if (s === '4' || s === 'etr' || s === 'eternal') {
             rc = 4;
-            code = 'etr';
         } else if (s === '5' || s === 'ins' || s === 'special') {
             rc = 5;
-            code = 'ins';
         }
     }
 
@@ -68,42 +77,11 @@ export default defineEventHandler((event) => {
         path.resolve(process.cwd(), 'ArcaeaServerFork/database/songs', `dl_${songId}`),
     ];
 
-    const storageDirs = [
-        // The volume that docker-compose mounts in production.
-        path.resolve(process.cwd(), 'storage/jackets'),
-        path.resolve(process.cwd(), 'public/storage/jackets'),
-        path.resolve(process.cwd(), 'web_nuxt/public/storage/jackets'),
-        path.resolve(process.cwd(), '../web/storage/app/public/jackets'),
-        path.resolve(process.cwd(), 'data/jackets'),
-        path.resolve(process.cwd(), '../data/jackets'),
-        path.resolve(process.cwd(), 'web_nuxt/data/jackets'),
-        path.resolve(process.cwd(), 'server/database/data/jackets'),
-    ];
-
-    const hasDiff = rc !== null && code !== null;
-
     const found =
         // 1. Difficulty-specific override jackets first
-        (hasDiff && firstExisting(songDirs, [`1080_${rc}.jpg`, `${rc}.jpg`, `1080_${rc}.png`, `${rc}.png`, `${rc}_256.jpg`, `1080_${rc}_256.jpg`])) ||
-        (hasDiff && firstExisting(storageDirs, [`${songId}_${code}.jpg`, `${songId}_${code}.png`, `${songId}_${rc}.jpg`, `${songId}_${rc}.png`, `${songId}_${code}_256.jpg`])) ||
+        (rc !== null && firstExisting(songDirs, [`1080_${rc}.jpg`, `${rc}.jpg`, `1080_${rc}.png`, `${rc}.png`, `${rc}_256.jpg`, `1080_${rc}_256.jpg`])) ||
         // 2. Base jacket
-        firstExisting(storageDirs, [`${songId}.jpg`, `${songId}.png`, `${songId}_256.jpg`]) ||
         firstExisting(songDirs, ['1080_base.jpg', 'base.jpg', 'base.png', 'base_256.jpg', '1080_base_256.jpg']);
 
-    if (found) return sendImage(event, found, query.size);
-
-    // 3. Default SVG fallback placeholder if no jacket found
-    setHeader(event, 'Content-Type', 'image/svg+xml');
-    setHeader(event, 'Cache-Control', 'public, max-age=3600');
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-        <defs>
-            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#16133e"/>
-                <stop offset="100%" stop-color="#3f3c68"/>
-            </linearGradient>
-        </defs>
-        <rect width="256" height="256" fill="url(#g)"/>
-        <text x="50%" y="45%" text-anchor="middle" fill="#f768dd" font-family="sans-serif" font-size="13" font-weight="bold">ARCAEA</text>
-        <text x="50%" y="60%" text-anchor="middle" fill="#fffafa" font-family="sans-serif" font-size="11" opacity="0.8">${songId.slice(0, 18)}</text>
-    </svg>`;
+    return found ? sendImage(event, found, query.size) : sendGeneric();
 });

@@ -16,8 +16,7 @@ Git repo sejak Task 1.1 (`main`). **Ada dua aplikasi web, dan yang aktif bukan `
   **Tidak disentuh sejak 2026-10-11.** Anggap dorman/referensi, kecuali pemilik bilang lain.
 - `web_nuxt/` (Nuxt 4 + Nitro + Drizzle + better-sqlite3, Tailwind 3): **aplikasi web yang aktif** sejak
   2026-11-17, satu-satunya yang di-deploy CI (`.github/workflows/deploy-web.yml` → image GHCR → VPS
-  `celest-web`). Katalog resmi/unofficial, kalkulator, admin (TOTP), OCR Best 50, dan halaman pemain
-  private server ("Celest").
+  `celest-web`). Situs publik (Calculator, Songs, Leaderboard, Account) dan admin (TOTP, OCR Best 50).
 - `vision/` **sudah ada** (FastAPI + RapidOCR, port 8001), dipanggil `web_nuxt` lewat `/api/ocr/best50`.
 - `ArcaeaServerFork/` **gitignored di repo ini, tapi repo git sendiri** (`RhyneeAI/Celest-server`). Sebagian
   besar commit terbaru di sini cuma docs/changelog untuk kerja yang sebenarnya terjadi di sana (chart import,
@@ -93,14 +92,25 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
 - Yang masih dibaca dari disk (`server/utils/server-paths.ts`, mount read-only di produksi) hanya berkas lagu:
   jacket, `base.ogg` (durasi), paket unduhan, dan nama pack. Path dicari relatif ke cwd, jadi `web_nuxt` bisa
   dijalankan dari root repo maupun dari `web_nuxt/`.
-- Gambar di daftar **wajib** versi kecil: tambahkan `?size=sm` (baris/avatar), `md` (kartu), atau `lg` (banner) ke
-  `/api/jacket/...` dan `/storage/...` (`server/utils/image.ts`, WebP dibuat sekali lalu disimpan di
-  `data/celestl-thumbs`). Pakai `<img loading="lazy">`, bukan CSS background: background dimuat walau di luar layar.
+- Gambar di daftar **wajib** versi kecil: tambahkan `?size=sm` (baris) atau `md` (kartu) ke `/api/jacket/...`
+  (`server/utils/image.ts`, WebP dibuat sekali lalu disimpan di `data/celestl-thumbs`). Pakai `<img loading="lazy">`, bukan CSS background: background dimuat walau di luar layar.
+- **Aset resmi Arcaea tidak boleh tampil atau bisa diunduh dari situs ini** (keputusan pemilik). `isOfficialSong()`
+  (`server/utils/official-songs.ts`) menentukan lagu resmi: jacket-nya diganti gambar dari `public/arts/`
+  (OpenArcaeaArts, CC BY-NC 4.0, kreditnya ada di footer dan wajib tetap ada), dan paket unduhan serta isi chart-nya
+  404. Pemain digambar dengan inisial (`PlayerAvatar.vue`), bukan potret karakter. Route `/storage/...` sudah dihapus.
+- **Login pemain** memakai nickname + password akun game: `POST /api/account/login` memeriksanya ke
+  `/api/v1/web/players/verify`, lalu menaruh cookie bertanda tangan (`server/utils/player-session.ts`, 7 hari).
+  Password tidak disimpan dan tidak masuk log. Halaman yang butuh login memakai `middleware: 'player'`, dan
+  endpoint-nya harus mengambil id dari sesi, bukan dari request.
+- `/api/leaderboard` publik: jangan kirim user id atau friend code. Akun terkunci dan pemain yang menyembunyikan
+  rating tidak ikut tampil.
+- Preview chart digambar di browser: `app/utils/aff.ts` (parser) dan `app/components/ChartPreview.vue` (canvas, per
+  kolom). Hanya untuk lagu custom. Yang tidak digambar: `noinput`, scenecontrol, kamera, dan kecepatan scroll.
 - Halaman admin yang memuat data dari server game menaruh `<AdminLoadError :errors="[error]" />`. Jangan menelan
   error jadi daftar kosong.
 - Env: `ARCAEA_API_TOKEN` (**wajib**, juga untuk membaca; sama dengan `API_TOKEN` di `config.py` server),
   `ARCAEA_SERVER_URL` (default `https://api.celest.my.id`; di produksi `docker-compose.yml` mengisinya dengan alamat
-  jaringan internal Docker), `SESSION_SECRET` (opsional), `ADMIN_TOTP_SECRET`, `VISION_SERVICE_URL`, `APP_URL`.
+  jaringan internal Docker), `SESSION_SECRET` (opsional, menandatangani cookie admin dan pemain), `ADMIN_TOTP_SECRET`, `VISION_SERVICE_URL`, `APP_URL`.
 - Push ke `main` yang menyentuh `web_nuxt/**` langsung build & deploy ke VPS.
 
 ### `vision/`

@@ -3,6 +3,5 @@ node_modules
 .output
 .env
 .env.*
-public/storage
 *.log
 .DS_Store

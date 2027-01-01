@@ -2,6 +2,7 @@ import path from 'path';
 import { db, schema } from '../../database/index';
 import { eq } from 'drizzle-orm';
 import { getSonglist } from '../../utils/songlist.ts';
+import { isOfficialSong } from '../../utils/official-songs.ts';
 import { getSongPackageLocation, getOggDurationFormatted } from '../../utils/server-paths.ts';
 
 function getDiffCode(rc: number): string {
@@ -24,7 +25,6 @@ export default defineEventHandler(async (event) => {
 
     const officialPkg = getSongPackageLocation(slug, 'official');
     const songDir = officialPkg?.dir || null;
-    const hasServerPackage = Boolean(officialPkg);
 
     const song = db.select({
         id: schema.officialSongs.id,
@@ -67,10 +67,8 @@ export default defineEventHandler(async (event) => {
             song: {
                 ...song,
                 length,
-                hasServerPackage,
+                hasServerPackage: false, // not ours to hand out
                 isOfficial: true,
-                packageSource: officialPkg?.source || null,
-                packagePath: officialPkg?.relativePath || null,
             },
             charts
         };
@@ -90,6 +88,7 @@ export default defineEventHandler(async (event) => {
         const order = ['PST', 'PRS', 'FTR', 'BYD', 'ETR', 'INS'];
         const customCharts = (s.difficulties || []).map((d: any) => ({
             difficulty: getDiffCode(d.ratingClass),
+            ratingClass: d.ratingClass,
             level: `${d.rating}${d.ratingPlus ? '+' : ''}`,
             constant: d.constant ?? d.rating,
             chartDesigner: d.chartDesigner || '-',
@@ -123,10 +122,8 @@ export default defineEventHandler(async (event) => {
             jacketThumbPath: `/api/jacket/${s.id}`,
             packSlug: s.set || 'single',
             packName: s.set ? `Celest • ${s.set}` : 'Celest Custom',
-            hasServerPackage: Boolean(unofficialPkg),
+            hasServerPackage: Boolean(unofficialPkg) && !(await isOfficialSong(s.id)),
             isOfficial: false,
-            packageSource: unofficialPkg?.source || null,
-            packagePath: unofficialPkg?.relativePath || null,
         };
 
         return {

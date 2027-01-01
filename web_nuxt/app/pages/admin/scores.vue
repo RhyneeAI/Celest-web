@@ -1,19 +1,7 @@
 <template>
   <div class="relative min-h-[90vh] bg-bg text-text font-sans antialiased rounded-3xl overflow-hidden shadow-2xl border border-line">
     <AdminLoadError :errors="[error]" />
-    <!-- Top Cathedral Atmosphere Banner (Arcaea base_conflict.jpg) -->
-    <div class="relative h-64 sm:h-72 w-full overflow-hidden">
-      <img
-        :src="'/storage/backgrounds/base_conflict.jpg?size=lg'"
-        alt="Arcaea Conflict Cathedral"
-        class="h-full w-full object-cover object-top filter brightness-90 opacity-75"
-        @error="onBgError"
-      />
-      <!-- Gradient overlay fading smoothly into dark body -->
-      <div class="absolute inset-0 bg-card-alt   "></div>
-      <!-- Top Architectural Vignette -->
-      <div class="absolute inset-x-0 top-0 h-24 bg-card-alt  "></div>
-    </div>
+    <div class="h-64 sm:h-72 w-full bg-card-alt"></div>
 
     <!-- Main Content Container (Arcaea Center Canvas) -->
     <div class="relative -mt-44 sm:-mt-48 mx-auto w-full max-w-[620px] px-4 pb-16 space-y-6">
@@ -140,12 +128,7 @@
             <div class="relative shrink-0 pr-2">
               <div class="h-16 w-16 rotate-45 overflow-hidden rounded-2xl bg-card-alt   p-1 shadow-xl border-2 border-white/20">
                 <div class="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
-                  <img
-                    :src="`${featuredPlayer.characterAvatar}?size=sm`"
-                    :alt="featuredPlayer.name"
-                    class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
-                    @error="onAvatarError"
-                  />
+                  <PlayerAvatar :name="featuredPlayer.name" class="absolute inset-0 -rotate-45 scale-150" />
                 </div>
               </div>
             </div>
@@ -213,13 +196,7 @@
                 ]"
               >
                 <div class="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
-                  <img
-                    :src="`${entry.characterAvatar}?size=sm`"
-                    loading="lazy"
-                    :alt="entry.name"
-                    class="absolute inset-[-25%] h-[150%] w-[150%] max-w-none -rotate-45 object-cover"
-                    @error="onAvatarError"
-                  />
+                  <PlayerAvatar :name="entry.name" class="absolute inset-0 -rotate-45 scale-150" />
                 </div>
               </div>
             </div>
@@ -273,15 +250,7 @@ const { data, pending, error } = await useFetch('/api/admin/server/leaderboard',
 const leaderboard = computed<LeaderboardEntry[]>(() => data.value?.leaderboard || []);
 const featuredPlayer = computed(() => leaderboard.value[0] || null);
 
-function onAvatarError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.src = '/storage/characters/0_icon.png';
-}
 
-function onBgError(e: Event) {
-  const target = e.target as HTMLImageElement;
-  target.style.display = 'none';
-}
 
 // Styling helpers matching Image 1 gold, silver, bronze ribbons in dark theme
 function getRibbonClasses(rank: number) {

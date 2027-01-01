@@ -29,7 +29,6 @@ export interface AdminPlayerItem {
     worldRank: number | null;
     memories: number;
     characterId: number;
-    characterAvatar: string;
     isBanned: boolean;
     isMockAccount: boolean;
     banReason: string | null;
@@ -127,7 +126,6 @@ function mapPlayerRow(r: any, songTitles: Record<string, string>): AdminPlayerIt
         worldRank: null, // assigned after sorting
         memories: r.ticket ?? 0,
         characterId: charId,
-        characterAvatar: `/storage/characters/${charId}_icon.png`,
         isBanned,
         isMockAccount,
         banReason: isBanFlagSet ? String(r.ban_flag) : (r.is_locked ? 'Account locked' : null),

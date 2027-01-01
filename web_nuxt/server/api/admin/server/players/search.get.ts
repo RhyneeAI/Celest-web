@@ -6,7 +6,6 @@ export interface PlayerSearchResult {
     name: string;
     userCode: string;
     characterId: number;
-    characterAvatar: string;
     ratingPtt: number;
     totalScores: number;
 }
@@ -26,7 +25,6 @@ export default defineEventHandler(async (event) => {
             name: u.name || `Player #${u.user_id}`,
             userCode: u.user_code || `00${u.user_id}`,
             characterId: u.character_id ?? 0,
-            characterAvatar: `/storage/characters/${u.character_id ?? 0}_icon.png`,
             ratingPtt: ptt,
             totalScores: Number(u.total_scores) || 0,
         };

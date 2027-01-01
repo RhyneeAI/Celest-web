@@ -1,0 +1,24 @@
+import { db, schema } from '../database/index.ts';
+import { getSonglist } from './songlist.ts';
+
+let known: { ids: Set<string>; until: number } | null = null;
+
+/**
+ * Whether a song comes from Arcaea itself. Its jacket, audio and charts belong to
+ * lowiro and the song's owners, so this site must not hand them out.
+ */
+export async function isOfficialSong(id: string): Promise<boolean> {
+    if (!known || known.until < Date.now()) {
+        const ids = new Set(db.select({ slug: schema.officialSongs.slug }).from(schema.officialSongs).all().map((s) => s.slug));
+        let minutes = 5;
+        try {
+            // Official songs that are newer than the catalog are marked in the songlist.
+            const { songs } = await getSonglist({ allowStale: true });
+            for (const s of songs) if (/lowiro/i.test(s.source_copyright || '')) ids.add(s.id);
+        } catch {
+            minutes = 0.25; // the catalog alone will do until the game server is back
+        }
+        known = { ids, until: Date.now() + minutes * 60_000 };
+    }
+    return known.ids.has(id);
+}

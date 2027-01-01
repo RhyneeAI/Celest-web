@@ -1,10 +1,6 @@
 <template>
   <div class="space-y-4">
     <div class="space-y-2">
-      <div class="flex items-baseline justify-between gap-3">
-        <h1 class="text-xl font-semibold">Celest constant table</h1>
-        <NuxtLink to="/celest" class="text-sm text-muted underline underline-offset-4 hover:text-text">Celest songs</NuxtLink>
-      </div>
       <input
         v-model="search"
         type="search"

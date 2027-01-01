@@ -10,8 +10,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-# Exclude broken host symlink if present during Docker build
-RUN rm -rf public/storage
 
 ENV NODE_OPTIONS="--max-old-space-size=2048"
 RUN npm run build

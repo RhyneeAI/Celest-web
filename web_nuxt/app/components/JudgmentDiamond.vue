@@ -74,35 +74,10 @@
             <feComposite in="SourceGraphic" />
           </filter>
 
-          <linearGradient :id="`facet-grad-${uid}`" y1="0.5" x2="1" y2="0.5" gradientUnits="objectBoundingBox">
-            <stop offset="0" stop-color="#d4145a" stop-opacity="0.2" />
-            <stop offset="1" stop-color="#bf2269" />
-          </linearGradient>
         </defs>
 
-        <g transform="translate(0.5 0.5)">
-          <g>
-            <!-- Main Diamond Body -->
-            <g transform="matrix(1, 0, 0, 1, -0.5, -0.5)" :filter="`url(#shadow-${uid})`">
-              <path
-                d="M1229.109,1461.229h-9.542l-16.086,16.086,16.086,16.086h9.542l16.086-16.086Z"
-                transform="translate(-1202.98 -1460.73)"
-                :fill="mainFill"
-              />
-            </g>
-            <path
-              d="M1338.422,1461.23h0Z"
-              transform="translate(-1316.715 -1461.23)"
-              :fill="`url(#facet-grad-${uid})`"
-            />
-            <!-- Bottom Corner Accent Facet -->
-            <path
-              d="M1206.457,1510.484l6.721-9.536-9.7,9.7,16.086,16.086h9.542l-7.371-3.057Z"
-              transform="translate(-1203.48 -1494.558)"
-              :fill="facetFill"
-            />
-          </g>
-        </g>
+        <polygon points="16.6,0.5 26.1,0.5 42.2,16.6 26.1,32.7 16.6,32.7 0.5,16.6" :fill="mainFill" :filter="`url(#shadow-${uid})`" />
+        <polygon points="0.5,16.6 5.5,11.6 17.5,25.8 26.1,32.7 16.6,32.7" :fill="facetFill" />
 
         <!-- Centered Judgement Count inside SVG at exact diamond geometric center (21.36, 16.59) -->
         <text

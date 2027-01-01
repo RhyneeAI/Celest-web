@@ -111,7 +111,6 @@ export default defineEventHandler(async (event) => {
             email: u.email || '',
             ratingPtt: u.rating_ptt,
             characterId: u.character_id ?? 0,
-            characterAvatar: `/storage/characters/${u.character_id ?? 0}_icon.png`,
             memories: u.ticket ?? 0,
             joinDate: u.join_date ? formatDateTime(Number(u.join_date)) : '—',
             isBanned: Boolean(u.is_locked || (u.ban_flag && String(u.ban_flag) !== '0')),

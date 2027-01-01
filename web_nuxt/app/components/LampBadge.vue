@@ -23,23 +23,8 @@
         </filter>
       </defs>
 
-      <g transform="translate(-263.181 -468.99)">
-        <g transform="translate(263.681 469.49)">
-          <g transform="matrix(1, 0, 0, 1, -0.5, -0.5)" :filter="`url(#filter-${uid})`">
-            <path
-              d="M1225.326,1461.23h-8.134l-13.712,13.712,13.712,13.712h8.134l13.712-13.712Z"
-              transform="translate(-1202.98 -1460.73)"
-              :fill="`url(#grad-${uid})`"
-            />
-          </g>
-          <!-- Corner facet reflection -->
-          <path
-            d="M1206.017,1509.076l5.729-8.129-8.266,8.266,13.712,13.712h8.134l-6.283-2.605Z"
-            transform="translate(-1203.48 -1495.502)"
-            :fill="colors.facet"
-          />
-        </g>
-      </g>
+      <polygon points="14,0.5 22.6,0.5 36,14.2 22.6,27.9 14,27.9 0.5,14.2" :fill="`url(#grad-${uid})`" :filter="`url(#filter-${uid})`" />
+      <polygon points="0.5,14.2 5,9.7 15,22 22.6,27.9 14,27.9" :fill="colors.facet" />
 
       <!-- Centered Lamp Letter inside SVG at exact diamond geometric center (18.28, 14.21) -->
       <text
