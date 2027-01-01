@@ -37,6 +37,16 @@ Before distributing or installing a new build:
 
 ## Release History
 
+### `v3.2.0` — 2027-01-01 *(Base Client: Arcaea `7.3.11`)*
+- **Batch 19 Expansion, Revived `arknights` Pack & Native-Asset Player EXP HUD (`arcelest_3.2.0_release.apk`)**:
+  - **Vanilla Lobby Revert & `exp_hud_v73.py`**: Reverted custom Lobby `v7` back to vanilla Arcaea `7.3.11` (`lobby_v73.py` & `nowplay_v73.py` kept archived), keeping full Player EXP via a native-asset Option A chip under `TopBar` (`condition-top-backing.png`, `exp_label.png`, animated `exp_bar.png`, `FadeTo(255)` fix), native `Dialog.csb` `PLAYER EXP` / `LEVEL UP` popups, and `waitForRewardsReady` completion hooks (`7` sites) so async `POST /score/song` never misses the `ResultScene` `LEVEL UP` popup (`17/17` EXP/Unicorn tests passing).
+  - **Revived `arknights` Pack**: Added `arknights` (`section: "collab"`, `plus_character: 102`) with generated vertical banners (`select_arknights.png`, `1080_select_arknights.png`) from official `scenery_arknights_bg.jpg` + `scenery_arknights.png`. Moved `somioncernullset` from `single` + added 5 Batch 19 MSR/Arknights tracks (`ziweichang`, `kupingjing`, `echoism`, `firstcrevasse`, `wumingce`; `jinchunwu` held pending load test due to `9,619` TG / `19,220` BPMs exceeding `±16M`).
+  - **Batch 19 (`22` new songs + `4` merged, `48` packs / `819` songs total)**:
+    - `proseka`: `gehenna` (`10.3`), `goodbyesengen` (`9.5`/`9.9`), `kyukurarin` (`10.6`), `netsuijou` (`10.5`/`10.7`).
+    - `single`: `excelsia` (`10.8`), `rebuff` (`10.3`), `agazebowithflowers` (`6.5`), `artificialrose` (`10.5`), `aurora` (`9.8`), `finalflashflight` (`10.7`), `scheol` (`3.0`/`6.0`/`9.2`), `catalinesie` (BYD `11.8` → `11+`), `hatsuneconcerto01` (`7.8`/`9.7`/`11.7`/`12.0`), `afterdark` (`9.7`), `kyouhuuallback` (`9.7`), `7thavenue` (`9.9`), `kikainotsubasa` (BYD `12.3` → `12`).
+    - Merged: `nonbreathoblige` (new FTR `9.6` → PRS `1`, new ETR `10.5` → BYD `3`, `audioOverride`), `phony` (old ETR `10.1` → BYD `3`, new FTR `9.8` → ETR `4`, `audioOverride`), `mobius` (`ZydeKun` `12.8` → ETR `4`), `observatory` (reordered BYD `11.8` `Knight` → ETR `11.1` `tazat` → FTR `10.7` `Pluncks`).
+  - **Tooling**: Fixed `celest-apk-update` to prioritize `$BACKUP_DIR/arcelest_[0-9]*_release.apk` instead of falling back to old `2.8.16` symlink.
+
 ### `v3.1.0` — 2026-12-31 *(Base Client: Arcaea `7.3.11`)*
 - **Player EXP System, Lobby `v7` Redesign & `NOW PLAYING` Mini Player (`arcelest_3.1.0_release.apk`)**:
   - **Server-Authoritative EXP Backend (`core/exp.py`, `server/user.py`)**:
