@@ -13,10 +13,24 @@
       >
         {{ c.difficulty }} {{ c.level }}
       </button>
+      <div v-if="chart" class="ml-auto flex rounded-md bg-card p-0.5 text-[13px] font-semibold">
+        <button
+          v-for="[key, label] in VIEWS"
+          :key="key"
+          type="button"
+          :aria-pressed="view === key"
+          class="rounded px-2.5 py-1"
+          :class="view === key ? 'bg-lav text-text' : 'text-muted hover:text-text'"
+          @click="view = key"
+        >
+          {{ label }}
+        </button>
+      </div>
     </div>
 
     <p v-if="status" class="text-sm text-muted">{{ status }}</p>
-    <template v-if="chart">
+    <ChartPlayer v-if="full && view === '3d'" :key="selected!" :chart="full" :base-bpm="bpmBase || mainBpm(full)" />
+    <template v-else-if="chart">
       <p class="text-xs text-dim">Each column reads from bottom to top, columns go from left to right. Fainter arcs are closer to the floor.</p>
       <div class="flex flex-wrap gap-x-2 gap-y-4">
         <figure v-for="(start, i) in columns" :key="`${selected}-${i}`" class="text-[11px] tabular-nums text-dim">
@@ -30,10 +44,12 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
-import { arcAt, barLines, mainBarLength, parseAff, type Chart } from '~/utils/aff';
+import { arcAt, barLines, mainBarLength, parseAff, playedNotes, type Chart } from '~/utils/aff';
+import { mainBpm } from '~/utils/chart-motion';
+import { clock } from '~/utils/clock';
 import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 
-const props = defineProps<{ songId: string; charts: { rc: number; difficulty: string; level: string }[] }>();
+const props = defineProps<{ songId: string; bpmBase?: number | null; charts: { rc: number; difficulty: string; level: string }[] }>();
 
 const LANE = 22; // px
 const PX_PER_MS = 0.2;
@@ -41,8 +57,12 @@ const TARGET_HEIGHT = 560;
 const NOTE_HEIGHT = 7;
 const ARC_COLORS = ['#35c3e8', '#f074c0', '#5fe08a'];
 
+const VIEWS = [['3d', '3D'], ['2d', '2D sheet']] as const;
+const view = ref<'3d' | '2d'>('3d');
 const selected = ref<number | null>(null);
 const status = ref('');
+/** The chart with its decoration for the 3D view, and without it for the sheet. */
+const full = shallowRef<Chart | null>(null);
 const chart = shallowRef<Chart | null>(null);
 
 const bars = computed(() => barLines(chart.value!));
@@ -65,11 +85,6 @@ const range = computed(() => {
 });
 const width = computed(() => Math.round((range.value[1] - range.value[0]) * LANE));
 
-function clock(ms: number): string {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
@@ -82,7 +97,7 @@ let art: [HTMLImageElement, HTMLImageElement];
 
 async function show(rc: number) {
   selected.value = rc;
-  chart.value = null;
+  chart.value = full.value = null;
   status.value = 'Loading…';
   try {
     images ??= Promise.all([loadImage('/arts/note.png'), loadImage('/arts/note_hold.png')]);
@@ -90,13 +105,12 @@ async function show(rc: number) {
     if (selected.value !== rc) return; // another difficulty was picked meanwhile
     art = loaded;
     const parsed = parseAff(content);
-    // Notes of a `noinput` group are decoration, and some charts stack walls of them over the real notes.
-    parsed.taps = parsed.taps.filter((n) => !n.muted);
-    parsed.holds = parsed.holds.filter((n) => !n.muted);
-    parsed.arcs = parsed.arcs.filter((n) => !n.muted);
-    const empty = !parsed.taps.length && !parsed.holds.length && !parsed.arcs.length;
+    const sheet = playedNotes(parsed);
+    const empty = !sheet.taps.length && !sheet.holds.length && !sheet.arcs.length;
     status.value = empty ? 'This chart has no notes.' : '';
-    chart.value = empty ? null : parsed;
+    if (empty) return;
+    chart.value = sheet;
+    full.value = parsed;
   } catch {
     images = null;
     if (selected.value === rc) status.value = 'The chart could not be loaded.';

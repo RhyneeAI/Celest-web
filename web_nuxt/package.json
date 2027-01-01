@@ -13,9 +13,11 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.74.0",
+    "@types/three": "^0.188.0",
     "html-to-image": "^1.11.13",
     "nuxt": "^4.6.4",
     "sharp": "^0.35.6",
+    "three": "^0.188.0",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0"
   },

@@ -16,7 +16,8 @@ Git repo sejak Task 1.1 (`main`). **Ada dua aplikasi web, dan yang aktif bukan `
   **Tidak disentuh sejak 2026-10-11.** Anggap dorman/referensi, kecuali pemilik bilang lain.
 - `web_nuxt/` (Nuxt 4 + Nitro + Drizzle + better-sqlite3, Tailwind 3): **aplikasi web yang aktif** sejak
   2026-11-17, satu-satunya yang di-deploy CI (`.github/workflows/deploy-web.yml` → image GHCR → VPS
-  `celest-web`). Situs publik (Calculator, Songs, Leaderboard, Account) dan admin (TOTP, OCR Best 50).
+  `celest-web`). Situs publik **khusus Celest** (Songs, Leaderboard,
+  Calculator, Account) dan admin (TOTP, katalog resmi, OCR Best 50).
 - `vision/` **sudah ada** (FastAPI + RapidOCR, port 8001), dipanggil `web_nuxt` lewat `/api/ocr/best50`.
 - `ArcaeaServerFork/` **gitignored di repo ini, tapi repo git sendiri** (`RhyneeAI/Celest-server`). Sebagian
   besar commit terbaru di sini cuma docs/changelog untuk kerja yang sebenarnya terjadi di sana (chart import,
@@ -94,6 +95,9 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   dijalankan dari root repo maupun dari `web_nuxt/`.
 - Gambar di daftar **wajib** versi kecil: tambahkan `?size=sm` (baris) atau `md` (kartu) ke `/api/jacket/...`
   (`server/utils/image.ts`, WebP dibuat sekali lalu disimpan di `data/celestl-thumbs`). Pakai `<img loading="lazy">`, bukan CSS background: background dimuat walau di luar layar.
+- **Situs publik tidak memuat katalog Arcaea** (keputusan pemilik). `/api/celest/charts`, `/api/songs/<id>`, dan
+  leaderboard membuang lagu resmi lewat `officialSongIds()`. Katalog resmi hanya lewat `/api/admin/songs` dan
+  `/api/admin/packs`. Skor lagu resmi tetap tampil di Account karena ikut dihitung ke potential.
 - **Aset resmi Arcaea tidak boleh tampil atau bisa diunduh dari situs ini** (keputusan pemilik). `isOfficialSong()`
   (`server/utils/official-songs.ts`) menentukan lagu resmi: jacket-nya diganti gambar dari `public/arts/`
   (OpenArcaeaArts, CC BY-NC 4.0, kreditnya ada di footer dan wajib tetap ada), dan paket unduhan serta isi chart-nya
@@ -104,8 +108,15 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   endpoint-nya harus mengambil id dari sesi, bukan dari request.
 - `/api/leaderboard` publik: jangan kirim user id atau friend code. Akun terkunci dan pemain yang menyembunyikan
   rating tidak ikut tampil.
-- Preview chart digambar di browser: `app/utils/aff.ts` (parser) dan `app/components/ChartPreview.vue` (canvas, per
-  kolom). Hanya untuk lagu custom. Yang tidak digambar: `noinput`, scenecontrol, kamera, dan kecepatan scroll.
+- Preview chart digambar di browser, hanya untuk lagu custom (`ChartPreview.vue` = lembar 2D, `ChartPlayer.vue` =
+  3D). `app/utils/aff.ts` membaca `.aff` dan grid ketukan, `chart-motion.ts` menghitung gerak (hanya angka), dan
+  `chart-scene.ts` menggambar (Three.js, diimpor saat dibuka saja). Tiap timing group punya scroll sendiri, jadi
+  semua not ditulis ulang ke beberapa mesh besar per frame. Jangan kembali ke satu grup yang digeser.
+  Yang sudah digambar: BPM/stop/BPM negatif, `noinput`, `hidegroup`, `anglex`/`angley`, `fadingholds`,
+  `trackdisplay`, `trackhide`/`trackshow`, `enwidenlanes`/`enwidencamera`, `camera`, `redline`. Perilakunya
+  dicocokkan dengan ArcCreate (GPL-3: boleh dibaca, **jangan disalin kodenya**). Masih dugaan: durasi
+  `trackdisplay` < 10 dianggap detik dan selebihnya ms, `trackhide`/`trackshow` 1 detik, dan bentuk `redline`.
+  Tombol keyboard mengikuti editor ArcCreate. Belum ada musik.
 - Halaman admin yang memuat data dari server game menaruh `<AdminLoadError :errors="[error]" />`. Jangan menelan
   error jadi daftar kosong.
 - Env: `ARCAEA_API_TOKEN` (**wajib**, juga untuk membaca; sama dengan `API_TOKEN` di `config.py` server),
