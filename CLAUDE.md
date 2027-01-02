@@ -110,8 +110,10 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   endpoint-nya harus mengambil id dari sesi, bukan dari request.
 - `/api/leaderboard` publik: jangan kirim user id atau friend code. Isinya 50 teratas plus baris pemain yang sedang login
   (`me`), diurutkan menurut Potential atau Total Play. Datanya dari `/api/v1/web/leaderboard` di server, yang sudah membuang akun
-  terkunci, pemain yang menyembunyikan rating, dan yang belum punya skor. Level/EXP itu milik partner yang dipakai, karena Arcaea tidak
-  punya level akun. Total play = jumlah baris di log skor (`user_score`), atau jumlah chart kalau itu lebih besar (bot tidak tercatat di log).
+  terkunci, pemain yang menyembunyikan rating, dan yang belum punya skor. Level/EXP itu **level pemain buatan Celest**
+  (`user.player_level`/`player_exp`, `core/exp.py` di server), bukan level partner. `exp` = total yang sudah didapat. Total play = jumlah baris di log skor
+  (`user_score`), atau jumlah chart kalau itu lebih besar (bot tidak tercatat di log).
+- `/api/leaderboard/songs`: lagu dan chart yang paling sering dimainkan, dari `/api/v1/web/play-counts` (log skor, tanpa bot). Angka 6 digit ke atas ditulis `103.3K`/`93.2M` lewat `formatCount()` (`app/utils/count.ts`).
 - Ikon partner: `/api/partner/<id>[u]` dari `data/partner-icons` (di produksi mount `celest-web/storage/characters`, berkas
   `<id>_icon.png`, `u` = sudah di-uncap). Partner tanpa berkas digambar dengan inisial.
 - Preview chart digambar di browser (`ChartPreview.vue` = lembar 2D, `ChartPlayer.vue` =

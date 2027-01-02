@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { defineEventHandler, getQuery, setHeader } from 'h3';
-import { grade } from '../../app/utils/arcaea-rating.ts';
-import { gameApi } from '../utils/game-api.ts';
-import { getPlayerId } from '../utils/player-session.ts';
-import { getPartnerIconsDir } from '../utils/server-paths.ts';
-import { loadSongMetadataLookup } from '../utils/song-metadata.ts';
+import { grade } from '../../../app/utils/arcaea-rating.ts';
+import { gameApi } from '../../utils/game-api.ts';
+import { getPlayerId } from '../../utils/player-session.ts';
+import { getPartnerIconsDir } from '../../utils/server-paths.ts';
+import { loadSongMetadataLookup } from '../../utils/song-metadata.ts';
 
 const SHOWN = 50;
 
@@ -15,8 +15,8 @@ interface Row {
     rating_ptt: number | null;
     character_id: number | null;
     is_uncapped: boolean;
-    level: number | null;
-    exp: number | null;
+    level: number;
+    exp: number;
     song_id: string | null;
     difficulty: number;
     score: number;
@@ -42,7 +42,7 @@ const loadPlayers = defineCachedFunction(async () => {
         name: p.name,
         icon: iconOf(p),
         level: p.level,
-        exp: p.exp === null ? null : Math.floor(p.exp),
+        exp: p.exp,
         potential: Number(p.rating_ptt) || 0,
         totalPlays: p.total_plays,
         last: p.song_id
@@ -56,7 +56,7 @@ const loadPlayers = defineCachedFunction(async () => {
               }
             : null,
     }));
-}, { name: 'leaderboard-v5', getKey: () => 'all', maxAge: 60 });
+}, { name: 'leaderboard-v7', getKey: () => 'all', maxAge: 60 });
 
 /**
  * The first 50 players, and the signed-in player wherever they are.

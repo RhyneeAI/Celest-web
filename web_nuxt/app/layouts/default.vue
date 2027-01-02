@@ -18,9 +18,9 @@
     </header>
 
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-4 sm:px-6">
-      <nav v-if="songTabs.some((t) => t.to === route.path)" aria-label="Song lists" class="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 text-[13px] sm:mx-0 sm:px-0">
+      <nav v-if="tabs" :aria-label="tabs === songTabs ? 'Song lists' : 'Leaderboards'" class="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 text-[13px] sm:mx-0 sm:px-0">
         <NuxtLink
-          v-for="t in songTabs"
+          v-for="t in tabs"
           :key="t.to"
           :to="t.to"
           class="whitespace-nowrap rounded-lg px-3 py-1.5"
@@ -57,6 +57,11 @@ const songTabs = [
   { to: '/', label: 'All songs' },
   { to: '/constants', label: 'By constant' },
 ];
+const leaderboardTabs = [
+  { to: '/leaderboard', label: 'Players' },
+  { to: '/leaderboard/songs', label: 'Songs' },
+];
+const tabs = computed(() => [songTabs, leaderboardTabs].find((list) => list.some((t) => t.to === route.path)));
 
 function isActive(to: string): boolean {
   if (to === '/') return route.path.startsWith('/songs') || songTabs.some((t) => t.to === route.path);
