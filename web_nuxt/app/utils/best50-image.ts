@@ -118,18 +118,21 @@ export async function drawBest50(data: Best50Data): Promise<HTMLCanvasElement> {
 
   const tier = potentialTier(data.potential);
   const [dx, dy, dr] = [MARGIN + 104, 178, 104];
-  const fill = ctx.createLinearGradient(dx - dr / 2, dy - dr / 2, dx + dr / 2, dy + dr / 2);
-  fill.addColorStop(0, tier.light);
-  fill.addColorStop(1, tier.dark);
+  const fill = ctx.createLinearGradient(0, dy - dr, 0, dy + dr);
+  fill.addColorStop(0.25, tier.dark);
+  fill.addColorStop(1, tier.color);
+  const edge = ctx.createLinearGradient(0, dy - dr, 0, dy + dr);
+  edge.addColorStop(0.35, TEXT);
+  edge.addColorStop(0.7, tier.color);
   diamond(dx, dy, dr);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.strokeStyle = TEXT;
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 7;
   ctx.stroke();
   ctx.textAlign = 'center';
   text(data.potential.toFixed(3), dx, dy + 16, 46, 700);
-  if (tier.stars) text('★'.repeat(tier.stars), dx, dy + 50, 24, 500, '#ffd76a');
+  if (tier.stars) text('★'.repeat(tier.stars), dx, dy + 50, tier.stars > 3 ? 20 : 24, 500);
   ctx.textAlign = 'left';
 
   const left = dx + dr + 40;

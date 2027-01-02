@@ -1,17 +1,21 @@
 <template>
   <svg viewBox="0 0 120 120" role="img" :aria-label="`Potential ${value.toFixed(3)}`">
     <defs>
-      <linearGradient :id="id" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" :stop-color="tier.light" />
-        <stop offset="1" :stop-color="tier.dark" />
+      <linearGradient :id="id" x1="0" y1="0" x2="0" y2="1">
+        <stop offset=".25" :stop-color="tier.dark" />
+        <stop offset="1" :stop-color="tier.color" />
+      </linearGradient>
+      <linearGradient :id="`${id}-edge`" x1="0" y1="0" x2="0" y2="1">
+        <stop offset=".35" stop-color="#fffafa" />
+        <stop offset=".7" :stop-color="tier.color" />
       </linearGradient>
     </defs>
-    <path d="M60 3 117 60 60 117 3 60Z" :fill="`url(#${id})`" stroke="#fffafa" stroke-width="3" />
+    <path d="M60 3 117 60 60 117 3 60Z" :fill="`url(#${id})`" :stroke="`url(#${id}-edge)`" stroke-width="4" />
     <path d="M60 12 108 60 60 108 12 60Z" fill="none" stroke="#fffafa" stroke-opacity=".3" />
     <text x="60" y="69" text-anchor="middle" fill="#fffafa" font-size="27" font-weight="700" letter-spacing="-.5">
       {{ whole }}.<tspan font-size="19">{{ decimals }}</tspan>
     </text>
-    <text v-if="tier.stars" x="60" y="90" text-anchor="middle" fill="#ffd76a" font-size="13">{{ '★'.repeat(tier.stars) }}</text>
+    <text v-if="tier.stars" x="60" y="87" text-anchor="middle" fill="#fffafa" :font-size="tier.stars > 3 ? 11 : 13">{{ '★'.repeat(tier.stars) }}</text>
   </svg>
 </template>
 
