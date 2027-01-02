@@ -28,7 +28,7 @@
             <td class="py-2.5 pl-4 text-center text-base font-bold tabular-nums" :class="entry.rank === 1 ? 'text-gold' : entry.rank > 3 ? 'text-dim' : ''">{{ entry.rank }}</td>
             <td class="max-w-0 py-2.5">
               <NuxtLink :to="`/admin/records?userId=${entry.userId}`" class="flex items-center gap-3 after:absolute after:inset-0">
-                <PlayerAvatar :name="entry.name" class="h-9 w-9 shrink-0 rounded-lg" />
+                <PartnerIcon :src="entry.icon" :name="entry.name" class="h-11 w-11 shrink-0" />
                 <span class="min-w-0">
                   <span class="block truncate font-semibold">{{ entry.name }}</span>
                   <span class="block text-xs tabular-nums text-dim">{{ entry.userCode }}</span>

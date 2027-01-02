@@ -151,7 +151,7 @@
             }"
           ></div>
 
-          <PlayerAvatar :name="c.displayName" class="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-xl text-2xl" />
+          <PartnerIcon :src="c.icon" :name="c.displayName" class="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 text-2xl" />
 
           <!-- Top-Left Badges (ID & Character Type) -->
           <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
@@ -338,9 +338,11 @@
 
           <button
             type="button"
+            :disabled="!c.art.normal && !c.art.awakened"
             @click="openArtworkModal(c)"
-            class="p-2 rounded-xl bg-card-alt hover:bg-lav text-text transition-colors border border-accent/10"
-            title="Open high-res portrait artwork"
+            class="p-2 rounded-xl bg-card-alt hover:bg-lav text-text transition-colors border border-accent/10 disabled:opacity-30"
+            title="Show the whole picture"
+            :aria-label="`Show the whole picture of ${c.displayName}`"
           >
             <!-- FontAwesome fa-expand -->
             <svg class="size-3.5 text-muted" viewBox="0 0 448 512" fill="currentColor">
@@ -414,6 +416,29 @@
       </div>
     </div>
 
+    <!-- The whole picture -->
+    <dialog
+      ref="artDialog"
+      class="w-full max-w-2xl rounded-xl bg-card p-0 text-text ring-1 ring-accent/20 backdrop:bg-bg/80 backdrop:backdrop-blur-sm"
+      :aria-label="artOf?.displayName"
+      @click.self="artDialog?.close()"
+      @close="artOf = null"
+    >
+      <div v-if="artOf" class="p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-lg font-bold">{{ artOf.displayName }}</h3>
+          <div class="flex items-center gap-2">
+            <div v-if="artOf.art.normal && artOf.art.awakened" class="pill-group" role="group" aria-label="Picture">
+              <button type="button" class="pill !py-1.5" :class="awakened ? '' : 'pill-on'" :aria-pressed="!awakened" @click="awakened = false">Normal</button>
+              <button type="button" class="pill !py-1.5" :class="awakened ? 'pill-on' : ''" :aria-pressed="awakened" @click="awakened = true">Awakened</button>
+            </div>
+            <button type="button" class="btn-soft !py-2" @click="artDialog?.close()">Close</button>
+          </div>
+        </div>
+        <img :src="(awakened ? artOf.art.awakened : artOf.art.normal) ?? undefined" :alt="artOf.displayName" class="mt-4 h-[min(70vh,40rem)] w-full object-contain" />
+      </div>
+    </dialog>
+
     <!-- Edit Character Modal -->
     <div
       v-if="editingCharacter"
@@ -424,14 +449,7 @@
         <!-- Modal Header -->
         <div class="flex items-start justify-between border-b border-accent/10 pb-4">
           <div class="flex items-center gap-3">
-            <!-- Arcaea Diamond Character Profile Avatar -->
-            <div class="relative size-14 shrink-0 flex items-center justify-center">
-              <div class="h-10 w-10 rotate-45 overflow-hidden rounded-xl bg-card-alt p-0.5 shrink-0 border border-white/20">
-                <div class="relative h-full w-full overflow-hidden rounded-lg bg-card">
-                  <PlayerAvatar :name="editingCharacter.displayName" class="absolute inset-0 -rotate-45 scale-150 text-sm" />
-                </div>
-              </div>
-            </div>
+            <PartnerIcon :src="editingCharacter.icon" :name="editingCharacter.displayName" class="h-16 w-16 shrink-0" />
             <div>
               <h3 class="text-base font-bold text-text">
                 Edit Partner: {{ editingCharacter.displayName }}
@@ -762,6 +780,15 @@ function goToPage(page: number) {
 }
 
 // Edit Modal State
+const artDialog = ref<HTMLDialogElement>();
+const artOf = ref<AdminCharacterItem | null>(null);
+const awakened = ref(false);
+function openArtworkModal(c: AdminCharacterItem) {
+  artOf.value = c;
+  awakened.value = !c.art.normal;
+  artDialog.value?.showModal();
+}
+
 const editingCharacter = ref<AdminCharacterItem | null>(null);
 const saving = ref(false);
 const saveMessage = ref<string | null>(null);

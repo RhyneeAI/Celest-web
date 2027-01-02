@@ -1,5 +1,6 @@
 import { defineEventHandler } from 'h3';
 import { gameApi } from '../../../../utils/game-api.ts';
+import { partnerArt, partnerIcon } from '../../../../utils/partners.ts';
 import {
     getCharacterSkillInfo,
     getCharacterTypeInfo,
@@ -14,6 +15,9 @@ export interface AdminCharacterItem {
     characterId: number;
     name: string;
     displayName: string;
+    icon: string | null;
+    /** The whole figure. `awakened` is null for a partner that cannot be uncapped or has no other picture. */
+    art: { normal: string | null; awakened: string | null };
     searchStrings: string[];
     charType: number;
     charTypeInfo: CharacterTypeInfo;
@@ -52,10 +56,15 @@ export default defineEventHandler(async () => {
         const skillInfo = getCharacterSkillInfo(r.skill_id || '');
         const skillUncapInfo = getCharacterSkillInfo(r.skill_id_uncap || '');
 
+        const normalArt = partnerArt(id, false);
+        const awakenedArt = partnerArt(id, true);
+
         return {
             characterId: id,
             name: rawName,
             displayName,
+            icon: partnerIcon(id, false)?.replace('size=sm', 'size=md') ?? null,
+            art: { normal: normalArt, awakened: awakenedArt === normalArt ? null : awakenedArt },
             searchStrings: meta.searchStrings,
             charType,
             charTypeInfo,

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { gameApi } from '../../../utils/game-api.ts';
 import { getSonglist } from '../../../utils/songlist.ts';
-import { getPacklistPath } from '../../../utils/server-paths.ts';
+import { getPackArt, getPacklistPath } from '../../../utils/server-paths.ts';
 
 export interface PurchaseDetailItem {
     item_id: string;
@@ -175,6 +175,7 @@ export default defineEventHandler(async () => {
             const customMeta = CUSTOM_PACK_METAS[p.purchase_name.toLowerCase()];
             displayTitle = customMeta?.title || packMap.get(p.purchase_name) || p.purchase_name;
             artist = 'Arcaea Custom Pack';
+            if (getPackArt(p.purchase_name)) jacketUrl = `/api/admin/pack-art/${p.purchase_name}`;
             packSongs = packSongsMap.get(p.purchase_name.toLowerCase()) || [];
         }
 

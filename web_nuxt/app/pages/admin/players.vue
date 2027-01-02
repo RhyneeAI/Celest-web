@@ -67,7 +67,7 @@
             {{ p.worldRank ?? '–' }}
           </span>
           <span class="flex min-w-0 items-center gap-3">
-            <PlayerAvatar :name="p.name" class="h-9 w-9 shrink-0 rounded-md" />
+            <PartnerIcon :src="p.icon" :name="p.name" class="h-11 w-11 shrink-0" />
             <span class="min-w-0">
               <span class="flex items-baseline gap-2">
                 <span class="truncate font-semibold">{{ p.name }}</span>
@@ -143,14 +143,7 @@
           <!-- Header -->
           <div class="p-4 sm:p-5 border-b border-accent/10 flex items-center justify-between gap-3 bg-card/80 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-              <!-- Arcaea Diamond Character Profile Avatar -->
-              <div class="relative size-13 shrink-0 flex items-center justify-center">
-                <div class="h-9 w-9 rotate-45 overflow-hidden rounded-lg bg-card-alt p-0.5 shrink-0 border border-white/20">
-                  <div class="relative h-full w-full overflow-hidden rounded-md bg-card">
-                    <PlayerAvatar :name="activityPlayer.name" class="absolute inset-0 -rotate-45 scale-150 text-sm" />
-                  </div>
-                </div>
-              </div>
+              <PartnerIcon :src="activityPlayer.icon" :name="activityPlayer.name" class="h-14 w-14 shrink-0" />
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <h3 class="text-base font-bold text-text truncate">{{ activityPlayer.name }}</h3>
@@ -555,6 +548,7 @@ export interface PlayerItem {
   worldRank: number | null;
   memories: number;
   characterId: number;
+  icon: string | null;
   isBanned: boolean;
   isMockAccount: boolean;
   banReason: string | null;

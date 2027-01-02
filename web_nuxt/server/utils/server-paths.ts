@@ -47,6 +47,13 @@ export function getPacklistPath(): string | null {
 }
 
 /** Names of the song packs on the Celest server. Packs that come with the game itself are left out. */
+/** The cover of a pack in the files of the server, or null. */
+export function getPackArt(id: string): string | null {
+    const dir = getServerSongsDir();
+    if (!dir || !/^\w+$/.test(id)) return null;
+    return [`1080_select_${id}.png`, `select_${id}.png`].map((name) => path.join(dir, name)).find((file) => fs.existsSync(file)) ?? null;
+}
+
 export function getSongPackNames(): Map<string, string> {
     try {
         const { packs } = JSON.parse(fs.readFileSync(path.join(getServerSongsDir()!, 'packlist'), 'utf8'));

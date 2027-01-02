@@ -1,5 +1,6 @@
 import { playRating, grade, type Lamp } from '../../app/utils/arcaea-rating.ts';
 import { gameApi } from './game-api.ts';
+import { partnerIcon } from './partners.ts';
 import { loadSongMetadataLookup } from './song-metadata.ts';
 
 function clearTypeToLamp(clearType: number): { lamp: Lamp; lampShort: string } {
@@ -63,6 +64,7 @@ export interface PlayerProfile {
     name: string;
     userCode: string;
     characterId: number;
+    icon: string | null;
     ratingPtt: number;
     totalScores: number;
     b50Average?: number;
@@ -91,6 +93,7 @@ export async function loadPlayerScores(userId: number | null, difficulty: number
             name: u.name || `Player #${u.user_id}`,
             userCode: u.user_code || `00${u.user_id}`,
             characterId: u.character_id ?? 0,
+            icon: partnerIcon(u.character_id, Boolean(u.is_uncapped)),
             ratingPtt: ptt,
             totalScores: u.total_scores,
         };

@@ -12,7 +12,7 @@
 import { computed } from 'vue';
 import { jacketGradient } from '~/utils/jacket';
 
-// The game's partner icons are lowiro's art, so a player is shown by their initial.
+// Stands in where no partner picture is available.
 const props = defineProps<{ name: string }>();
 const initial = computed(() => ([...props.name.trim()][0] ?? '?').toUpperCase());
 </script>

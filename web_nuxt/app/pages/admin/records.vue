@@ -14,7 +14,7 @@
 
     <div class="panel relative z-10 flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
       <div class="flex min-w-0 items-center gap-4">
-        <PlayerAvatar :name="selectedPlayer?.name || ''" class="h-14 w-14 shrink-0 rounded-xl" />
+        <PartnerIcon :src="selectedPlayer?.icon ?? null" :name="selectedPlayer?.name || ''" class="h-16 w-16 shrink-0" />
         <div class="min-w-0">
           <p class="truncate text-xl font-bold">{{ selectedPlayer?.name || 'Loading…' }}</p>
           <p class="text-sm tabular-nums text-muted">
@@ -84,9 +84,7 @@
             ]"
           >
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="h-8 w-8 rounded-lg overflow-hidden bg-card shrink-0 border border-accent/10">
-                <PlayerAvatar :name="p.name" class="h-full w-full" />
-              </div>
+              <PartnerIcon :src="p.icon" :name="p.name" class="h-10 w-10 shrink-0" />
               <div class="min-w-0">
                 <div class="text-xs font-bold text-text group-hover:text-text truncate transition">
                   {{ p.name }}

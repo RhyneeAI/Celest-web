@@ -1,5 +1,6 @@
 import { defineEventHandler } from 'h3';
 import { gameApi } from '../../../../utils/game-api.ts';
+import { partnerIcon } from '../../../../utils/partners.ts';
 import { loadSongMetadataLookup, type SongMetadataLookup } from '../../../../utils/song-metadata.ts';
 import { grade } from '../../../../../app/utils/arcaea-rating.ts';
 
@@ -29,6 +30,7 @@ export interface AdminPlayerItem {
     worldRank: number | null;
     memories: number;
     characterId: number;
+    icon: string | null;
     isBanned: boolean;
     isMockAccount: boolean;
     banReason: string | null;
@@ -115,6 +117,7 @@ function mapPlayerRow(r: any, { songTitles, codeOf }: SongMetadataLookup): Admin
         worldRank: null, // assigned after sorting
         memories: r.ticket ?? 0,
         characterId: charId,
+        icon: partnerIcon(r.character_id, Boolean(r.is_uncapped)),
         isBanned,
         isMockAccount,
         banReason: isBanFlagSet ? String(r.ban_flag) : (r.is_locked ? 'Account locked' : null),

@@ -1,5 +1,6 @@
 import { playRating, grade, type Lamp } from '../../app/utils/arcaea-rating.ts';
 import { gameApi } from './game-api.ts';
+import { partnerIcon } from './partners.ts';
 import { loadSongMetadataLookup } from './song-metadata.ts';
 
 export function lampOfClearType(clearType: number): Lamp {
@@ -19,6 +20,7 @@ export interface LeaderboardEntry {
     name: string;
     userCode: string;
     characterId: number;
+    icon: string | null;
     ratingPtt: number;
     /** The player turned on "hide rating" in the game. */
     hidesRating: boolean;
@@ -99,6 +101,7 @@ export async function loadLeaderboard(difficulty: number | null = null): Promise
                 name: u.name || `Player #${u.user_id}`,
                 userCode: u.user_code || `00${u.user_id}`,
                 characterId: charId,
+                icon: partnerIcon(u.character_id, Boolean(u.is_uncapped)),
                 ratingPtt: ptt,
                 hidesRating: Boolean(u.is_hide_rating),
                 isLocked: Boolean(u.is_locked),

@@ -4,6 +4,7 @@ export interface LeaderboardEntry {
     rank: number;
     userId: number;
     name: string;
+    icon: string | null;
     userCode: string;
     characterId: number;
     ratingPtt: number;

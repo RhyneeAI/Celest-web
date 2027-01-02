@@ -1,11 +1,13 @@
 import { defineEventHandler, getQuery } from 'h3';
 import { gameApi } from '../../../../utils/game-api.ts';
+import { partnerIcon } from '../../../../utils/partners.ts';
 
 export interface PlayerSearchResult {
     userId: number;
     name: string;
     userCode: string;
     characterId: number;
+    icon: string | null;
     ratingPtt: number;
     totalScores: number;
 }
@@ -25,6 +27,7 @@ export default defineEventHandler(async (event) => {
             name: u.name || `Player #${u.user_id}`,
             userCode: u.user_code || `00${u.user_id}`,
             characterId: u.character_id ?? 0,
+            icon: partnerIcon(u.character_id, Boolean(u.is_uncapped)),
             ratingPtt: ptt,
             totalScores: Number(u.total_scores) || 0,
         };
