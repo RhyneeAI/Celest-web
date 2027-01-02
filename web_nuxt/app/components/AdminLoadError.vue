@@ -1,5 +1,5 @@
 <template>
-  <p v-if="message" role="alert" class="mb-4 rounded-lg border border-byd px-3 py-2 text-[13px] text-byd">
+  <p v-if="message" role="alert" class="mb-4 rounded-xl bg-byd/10 px-4 py-3 text-sm text-byd ring-1 ring-inset ring-byd/40">
     Could not load data from the game server: {{ message }}
   </p>
 </template>

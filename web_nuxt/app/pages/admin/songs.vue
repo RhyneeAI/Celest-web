@@ -3,18 +3,18 @@
     <!-- Split Layout: Master (Song List) & Detail (Song & Chart Info) -->
     <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(400px,1fr)]">
       <!-- Left Panel: Songs & charts List -->
-      <section class="overflow-hidden rounded-2xl bg-card border border-line shadow-xl">
+      <section class="panel overflow-hidden">
         <!-- Panel Head -->
-        <div class="flex flex-wrap items-center gap-2.5 px-4 py-[13px] border-b border-line">
-          <h2 class="text-[15px] font-semibold text-text ">Songs & charts</h2>
-          <span class="rounded-md bg-card-alt px-[9px] py-[2px] text-[11px] font-bold text-muted">
+        <div class="flex flex-wrap items-center gap-2.5 px-4 py-[13px] border-b border-accent/10">
+          <h2 class="text-[15px] font-semibold text-text">Songs & charts</h2>
+          <span class="rounded-md bg-card-alt px-[9px] py-[2px] text-xs font-bold text-muted">
             {{ filtered.length }} / {{ songs.length }} songs
           </span>
           <span class="ml-auto flex items-center gap-2">
             <!-- Sort By Select -->
             <select
               v-model="sortBy"
-              class="rounded-lg bg-card-alt px-2.5 py-1.5 text-xs font-semibold text-text border border-line focus:outline-none focus:ring-1 focus:ring-lav cursor-pointer"
+              class="field px-2.5 py-1.5 text-xs font-semibold"
             >
               <option value="title">Title (A–Z)</option>
               <option value="pack">Pack</option>
@@ -27,7 +27,7 @@
             <button
               type="button"
               @click="addSongOpen = true"
-              class="rounded-[11px] bg-lav px-3.5 py-2 text-[12.5px] font-semibold text-text hover:bg-[#4a4780] transition-colors cursor-pointer"
+              class="btn-soft px-3.5 py-2 text-[13px]"
             >
               + Add song
             </button>
@@ -40,18 +40,18 @@
             v-model="query"
             type="search"
             placeholder="Search title, artist, pack…"
-            class="min-w-[160px] flex-1 rounded-lg bg-card-alt px-3 py-1.5 text-[12.5px] text-text placeholder:text-dim border border-line focus:border-lav focus:outline-none transition-colors"
+            class="field min-w-[160px] flex-1 px-3 py-1.5 text-[13px]"
           />
           <span
             v-if="packFilter"
-            class="flex items-center gap-1.5 rounded-[9px] bg-violet px-3 py-1.5 text-[11.5px] font-bold text-prs border border-prs/30"
+            class="flex items-center gap-1.5 rounded-[9px] bg-violet px-3 py-1.5 text-xs font-bold text-prs border border-prs/30"
           >
             Pack: {{ packFilter }}
             <button
               type="button"
               aria-label="Clear pack filter"
               @click="packFilter = null"
-              class="font-bold hover:text-white transition-colors cursor-pointer"
+              class="font-bold hover:text-text transition-colors"
             >
               ✕
             </button>
@@ -62,7 +62,7 @@
         <div class="flex h-[calc(100vh-210px)] flex-col overflow-y-auto">
           <!-- Empty State -->
           <div v-if="filtered.length === 0" class="p-9 text-center text-muted">
-            <b class="mb-1 block text-text ">No songs match</b>
+            <b class="mb-1 block text-text">No songs match</b>
             Change the filter, pack, or search text.
           </div>
 
@@ -74,12 +74,12 @@
             :aria-current="song.id === selectedId"
             @click="selectedId = song.id"
             :class="[
-              'flex w-full items-center gap-3 border-t border-bg px-4 py-2.5 text-left first:border-t-0 hover:bg-card-alt transition-colors cursor-pointer',
+              'flex w-full items-center gap-3 border-t border-bg px-4 py-2.5 text-left first:border-t-0 hover:bg-card-alt transition-colors',
               song.id === selectedId ? 'bg-violet border-l-2 border-l-ftr' : ''
             ]"
           >
             <!-- Jacket Thumbnail (38px) -->
-            <div class="size-[38px] flex-none rounded-[10px] shadow-sm border border-line overflow-hidden" :style="{ background: jacketGradient(song.title) }">
+            <div class="size-[38px] flex-none rounded-[10px] border border-accent/10 overflow-hidden" :style="{ background: jacketGradient(song.title) }">
               <!-- An <img>, because a CSS background of a row that is not on screen is loaded too. -->
               <img v-if="song.jacket" :src="`${song.jacket}?size=sm`" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" />
             </div>
@@ -101,7 +101,7 @@
                 :key="d.difficulty"
                 :title="d.constant ? `Constant: ${d.constant}` : '—'"
                 :class="[
-                  'text-[11.5px] font-bold font-mono',
+                  'text-xs font-bold font-mono',
                   i > 0 ? 'border-l border-dim/40 pl-1.5' : '',
                   getDiffColor(d.difficulty)
                 ]"
@@ -114,7 +114,7 @@
       </section>
 
       <!-- Right Panel: Selected Song Details -->
-      <section class="overflow-hidden rounded-2xl bg-card border border-line shadow-xl">
+      <section class="panel overflow-hidden">
         <div v-if="!selected" class="p-10 text-center text-[13px] text-muted">
           No song selected
         </div>
@@ -125,20 +125,20 @@
             <button
               type="button"
               @click="lightboxBg = artworkBackground(currentBannerJacket, selected.title)"
-              class="aspect-video w-full cursor-zoom-in rounded-2xl bg-cover bg-center shadow-lg border border-line hover:brightness-105 transition-all overflow-hidden"
+              class="aspect-video w-full cursor-zoom-in rounded-xl bg-cover bg-center border border-accent/10 hover:brightness-105 overflow-hidden"
               :style="{ background: artworkBackground(withSize(currentBannerJacket, 'md'), selected.title) }"
               title="Click to view full artwork"
             />
             <!-- If diff jacket preview is active, show badge indicator with reset button -->
             <div
               v-if="selectedDiff !== null"
-              class="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-lg bg-black/75 backdrop-blur-md px-2.5 py-1 text-xs font-mono font-bold text-white border border-white/20 shadow-md"
+              class="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-lg bg-bg/80 backdrop-blur-sm px-2.5 py-1 text-xs font-mono font-bold text-text border border-white/20"
             >
               <span>Previewing {{ selectedDiff }} Jacket</span>
               <button
                 type="button"
                 @click.stop="selectedDiff = null"
-                class="hover:text-text ml-1 text-xs cursor-pointer"
+                class="hover:text-text ml-1 text-xs"
                 title="Reset to default jacket"
               >
                 ✕
@@ -148,10 +148,10 @@
 
           <!-- Title & Artist Header -->
           <div class="mb-3.5 flex flex-col gap-0.5">
-            <h1 class="text-2xl leading-[1.2] font-bold text-text ">
+            <h1 class="text-2xl font-bold sm:text-3xl">
               {{ selected.title }}
             </h1>
-            <span class="text-[13.5px] text-muted">
+            <span class="text-sm text-muted">
               {{ selected.artist || 'Unknown artist' }}
             </span>
 
@@ -162,7 +162,7 @@
                 :key="label"
                 class="flex flex-col gap-0.5"
               >
-                <span class="text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase">
+                <span class="text-[11px] font-bold text-muted">
                   {{ label }}
                 </span>
                 <b class="text-[13px] font-semibold text-text">
@@ -173,14 +173,14 @@
           </div>
 
           <!-- Difficulty Charts Table -->
-          <div class="overflow-x-auto rounded-xl border border-line">
-            <table class="w-full min-w-[540px] border-collapse text-[13.5px]">
+          <div class="overflow-x-auto rounded-xl border border-accent/10">
+            <table class="w-full min-w-[540px] border-collapse text-sm">
               <thead>
                 <tr>
                   <th
                     v-for="h in ['Diff', 'Level', 'Constant', 'Chart designer', 'Jacket designer', 'Notes']"
                     :key="h"
-                    class="bg-card-alt px-2.5 py-[7px] text-left text-[10.5px] tracking-[0.06em] text-dim uppercase font-bold"
+                    class="bg-card-alt px-2.5 py-[7px] text-left text-[11px] text-dim font-bold"
                   >
                     {{ h }}
                   </th>
@@ -192,7 +192,7 @@
                   :key="d.difficulty"
                   @click="selectedDiff = selectedDiff === d.difficulty ? null : d.difficulty"
                   :class="[
-                    'border-t border-bg hover:bg-card-alt/50 transition-colors cursor-pointer',
+                    'border-t border-bg hover:bg-card-alt/50 transition-colors',
                     selectedDiff === d.difficulty ? 'bg-violet ring-1 ring-inset ring-lav' : ''
                   ]"
                 >
@@ -200,7 +200,7 @@
                     <span>{{ d.difficulty }}</span>
                     <span
                       v-if="d.jacket_override"
-                      class="px-1.5 py-0.5 rounded text-[10px] font-sans font-bold bg-card-alt text-text border border-lav"
+                      class="px-1.5 py-0.5 rounded text-[11px] font-sans font-bold bg-card-alt text-text border border-lav"
                       title="Custom jacket override active"
                     >
                       Jacket
@@ -233,19 +233,19 @@
     <Teleport to="body">
       <div
         v-if="lightboxBg"
-        class="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-[#06060f]/85 p-8 backdrop-blur-[3px] animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-bg/80 p-8 backdrop-blur-sm"
         @click.self="lightboxBg = null"
       >
         <button
           type="button"
           aria-label="Close"
           @click="lightboxBg = null"
-          class="fixed top-[22px] right-[26px] z-[51] flex size-[38px] items-center justify-center rounded-xl bg-card-alt hover:bg-lav text-white transition-colors cursor-pointer"
+          class="fixed top-[22px] right-[26px] z-[51] flex size-[38px] items-center justify-center rounded-xl bg-card-alt hover:bg-lav text-text transition-colors"
         >
           ✕
         </button>
         <div
-          class="aspect-square w-[min(74vw,560px)] rounded-[22px] bg-cover bg-center  border border-line overflow-hidden"
+          class="aspect-square w-[min(74vw,560px)] rounded-[22px] bg-cover bg-center border border-accent/10 overflow-hidden"
           :style="{ background: lightboxBg }"
         />
       </div>
@@ -255,18 +255,18 @@
     <Teleport to="body">
       <div
         v-if="addSongOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[#06060f]/85 p-5 backdrop-blur-[3px] animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-5 backdrop-blur-sm"
         @click.self="addSongOpen = false"
       >
-        <div class="max-h-[calc(100vh-40px)] w-full max-w-[440px] overflow-y-auto rounded-[24px] bg-card px-6 py-[22px] border border-line text-text shadow-2xl">
+        <div class="max-h-[calc(100vh-40px)] w-full max-w-[440px] overflow-y-auto rounded-[24px] bg-card px-6 py-[22px] border border-accent/10 text-text shadow-2xl">
           <!-- Modal Header -->
           <div class="mb-0.5 flex items-center gap-2.5">
-            <h2 class="flex-1 text-[17px] font-bold ">Add song</h2>
+            <h2 class="flex-1 text-[17px] font-bold">Add song</h2>
             <button
               type="button"
               aria-label="Close"
               @click="addSongOpen = false"
-              class="flex size-6 flex-none items-center justify-center rounded-[7px] border border-line bg-card-alt text-sm hover:border-text text-muted hover:text-text transition-colors cursor-pointer"
+              class="flex size-6 flex-none items-center justify-center rounded-[7px] border border-accent/10 bg-card-alt text-sm hover:border-text text-muted hover:text-text transition-colors"
             >
               ✕
             </button>
@@ -278,27 +278,27 @@
           <!-- Modal Fields -->
           <div class="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
             <div class="flex flex-col gap-1">
-              <label class="text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase">Song name</label>
+              <label class="text-[11px] font-bold text-muted">Song name</label>
               <input
                 v-model="newSong.title"
                 placeholder="Song title"
-                class="rounded-xl bg-bg px-3 py-2 text-xs text-text border border-line focus:border-lav focus:outline-none"
+                class="field px-3 py-2 text-xs"
                 autofocus
               />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase">Artist</label>
+              <label class="text-[11px] font-bold text-muted">Artist</label>
               <input
                 v-model="newSong.artist"
                 placeholder="Artist (kosongkan kalau tidak dikreditkan)"
-                class="rounded-xl bg-bg px-3 py-2 text-xs text-text border border-line focus:border-lav focus:outline-none"
+                class="field px-3 py-2 text-xs"
               />
             </div>
             <div class="flex flex-col gap-1 sm:col-span-2">
-              <label class="text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase">Pack</label>
+              <label class="text-[11px] font-bold text-muted">Pack</label>
               <select
                 v-model="newSong.pack"
-                class="rounded-xl bg-bg px-3 py-2 text-xs text-text border border-line focus:border-lav focus:outline-none cursor-pointer"
+                class="field px-3 py-2 text-xs"
               >
                 <optgroup
                   v-for="group in packOptions"
@@ -319,7 +319,7 @@
 
           <!-- Jacket Art Upload Section -->
           <div class="mt-3.5 border-t-0 pt-0">
-            <span class="text-[10.5px] font-bold tracking-[0.1em] text-muted uppercase block mb-1.5">
+            <span class="text-[11px] font-bold text-muted block mb-1.5">
               Jacket art
             </span>
             <div class="flex items-center gap-3.5">
@@ -327,11 +327,11 @@
                 type="button"
                 :disabled="!uploadPreview"
                 @click="uploadPreview && (lightboxBg = `url(${uploadPreview}) center/cover`)"
-                class="size-[120px] flex-none rounded-2xl bg-bg bg-cover bg-center border border-line disabled:cursor-default overflow-hidden"
+                class="size-[120px] flex-none rounded-xl bg-bg bg-cover bg-center border border-accent/10 disabled:cursor-default overflow-hidden"
                 :style="uploadPreview ? { backgroundImage: `url(${uploadPreview})` } : {}"
               />
               <div class="flex flex-col items-start gap-2">
-                <label class="cursor-pointer rounded-[11px] border border-dashed border-line px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:border-text hover:text-text transition-colors">
+                <label class="rounded-xl border border-dashed border-accent/10 px-3.5 py-2 text-[13px] font-semibold text-muted hover:border-text hover:text-text transition-colors">
                   ↑ Upload image
                   <input
                     type="file"
@@ -340,7 +340,7 @@
                     @change="onFileSelected"
                   />
                 </label>
-                <span class="text-[11.5px] text-dim">
+                <span class="text-xs text-dim">
                   {{ uploadFileName || 'No file — click preview to zoom once uploaded' }}
                 </span>
               </div>
@@ -352,18 +352,18 @@
             <button
               type="button"
               @click="saveNewSong"
-              class="rounded-[11px] bg-lav px-3.5 py-2 text-[12.5px] font-semibold text-text hover:bg-[#4a4780] transition-colors cursor-pointer"
+              class="btn-soft px-3.5 py-2 text-[13px]"
             >
               Save
             </button>
             <button
               type="button"
               @click="addSongOpen = false"
-              class="rounded-[11px] bg-card-alt px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:bg-bg transition-colors cursor-pointer"
+              class="btn-soft px-3.5 py-2 text-[13px]"
             >
               Cancel
             </button>
-            <span class="ml-auto text-[11px] text-dim">
+            <span class="ml-auto text-xs text-dim">
               Prototipe
             </span>
           </div>
@@ -504,7 +504,7 @@ function formatDate(iso: string | null): string {
 
 function getDiffColor(diff: string) {
   const c = DIFFICULTY_COLOR[diff as DifficultyCode];
-  return c ? c[0] : 'text-gray-400';
+  return c ? c[0] : 'text-muted';
 }
 
 const filtered = computed(() => {

@@ -1,301 +1,71 @@
 <template>
-  <div class="relative min-h-[90vh] bg-bg text-text font-sans antialiased rounded-3xl overflow-hidden shadow-2xl border border-line">
+  <div class="max-w-5xl space-y-6">
     <AdminLoadError :errors="[error]" />
-    <div class="h-64 sm:h-72 w-full bg-card-alt"></div>
-
-    <!-- Main Content Container (Arcaea Center Canvas) -->
-    <div class="relative -mt-44 sm:-mt-48 mx-auto w-full max-w-[620px] px-4 pb-16 space-y-6">
-      <!-- Title Badge: Hexagon "< LEADERBOARDS" (Image 1 Header in Dark Mode) -->
-      <div class="flex justify-center">
-        <div class="relative inline-flex items-center justify-center px-10 py-3.5 bg-violet/90 backdrop-blur-md rounded-2xl shadow-2xl border border-line header-hexagon transition-transform hover:scale-[1.01]">
-          <div class="flex items-center gap-3">
-            <svg class="h-6 w-6 text-text stroke-[3.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            <h1 class=" font-semibold text-xl sm:text-2xl tracking-[0.18em] text-text uppercase">
-              LEADERBOARDS
-            </h1>
-          </div>
-        </div>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold sm:text-3xl">World ranking</h1>
+        <p class="mt-1 text-sm text-muted">All players by total score. Choose a player to see their scores.</p>
       </div>
-
-      <!-- Controls Row: Difficulty Selector & Segmented Tabs -->
-      <div class="flex flex-col items-center gap-4">
-        <div class="relative flex items-center justify-between w-full max-w-[480px] px-2 z-30">
-          <!-- Difficulty Dropdown Pill (Image 1: FTR dark dropdown) -->
-          <div class="relative">
-            <button
-              type="button"
-              @click="diffDropdownOpen = !diffDropdownOpen"
-              class="relative flex flex-col items-center justify-center px-6 py-2 rounded-xl  font-bold text-xs shadow-lg transition-transform  border border-white/20"
-              :class="[currentDiffConfig.bgClass, currentDiffConfig.rc === 1 ? 'text-bg' : 'text-white']"
-            >
-              <span class="text-[10px]   opacity-90">Difficulty</span>
-              <span class="text-sm tracking-widest font-semibold">{{ currentDiffConfig.label }}</span>
-              <svg class="h-3 w-3 mt-0.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-
-            <!-- Vertical Dropdown Menu (PST, PRS, FTR, ETR, BYD, ALL) -->
-            <div
-              v-if="diffDropdownOpen"
-              class="absolute left-0 mt-2 w-36 rounded-2xl bg-card p-2 shadow-2xl border border-line space-y-1 z-50 text-white animate-in fade-in zoom-in-95 duration-150"
-            >
-              <button
-                type="button"
-                @click="setDifficulty(null)"
-                :class="[
-                  'w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-bold font-mono transition-colors',
-                  selectedDiff === null ? 'bg-white/20 text-white' : 'text-muted hover:bg-white/10 hover:text-white'
-                ]"
-              >
-                <span>ALL</span>
-                <span class="text-[10px] text-dim">Total</span>
-              </button>
-
-              <button
-                v-for="d in difficultyOptions"
-                :key="d.code"
-                type="button"
-                @click="setDifficulty(d.rc)"
-                :class="[
-                  'w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-bold font-mono transition-colors',
-                  selectedDiff === d.rc ? 'bg-white/20 text-white' : 'text-muted hover:bg-white/10 hover:text-white'
-                ]"
-              >
-                <span :class="d.textClass">{{ d.code }}</span>
-                <span class="text-[10px] text-dim">{{ d.name }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Segmented View Tabs: World vs Score Data (Image 1) -->
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              @click="activeTab = 'world'"
-              :class="[
-                'px-6 py-2 rounded-xl  font-bold text-xs   transition shadow-md',
-                activeTab === 'world'
-                  ? 'bg-[#79287a] text-white border border-lav /40'
-                  : 'bg-card text-muted hover:bg-card-alt hover:text-white border border-line'
-              ]"
-            >
-              World
-            </button>
-            <NuxtLink
-              to="/admin/records"
-              class="px-5 py-2 rounded-xl  font-bold text-xs   bg-card text-muted hover:bg-card-alt hover:text-white border border-line transition shadow-md flex items-center gap-1.5"
-            >
-              <span>Score Data</span>
-              <svg class="h-3.5 w-3.5 text-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </NuxtLink>
-          </div>
-        </div>
-
-        <!-- Diamond Divider: "—— ◇ ——" -->
-        <div class="flex items-center justify-center w-full max-w-[460px] py-1">
-          <div class="h-px flex-1 bg-violet"></div>
-          <div class="mx-3 text-dim text-xs">◇</div>
-          <div class="h-px flex-1 bg-violet"></div>
-        </div>
+      <div class="pill-group" role="group" aria-label="Difficulty">
+        <button v-for="d in DIFFICULTIES" :key="d.code" type="button" class="pill !px-3 !py-1.5" :class="selectedDiff === d.rc ? 'pill-on' : ''" :aria-pressed="selectedDiff === d.rc" @click="selectedDiff = d.rc">{{ d.code }}</button>
       </div>
+    </div>
 
-      <!-- Featured / Top User Highlight Card (Image 1 user banner in Dark Mode) -->
-      <div v-if="featuredPlayer" class="relative">
-        <NuxtLink
-          :to="`/admin/records?userId=${featuredPlayer.userId}`"
-          class="group block relative w-full rounded-2xl bg-card border border-line shadow-xl p-4 sm:p-5 transition hover:shadow-2xl hover:border-lav overflow-hidden"
-        >
-          <!-- Left Decorative Accent Chevron -->
-          <div class="absolute left-0 top-0 bottom-0 w-3 bg-[#79287a]"></div>
-
-          <div class="flex items-center justify-between pl-3 pr-2">
-            <div class="min-w-0 pr-4">
-              <div class="text-[11px] font-bold   text-muted ">Featured Player</div>
-              <div class="text-xl sm:text-2xl font-semibold text-text tracking-tight  truncate group-hover:text-text transition-colors">
-                {{ featuredPlayer.name }}
-              </div>
-              <div class="mt-0.5 font-mono text-sm sm:text-base font-semibold text-warn">
-                {{ featuredPlayer.totalScoreFormatted }}
-              </div>
-            </div>
-
-            <!-- Diamond Avatar Frame -->
-            <div class="relative shrink-0 pr-2">
-              <div class="h-16 w-16 rotate-45 overflow-hidden rounded-2xl bg-card-alt   p-1 shadow-xl border-2 border-white/20">
-                <div class="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
-                  <PlayerAvatar :name="featuredPlayer.name" class="absolute inset-0 -rotate-45 scale-150" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </NuxtLink>
-      </div>
-
-      <!-- Ranked List of Players (Image 1 Ribbons) -->
-      <div v-if="pending" class="py-16 text-center">
-        <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-lav border-t-transparent"></div>
-        <div class="mt-3  text-xs   text-muted">Loading Leaderboards…</div>
-      </div>
-
-      <div v-else-if="leaderboard.length === 0" class="rounded-2xl bg-card p-8 text-center border border-line text-muted">
-        <p class=" font-semibold text-sm">No player scores found for this difficulty.</p>
-      </div>
-
-      <div v-else class="space-y-4">
-        <NuxtLink
-          v-for="entry in leaderboard"
-          :key="entry.userId"
-          :to="`/admin/records?userId=${entry.userId}`"
-          :class="[
-            'group relative block rounded-2xl p-4 sm:p-5 transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-2xl overflow-hidden cursor-pointer select-none',
-            getRibbonClasses(entry.rank)
-          ]"
-        >
-          <!-- Left Chevron Pointer / Rank Badge -->
-          <div class="flex items-center justify-between pr-2">
-            <!-- Rank & Info -->
-            <div class="flex items-center gap-4 sm:gap-6 min-w-0 pr-4">
-              <!-- Rank Number with Arcaea Arrow Badge -->
-              <div class="flex items-center gap-1 shrink-0  font-semibold text-2xl sm:text-3xl tracking-tighter" :class="getRankNumberColor(entry.rank)">
-                <span>#{{ entry.rank }}</span>
-              </div>
-
-              <!-- Player Credentials -->
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h3 class=" font-semibold text-lg sm:text-2xl tracking-tight truncate drop-shadow-sm" :class="getRankTextColor(entry.rank)">
-                    {{ entry.name }}
-                  </h3>
-                  <span
-                    v-if="entry.ratingPtt > 0"
-                    class="rounded-md bg-black/30 px-2 py-0.5 font-mono text-[11px] font-bold text-white/90 backdrop-blur-sm"
-                  >
-                    {{ entry.ratingPtt.toFixed(2) }}
-                  </span>
-                </div>
-
-                <!-- Total Score (Formatted e.g. 5,590,578,790) -->
-                <div class="mt-0.5 font-mono font-semibold text-sm sm:text-lg tracking-wide drop-shadow-sm" :class="getScoreColor(entry.rank)">
-                  {{ entry.totalScoreFormatted }}
-                </div>
-
-              </div>
-            </div>
-
-            <!-- Right: Diamond Avatar Frame (overlapping 45-deg square) -->
-            <div class="relative shrink-0 pr-1">
-              <div
-                :class="[
-                  'h-14 w-14 sm:h-16 sm:w-16 rotate-45 overflow-hidden rounded-2xl p-1 shadow-2xl transition-transform  border-2',
-                  getAvatarBorderColor(entry.rank)
-                ]"
-              >
-                <div class="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
-                  <PlayerAvatar :name="entry.name" class="absolute inset-0 -rotate-45 scale-150" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </NuxtLink>
-      </div>
+    <div class="panel overflow-hidden">
+      <p v-if="!leaderboard.length" class="px-6 py-16 text-center text-sm text-muted">{{ pending ? 'Loading…' : 'No player has a score on this difficulty.' }}</p>
+      <table v-else class="w-full text-sm" :class="pending ? 'opacity-60' : ''">
+        <thead class="text-left text-xs text-muted">
+          <tr class="border-b border-accent/10">
+            <th scope="col" class="w-14 py-3 pl-4 text-center font-normal">Rank</th>
+            <th scope="col" class="py-3 font-normal">Player</th>
+            <th scope="col" class="hidden py-3 text-right font-normal sm:table-cell">Charts</th>
+            <th scope="col" class="py-3 text-right font-normal">Potential</th>
+            <th scope="col" class="py-3 pl-3 pr-4 text-right font-normal sm:pl-8">Total score</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-accent/10">
+          <tr v-for="entry in leaderboard" :key="entry.userId" class="relative hover:bg-lav/30">
+            <td class="py-2.5 pl-4 text-center text-base font-bold tabular-nums" :class="entry.rank === 1 ? 'text-gold' : entry.rank > 3 ? 'text-dim' : ''">{{ entry.rank }}</td>
+            <td class="max-w-0 py-2.5">
+              <NuxtLink :to="`/admin/records?userId=${entry.userId}`" class="flex items-center gap-3 after:absolute after:inset-0">
+                <PlayerAvatar :name="entry.name" class="h-9 w-9 shrink-0 rounded-lg" />
+                <span class="min-w-0">
+                  <span class="block truncate font-semibold">{{ entry.name }}</span>
+                  <span class="block text-xs tabular-nums text-dim">{{ entry.userCode }}</span>
+                </span>
+              </NuxtLink>
+            </td>
+            <td class="hidden py-2.5 text-right tabular-nums text-muted sm:table-cell">{{ entry.playCount }}</td>
+            <td class="py-2.5 text-right font-semibold tabular-nums">{{ entry.ratingPtt.toFixed(2) }}</td>
+            <td class="py-2.5 pl-3 pr-4 text-right tabular-nums sm:pl-8">{{ entry.totalScore.toLocaleString('en-US') }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { LeaderboardEntry } from '~/types/leaderboard';
 
-definePageMeta({
-  layout: 'admin',
-  middleware: 'admin',
-});
+definePageMeta({ layout: 'admin', middleware: 'admin' });
 
-const activeTab = ref<'world' | 'friend'>('world');
-const selectedDiff = ref<number | null>(null);
-const diffDropdownOpen = ref(false);
-
-const difficultyOptions = [
-  { rc: 0, code: 'PST', name: 'Past', textClass: 'text-pst', bgClass: 'bg-pst' },
-  { rc: 1, code: 'PRS', name: 'Present', textClass: 'text-prs', bgClass: 'bg-prs' },
-  { rc: 2, code: 'FTR', name: 'Future', textClass: 'text-ftr', bgClass: 'bg-ftr' },
-  { rc: 4, code: 'ETR', name: 'Eternal', textClass: 'text-etr', bgClass: 'bg-etr' },
-  { rc: 3, code: 'BYD', name: 'Beyond', textClass: 'text-byd', bgClass: 'bg-byd' },
+const DIFFICULTIES = [
+  { rc: null, code: 'All' },
+  { rc: 0, code: 'PST' },
+  { rc: 1, code: 'PRS' },
+  { rc: 2, code: 'FTR' },
+  { rc: 4, code: 'ETR' },
+  { rc: 3, code: 'BYD' },
 ];
 
-const currentDiffConfig = computed(() => {
-  if (selectedDiff.value === null) {
-    return { rc: null, code: 'ALL', label: 'ALL', textClass: 'text-ftr', bgClass: 'bg-ftr' };
-  }
-  const match = difficultyOptions.find(d => d.rc === selectedDiff.value);
-  return match ? { ...match, label: match.code } : { rc: null, code: 'ALL', label: 'ALL', textClass: 'text-ftr', bgClass: 'bg-ftr' };
-});
-
-function setDifficulty(rc: number | null) {
-  selectedDiff.value = rc;
-  diffDropdownOpen.value = false;
-}
+// The link in the player scores opens the ranking of one difficulty.
+const asked = String(useRoute().query.diff ?? '');
+const selectedDiff = ref<number | null>(/^[0-4]$/.test(asked) ? Number(asked) : null);
 
 const { data, pending, error } = await useFetch('/api/admin/server/leaderboard', {
-  query: computed(() => ({
-    difficulty: selectedDiff.value !== null ? selectedDiff.value : undefined,
-  })),
+  query: computed(() => ({ difficulty: selectedDiff.value ?? undefined })),
 });
-
-const leaderboard = computed<LeaderboardEntry[]>(() => data.value?.leaderboard || []);
-const featuredPlayer = computed(() => leaderboard.value[0] || null);
-
-
-
-// Styling helpers matching Image 1 gold, silver, bronze ribbons in dark theme
-function getRibbonClasses(rank: number) {
-  switch (rank) {
-    case 1:
-      // Gold metallic gradient banner (#1)
-      return 'bg-card-alt    text-white shadow-lg /30 border-2 border-warn';
-    case 2:
-      // Silver metallic gradient banner (#2)
-      return 'bg-card-alt    text-white shadow-lg /30 border-2 border-[#cbd5e1]';
-    case 3:
-      // Bronze / Copper gradient banner (#3)
-      return 'bg-card-alt    text-white shadow-lg /30 border-2 border-[#fb923c]';
-    default:
-      // #4+ Dark glass sleek ribbon
-      return 'bg-card hover:bg-card-alt text-text border border-line hover:border-line shadow-md';
-  }
-}
-
-function getRankTextColor(rank: number) {
-  return 'text-text';
-}
-
-function getScoreColor(rank: number) {
-  if (rank <= 3) return 'text-white/95';
-  return 'text-warn';
-}
-
-function getRankNumberColor(rank: number) {
-  if (rank === 1) return 'text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]';
-  if (rank === 2) return 'text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]';
-  if (rank === 3) return 'text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]';
-  return 'text-dim group-hover:text-muted';
-}
-
-function getAvatarBorderColor(rank: number) {
-  if (rank === 1) return 'border-warn bg-[#b45309]';
-  if (rank === 2) return 'border-[#cbd5e1] bg-[#334155]';
-  if (rank === 3) return 'border-[#fb923c] bg-[#7c2d12]';
-  return 'border-white/20 bg-violet';
-}
+const leaderboard = computed(() => (data.value?.leaderboard ?? []) as unknown as LeaderboardEntry[]);
 </script>
-
-<style scoped>
-.header-hexagon {
-  clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
-}
-</style>

@@ -150,6 +150,23 @@ CREATE TABLE IF NOT EXISTS plays (
     play_rating REAL NOT NULL,
     played_at INTEGER
 );
+
+CREATE TABLE IF NOT EXISTS song_stars (
+    song_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    created_at INTEGER,
+    PRIMARY KEY (song_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS player_preferences (
+    user_id INTEGER PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 `);
 
 function ensureColumn(table: string, column: string, definition: string) {

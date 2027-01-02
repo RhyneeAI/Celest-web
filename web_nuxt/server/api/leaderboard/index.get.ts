@@ -1,10 +1,9 @@
-import fs from 'fs';
-import path from 'path';
 import { defineEventHandler, getQuery, setHeader } from 'h3';
 import { grade } from '../../../app/utils/arcaea-rating.ts';
 import { gameApi } from '../../utils/game-api.ts';
+import { friendsFor } from '../../utils/friends.ts';
 import { getPlayerId } from '../../utils/player-session.ts';
-import { getPartnerIconsDir } from '../../utils/server-paths.ts';
+import { partnerIcon } from '../../utils/partners.ts';
 import { loadSongMetadataLookup } from '../../utils/song-metadata.ts';
 
 const SHOWN = 50;
@@ -23,14 +22,6 @@ interface Row {
     total_plays: number;
 }
 
-function iconOf({ character_id: id, is_uncapped }: Row): string | null {
-    const dir = getPartnerIconsDir();
-    if (!dir || id === null) return null;
-    const names = is_uncapped ? [`${id}u`, `${id}`] : [`${id}`];
-    const name = names.find((n) => fs.existsSync(path.join(dir, `${n}_icon.png`)));
-    return name ? `/api/partner/${name}?size=sm` : null;
-}
-
 /** Everyone on the board. Cached, because it counts every play on the server. */
 const loadPlayers = defineCachedFunction(async () => {
     const [{ players }, { songTitles, codeOf }] = await Promise.all([
@@ -40,7 +31,7 @@ const loadPlayers = defineCachedFunction(async () => {
     return players.map((p) => ({
         userId: p.user_id,
         name: p.name,
-        icon: iconOf(p),
+        icon: partnerIcon(p.character_id, p.is_uncapped),
         level: p.level,
         exp: p.exp,
         potential: Number(p.rating_ptt) || 0,
@@ -59,7 +50,7 @@ const loadPlayers = defineCachedFunction(async () => {
 }, { name: 'leaderboard-v7', getKey: () => 'all', maxAge: 60 });
 
 /**
- * The first 50 players, and the signed-in player wherever they are.
+ * The first 50 players (with `friends=1`, of the signed-in player and their friends), and the signed-in player wherever they are.
  * Public, so a user id or friend code must never be in the answer.
  */
 export default defineEventHandler(async (event) => {
@@ -67,7 +58,10 @@ export default defineEventHandler(async (event) => {
     const by = getQuery(event).by === 'plays' ? 'totalPlays' : 'potential';
     const id = getPlayerId(event);
 
-    const ranked = [...(await loadPlayers())]
+    const friends = await friendsFor(event);
+
+    const ranked = (await loadPlayers())
+        .filter((p) => !friends || friends.has(p.userId))
         .sort((a, b) => b[by] - a[by] || b.potential - a.potential)
         .map(({ userId, ...player }, i) => ({ ...player, rank: i + 1, isMe: userId === id }));
     return {

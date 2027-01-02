@@ -1,14 +1,14 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-text ">Testing Tools & OCR Vision</h1>
+      <h1 class="text-2xl font-bold sm:text-3xl">Testing Tools & OCR Vision</h1>
       <p class="text-sm text-muted">Diagnostic utilities for Arcaea rating engine verification and live OCR Best 50 testing.</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Rating Formula Unit Verification -->
-      <div class="rounded-3xl bg-card p-6 border border-line space-y-4">
-        <h2 class="text-sm font-bold   text-dim">1. Rating Engine Unit Verification</h2>
+      <div class="panel p-6 space-y-4">
+        <h2 class="text-sm font-bold text-dim">1. Rating Engine Unit Verification</h2>
         <p class="text-xs text-muted">
           Verifies test cases against official Arcaea scoring rules (max(0, constant + modifier) + 0.2 clear bonus).
         </p>
@@ -17,27 +17,27 @@
           <div
             v-for="t in testCases"
             :key="t.name"
-            class="flex items-center justify-between rounded-xl bg-bg p-3 text-xs border border-line"
+            class="flex items-center justify-between rounded-xl bg-bg p-3 text-xs border border-accent/10"
           >
             <div>
               <div class="font-semibold text-text">{{ t.name }}</div>
-              <div class="font-mono text-[11px] text-dim">
+              <div class="font-mono text-xs text-dim">
                 cc: {{ t.constant }} &bull; score: {{ t.score.toLocaleString() }} &bull; lamp: {{ t.lamp }}
               </div>
             </div>
             <div class="text-right">
               <span class="font-mono font-bold text-sm text-prs">{{ t.result.toFixed(3) }}</span>
-              <span class="block text-[10px] text-muted font-mono">exp: {{ t.expected }}</span>
+              <span class="block text-[11px] text-muted font-mono">exp: {{ t.expected }}</span>
             </div>
           </div>
         </div>
       </div>
 
       <!-- OCR Vision Best 50 Testing -->
-      <div class="rounded-3xl bg-card p-6 border border-line space-y-4">
+      <div class="panel p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold   text-dim">2. OCR Best 50 Vision Reader</h2>
-          <span class="rounded-lg bg-lav/40 px-2.5 py-0.5 text-[10px] font-bold font-mono text-prs">
+          <h2 class="text-sm font-bold text-dim">2. OCR Best 50 Vision Reader</h2>
+          <span class="rounded-lg bg-lav/40 px-2.5 py-0.5 text-[11px] font-bold font-mono text-prs">
             FastAPI Connected
           </span>
         </div>
@@ -56,13 +56,13 @@
 
         <div
           @click="fileInputRef?.click()"
-          class="rounded-2xl border-2 border-dashed border-line p-8 text-center space-y-3 bg-bg/50 hover:border-lav transition-colors cursor-pointer"
+          class="rounded-xl border-2 border-dashed border-accent/10 p-8 text-center space-y-3 bg-bg/50 hover:border-lav transition-colors"
         >
           <div>
             <span class="text-sm font-semibold text-text">
               {{ isUploading ? 'Processing screenshot via OCR…' : 'Click to upload Best 50 screenshot' }}
             </span>
-            <p class="text-[11px] text-dim mt-1">PNG or JPG official Best 50 export (5×10 grid)</p>
+            <p class="text-xs text-dim mt-1">PNG or JPG official Best 50 export (5×10 grid)</p>
           </div>
         </div>
 
@@ -72,16 +72,16 @@
 
         <!-- OCR Results Summary -->
         <div v-if="ocrResult" class="space-y-3 pt-2">
-          <div class="rounded-2xl bg-bg p-4 border border-line space-y-2">
-            <div class="flex items-center justify-between border-b border-line pb-2">
+          <div class="rounded-xl bg-bg p-4 border border-accent/10 space-y-2">
+            <div class="flex items-center justify-between border-b border-accent/10 pb-2">
               <span class="text-xs text-muted">Detected Player:</span>
-              <span class="font-bold text-sm text-warn ">{{ ocrResult.nickname || 'Unknown' }}</span>
+              <span class="font-bold text-sm text-warn">{{ ocrResult.nickname || 'Unknown' }}</span>
             </div>
-            <div class="flex items-center justify-between border-b border-line pb-2 text-xs">
+            <div class="flex items-center justify-between border-b border-accent/10 pb-2 text-xs">
               <span class="text-muted">Generated Date:</span>
               <span class="font-mono text-text">{{ ocrResult.generated_date || '—' }}</span>
             </div>
-            <div class="flex items-center justify-between border-b border-line pb-2 text-xs">
+            <div class="flex items-center justify-between border-b border-accent/10 pb-2 text-xs">
               <span class="text-muted">Profile Potential:</span>
               <span class="font-mono font-bold text-prs">{{ ocrResult.printed_potential }} {{ ocrResult.potential_stars || '' }}</span>
             </div>
@@ -96,7 +96,7 @@
             <div
               v-for="card in ocrResult.cards?.slice(0, 10)"
               :key="card.rank"
-              class="flex items-center justify-between rounded-xl bg-bg px-3 py-2 text-xs border border-line"
+              class="flex items-center justify-between rounded-xl bg-bg px-3 py-2 text-xs border border-accent/10"
             >
               <div class="flex items-center gap-2 truncate">
                 <span class="font-mono font-bold text-dim">#{{ card.rank }}</span>
@@ -104,13 +104,13 @@
               </div>
               <div class="flex items-center gap-2 font-mono shrink-0">
                 <span class="text-warn font-bold">{{ card.score_formatted }}</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet text-prs">{{ card.grade }}</span>
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-violet text-prs">{{ card.grade }}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="rounded-xl bg-bg p-3 text-[11px] text-muted border border-line flex items-center justify-between">
+        <div class="rounded-xl bg-bg p-3 text-xs text-muted border border-accent/10 flex items-center justify-between">
           <span>Vision Service (FastAPI):</span>
           <span class="font-mono text-prs">http://127.0.0.1:8001/ocr/best50</span>
         </div>

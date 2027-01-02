@@ -8,10 +8,16 @@ export default defineNuxtConfig({
   css: [
     '~/assets/css/main.css'
   ],
+  vite: {
+    // Used in a worker only. Bundled ahead of time it would lose its .wasm file.
+    optimizeDeps: { exclude: ['onnxruntime-web'] },
+    worker: { format: 'es' }
+  },
   routeRules: {
     // Addresses from before the public site was only about Celest.
     '/celest': { redirect: '/' },
     '/packs': { redirect: '/' },
+    '/songs': { redirect: '/' },
     '/celest-constants': { redirect: '/constants' }
   },
   runtimeConfig: {
@@ -38,7 +44,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap' }
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap' }
       ]
     }
   }

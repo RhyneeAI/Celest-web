@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, primaryKey } from 'drizzle-orm/sqlite-core';
 
 // ============================================================================
 // 1. OFFICIAL ARCAEA CATALOG SCHEMA (Strictly separated from unofficial/server)
@@ -133,4 +133,27 @@ export const plays = sqliteTable('plays', {
     clearType: text('clear_type').notNull(), // lost, easy_clear, normal_clear, hard_clear, full_recall, pure_memory
     playRating: real('play_rating').notNull(),
     playedAt: integer('played_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+});
+
+/** Songs that players marked with a star. `user_id` and `song_id` are those of the game server. */
+export const songStars = sqliteTable(
+    'song_stars',
+    {
+        songId: text('song_id').notNull(),
+        userId: integer('user_id').notNull(),
+        createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+    },
+    (t) => [primaryKey({ columns: [t.songId, t.userId] })]
+);
+
+/** What a player chose on the Preferences page, as JSON. `user_id` is that of the game server. */
+export const playerPreferences = sqliteTable('player_preferences', {
+    userId: integer('user_id').primaryKey(),
+    value: text('value').notNull(),
+});
+
+/** Small things the admin can change without a deploy, as JSON. */
+export const siteSettings = sqliteTable('site_settings', {
+    key: text('key').primaryKey(),
+    value: text('value').notNull(),
 });

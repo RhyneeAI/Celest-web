@@ -15,7 +15,7 @@ services:
       - ./packlist.json:/app/data/packlist.json:ro
       # Arcaea's own backgrounds. The chart preview only sends blurred copies of them.
       - ./storage/backgrounds:/app/data/native-backgrounds:ro
-      # Partner icons for the leaderboard. Only the `*_icon.png` files are served.
+      # Partner icons (`<id>_icon.png`) and the whole figures (`1080/<id>.png`) for the account page.
       - ./storage/characters:/app/data/partner-icons:ro
       # Song files only (jackets, audio, packages). Everything else comes from the API.
       - /home/sefeo-english/celest-server/database:/app/ArcaeaServerFork/database:ro

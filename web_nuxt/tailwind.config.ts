@@ -1,5 +1,8 @@
 import type { Config } from 'tailwindcss';
 
+// The values are in `assets/css/main.css`.
+const themed = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 export default {
   content: [
     './app/**/*.{vue,js,ts,jsx,tsx}',
@@ -12,30 +15,34 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Exo 2"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        brand: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['var(--font)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        brand: ['var(--font-brand)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['var(--font)', 'ui-sans-serif', 'sans-serif'], // figures are not set in a typewriter font
       },
       borderRadius: {
-        xl: '0.5rem',
-        '2xl': '0.5rem',
-        '3xl': '0.625rem',
+        md: 'var(--r-md)',
+        lg: 'var(--r-lg)',
+        xl: 'var(--r-xl)',
+        '2xl': 'var(--r-xl)',
+        '3xl': 'var(--r-xl)',
       },
       boxShadow: {
         sm: 'none', DEFAULT: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none', inner: 'none',
       },
       colors: {
-        line: '#262a45',
-        bg: '#0c0c22',
-        text: '#fffafa',
-        card: '#1a1d32',
-        'card-alt': '#1e203a',
-        violet: '#16133e',
-        lav: '#3f3c68',
-        badge: '#7b5d85',
-        dim: '#6f6e80',
-        muted: '#9a99a8',
-        neutral: '#8886a0',
+        line: themed('line'),
+        bg: themed('bg'),
+        text: themed('text'),
+        card: themed('card'),
+        'card-alt': themed('card-alt'),
+        violet: themed('violet'),
+        lav: themed('lav'),
+        badge: themed('badge'),
+        dim: themed('dim'),
+        muted: themed('muted'),
+        neutral: themed('neutral'),
+        accent: themed('accent'),
+        gold: '#ffd98a',
 
         pst: '#03a8e6',
         prs: '#acff82',

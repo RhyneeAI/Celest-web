@@ -1,11 +1,11 @@
 <template>
-  <div ref="frame" class="overflow-hidden rounded-lg bg-card" :class="full ? 'flex flex-col' : ''" @keydown="onKey" @keyup="onKeyUp">
+  <div ref="frame" class="overflow-hidden rounded-xl border border-accent/10 bg-card" :class="full ? 'flex flex-col' : ''" @keydown="onKey" @keyup="onKeyUp">
     <div
       ref="stage"
       tabindex="0"
       role="application"
       aria-label="Chart playfield"
-      class="relative outline-none [container-type:inline-size] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text/40"
+      class="relative outline-none [container-type:size] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text/40"
       :class="full ? 'min-h-0 flex-1' : 'aspect-[4/3] sm:aspect-video'"
       @wheel="onWheel"
     >
@@ -63,7 +63,7 @@
           <ChevronRight class="h-4 w-4" aria-hidden="true" />
         </button>
         <div class="relative flex min-w-0 flex-1 items-center">
-          <input :value="time" type="range" min="0" :max="end" step="1" aria-label="Position" class="w-full accent-text" @input="seek(Number(($event.target as HTMLInputElement).value))" />
+          <input :value="time" type="range" min="0" :max="end" step="1" aria-label="Position" class="w-full accent-accent" @input="seek(Number(($event.target as HTMLInputElement).value))" />
           <span
             v-for="t in starts"
             :key="t"
@@ -82,12 +82,12 @@
             <component :is="volume && !silent ? Volume2 : VolumeX" class="h-4 w-4" aria-hidden="true" />
           </button>
           <span v-if="silent">{{ audio ? 'No music in this browser' : 'No music for this song' }}</span>
-          <input v-else v-model.number="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" class="w-20 accent-text" />
+          <input v-else v-model.number="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" class="w-20 accent-accent" />
         </div>
         <div class="flex items-center gap-1" role="group" aria-label="Note speed">
           <span class="mr-1">Note speed</span>
           <button type="button" class="rounded-md bg-card-alt p-1.5 text-text hover:bg-lav disabled:opacity-40" aria-label="Slower notes" :disabled="noteSpeed <= 1" @click="addSpeed(-0.1)"><Minus class="h-3.5 w-3.5" aria-hidden="true" /></button>
-          <input v-model.number="noteSpeed" type="range" min="1" max="10" step="0.1" aria-label="Note speed" class="w-24 accent-text" />
+          <input v-model.number="noteSpeed" type="range" min="1" max="10" step="0.1" aria-label="Note speed" class="w-24 accent-accent" />
           <button type="button" class="rounded-md bg-card-alt p-1.5 text-text hover:bg-lav disabled:opacity-40" aria-label="Faster notes" :disabled="noteSpeed >= 10" @click="addSpeed(0.1)"><Plus class="h-3.5 w-3.5" aria-hidden="true" /></button>
           <span class="w-7 text-right tabular-nums text-text">{{ noteSpeed.toFixed(1) }}</span>
         </div>
@@ -104,7 +104,7 @@
           </select>
         </label>
         <label v-if="special" class="flex items-center gap-2">
-          <input v-model="effects" type="checkbox" class="h-4 w-4 accent-text" />
+          <input v-model="effects" type="checkbox" class="h-4 w-4 accent-accent" />
           Chart effects
         </label>
         <button v-if="starts.length" type="button" class="rounded-md bg-card-alt px-2.5 py-1 text-text hover:bg-lav" @click="nextEffect">Next effect</button>
@@ -241,7 +241,13 @@ function followMusic(t: number, passed: number): number {
   // When the chart is ahead, it waits. Going back a little would show as a stutter.
   return Math.max(t, t + passed + apart * (apart < -100 ? 1 : 0.1));
 }
-watch(playing, (on) => (on ? startMusic() : music?.pause()));
+const siteMusicHold = useMusicHold();
+watch(playing, (on) => {
+  if (on) siteMusicHold.value = true; // one song at a time
+  if (on) startMusic();
+  else music?.pause();
+});
+onBeforeUnmount(() => (siteMusicHold.value = false));
 watch(rate, (r) => {
   if (music) music.playbackRate = r;
 });
@@ -415,7 +421,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .combo {
-  font-size: clamp(2.5rem, 11cqw, 6.5rem);
+  /* A share of the view, whatever its size. */
+  font-size: min(6.5cqw, 11.5cqh);
   color: rgb(150 100 190 / 0.75);
 }
 </style>

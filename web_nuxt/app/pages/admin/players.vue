@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <AdminLoadError :errors="[error]" />
     <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-      <h1 class="text-xl font-semibold">Players</h1>
+      <h1 class="text-2xl font-bold sm:text-3xl">Players</h1>
       <p class="text-sm text-muted">
         <span class="tabular-nums text-text">{{ totalCount }}</span> registered ·
         <span class="tabular-nums text-text">{{ activeCount }}</span> active ·
@@ -16,14 +16,14 @@
         v-model="searchQuery"
         type="search"
         placeholder="Name, user code, UID, or email"
-        class="min-w-[14rem] flex-1 rounded-lg bg-card px-3 py-2 placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
+        class="field min-w-[14rem] flex-1 px-3 py-2 placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
       />
-      <select v-model="filterStatus" aria-label="Status" class="rounded-lg bg-card px-2 py-2">
+      <select v-model="filterStatus" aria-label="Status" class="field px-2 py-2">
         <option value="all">All accounts</option>
         <option value="active">Active</option>
         <option value="banned">Banned</option>
       </select>
-      <select v-model="sortBy" aria-label="Sort" class="rounded-lg bg-card px-2 py-2">
+      <select v-model="sortBy" aria-label="Sort" class="field px-2 py-2">
         <option value="uuid_asc">UID, lowest first</option>
         <option value="uuid_desc">UID, highest first</option>
         <option value="rank">World rank</option>
@@ -32,16 +32,16 @@
         <option value="name_asc">Name A–Z</option>
         <option value="name_desc">Name Z–A</option>
       </select>
-      <select v-model="clearDiff" aria-label="Clear counts for difficulty" class="rounded-lg bg-card px-2 py-2">
+      <select v-model="clearDiff" aria-label="Clear counts for difficulty" class="field px-2 py-2">
         <option value="all">Clears: all</option>
         <option v-for="d in ['pst', 'prs', 'ftr', 'byd', 'etr']" :key="d" :value="d">Clears: {{ d.toUpperCase() }}</option>
       </select>
-      <button type="button" class="rounded-lg border border-line px-3 py-2 hover:bg-card disabled:opacity-50" :disabled="pending" @click="() => refresh()">
+      <button type="button" class="rounded-lg border border-accent/10 px-3 py-2 hover:bg-card disabled:opacity-50" :disabled="pending" @click="() => refresh()">
         {{ pending ? 'Refreshing…' : 'Refresh' }}
       </button>
     </div>
 
-    <div class="border-y border-line">
+    <div class="border-y border-accent/10">
       <div class="hidden text-xs text-dim lg:grid lg:py-2" :class="ROW">
         <span class="text-right">Rank</span>
         <span>Player</span>
@@ -53,9 +53,9 @@
         <span class="text-right">Memories</span>
       </div>
 
-      <p v-if="!paginatedPlayers.length" class="border-t border-line py-12 text-center text-sm text-muted">No players match these filters.</p>
+      <p v-if="!paginatedPlayers.length" class="border-t border-accent/10 py-12 text-center text-sm text-muted">No players match these filters.</p>
 
-      <div v-for="p in paginatedPlayers" :key="p.userId" class="border-t border-line">
+      <div v-for="p in paginatedPlayers" :key="p.userId" class="border-t border-accent/10">
         <button
           type="button"
           class="grid w-full items-center py-2 text-left text-sm hover:bg-card"
@@ -99,13 +99,13 @@
           </p>
           <div class="flex flex-wrap gap-2 text-[13px]">
             <NuxtLink :to="`/admin/records?userId=${p.userId}`" class="rounded-md bg-text px-3 py-1.5 font-semibold text-bg hover:bg-text/90">Score data</NuxtLink>
-            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openActivityModal(p)">Activity</button>
-            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openProfileModal(p)">Edit profile</button>
-            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openMemoriesModal(p)">Memories</button>
-            <button type="button" class="rounded-md border border-line px-3 py-1.5 hover:bg-card-alt" @click="openPasswordModal(p)">Password</button>
+            <button type="button" class="rounded-md border border-accent/10 px-3 py-1.5 hover:bg-card-alt" @click="openActivityModal(p)">Activity</button>
+            <button type="button" class="rounded-md border border-accent/10 px-3 py-1.5 hover:bg-card-alt" @click="openProfileModal(p)">Edit profile</button>
+            <button type="button" class="rounded-md border border-accent/10 px-3 py-1.5 hover:bg-card-alt" @click="openMemoriesModal(p)">Memories</button>
+            <button type="button" class="rounded-md border border-accent/10 px-3 py-1.5 hover:bg-card-alt" @click="openPasswordModal(p)">Password</button>
             <button
               type="button"
-              class="ml-auto rounded-md border border-line px-3 py-1.5 hover:bg-card-alt"
+              class="ml-auto rounded-md border border-accent/10 px-3 py-1.5 hover:bg-card-alt"
               :class="p.isBanned ? 'text-prs' : 'text-byd'"
               @click="toggleBan(p)"
             >
@@ -119,16 +119,16 @@
     <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
       <label class="flex items-center gap-2">
         Rows
-        <select v-model.number="perPage" class="rounded-lg bg-card px-2 py-1 text-text">
+        <select v-model.number="perPage" class="field px-2 py-1 text-text">
           <option :value="20">20</option>
           <option :value="50">50</option>
           <option :value="1000">All</option>
         </select>
       </label>
       <div v-if="totalPages > 1" class="flex items-center gap-2">
-        <button type="button" class="rounded-md border border-line px-3 py-1 hover:bg-card disabled:opacity-40" :disabled="currentPage <= 1" @click="currentPage--">Previous</button>
+        <button type="button" class="rounded-md border border-accent/10 px-3 py-1 hover:bg-card disabled:opacity-40" :disabled="currentPage <= 1" @click="currentPage--">Previous</button>
         <span class="tabular-nums">{{ currentPage }} / {{ totalPages }}</span>
-        <button type="button" class="rounded-md border border-line px-3 py-1 hover:bg-card disabled:opacity-40" :disabled="currentPage >= totalPages" @click="currentPage++">Next</button>
+        <button type="button" class="rounded-md border border-accent/10 px-3 py-1 hover:bg-card disabled:opacity-40" :disabled="currentPage >= totalPages" @click="currentPage++">Next</button>
       </div>
     </div>
 
@@ -136,24 +136,24 @@
     <Teleport to="body">
       <div
         v-if="activityPlayer"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-md animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-3 sm:p-4 backdrop-blur-sm"
         @click.self="activityPlayer = null"
       >
-        <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-[#14162e] border border-[#2b2d4f] text-text shadow-2xl overflow-hidden">
+        <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-bg/50 border border-accent/10 text-text shadow-2xl overflow-hidden">
           <!-- Header -->
-          <div class="p-4 sm:p-5 border-b border-[#2b2d4f] flex items-center justify-between gap-3 bg-card/80 shrink-0">
+          <div class="p-4 sm:p-5 border-b border-accent/10 flex items-center justify-between gap-3 bg-card/80 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
               <!-- Arcaea Diamond Character Profile Avatar -->
               <div class="relative size-13 shrink-0 flex items-center justify-center">
-                <div class="h-9 w-9 rotate-45 overflow-hidden rounded-lg bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
-                  <div class="relative h-full w-full overflow-hidden rounded-md bg-slate-900">
+                <div class="h-9 w-9 rotate-45 overflow-hidden rounded-lg bg-card-alt p-0.5 shrink-0 border border-white/20">
+                  <div class="relative h-full w-full overflow-hidden rounded-md bg-card">
                     <PlayerAvatar :name="activityPlayer.name" class="absolute inset-0 -rotate-45 scale-150 text-sm" />
                   </div>
                 </div>
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <h3 class="text-base font-bold  text-white truncate">{{ activityPlayer.name }}</h3>
+                  <h3 class="text-base font-bold text-text truncate">{{ activityPlayer.name }}</h3>
                   <span class="text-xs font-mono text-muted">#{{ activityPlayer.userId }}</span>
                 </div>
                 <div class="text-xs text-muted font-mono">
@@ -165,22 +165,22 @@
             <button
               type="button"
               @click="activityPlayer = null"
-              class="text-muted hover:text-white p-1 rounded-lg"
+              class="text-muted hover:text-text p-1 rounded-lg"
             >
               ✕
             </button>
           </div>
 
           <!-- Tab Bar -->
-          <div class="px-4 pt-3 flex items-center gap-2 border-b border-[#2b2d4f] shrink-0 bg-bg/40">
+          <div class="px-4 pt-3 flex items-center gap-2 border-b border-accent/10 shrink-0 bg-bg/40">
             <button
               type="button"
               @click="activityTab = 'logins'"
               :class="[
-                'px-3 py-1.5 text-xs font-bold border-b-2 transition-all cursor-pointer',
+                'px-3 py-1.5 text-xs font-bold border-b-2',
                 activityTab === 'logins'
                   ? 'border-lav text-text'
-                  : 'border-transparent text-muted hover:text-white'
+                  : 'border-transparent text-muted hover:text-text'
               ]"
             >
               Login Sessions ({{ activityData?.logins?.length ?? 0 }})
@@ -189,10 +189,10 @@
               type="button"
               @click="activityTab = 'plays'"
               :class="[
-                'px-3 py-1.5 text-xs font-bold border-b-2 transition-all cursor-pointer',
+                'px-3 py-1.5 text-xs font-bold border-b-2',
                 activityTab === 'plays'
                   ? 'border-lav text-text'
-                  : 'border-transparent text-muted hover:text-white'
+                  : 'border-transparent text-muted hover:text-text'
               ]"
             >
               Recent Plays ({{ activityData?.recentPlays?.length ?? 0 }})
@@ -217,23 +217,23 @@
               <div
                 v-for="(log, idx) in activityData?.logins"
                 :key="idx"
-                class="rounded-2xl bg-bg p-3 border border-line flex items-center justify-between text-xs"
+                class="rounded-xl bg-bg p-3 border border-accent/10 flex items-center justify-between text-xs"
               >
                 <div class="space-y-0.5">
                   <div class="font-mono font-bold text-text flex items-center gap-2">
                     <span>IP: {{ log.ipAddress }}</span>
-                    <span v-if="idx === 0" class="text-[9.5px] px-1.5 py-0.2 rounded bg-prs/20 text-prs font-mono">
+                    <span v-if="idx === 0" class="text-[11px] px-1.5 py-0.2 rounded bg-prs/20 text-prs font-mono">
                       Current
                     </span>
                   </div>
-                  <div class="text-[11px] text-dim font-mono">
+                  <div class="text-xs text-dim font-mono">
                     Device: {{ log.device }}
                   </div>
                 </div>
 
-                <div class="text-right font-mono text-[11px] text-muted">
+                <div class="text-right font-mono text-xs text-muted">
                   <div>{{ log.relativeTime }}</div>
-                  <div class="text-[10px] text-dim">{{ log.formattedTime }}</div>
+                  <div class="text-[11px] text-dim">{{ log.formattedTime }}</div>
                 </div>
               </div>
             </div>
@@ -246,33 +246,33 @@
               <div
                 v-for="(pl, idx) in activityData?.recentPlays"
                 :key="idx"
-                class="rounded-2xl bg-bg p-3 border border-line flex items-center justify-between text-xs gap-3"
+                class="rounded-xl bg-bg p-3 border border-accent/10 flex items-center justify-between text-xs gap-3"
               >
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
                     <span
                       :class="[
-                        'px-1.5 py-0.5 rounded text-[9.5px] font-semibold font-mono shrink-0',
+                        'px-1.5 py-0.5 rounded text-[11px] font-semibold font-mono shrink-0',
                         getGradeBadgeClass(pl.grade)
                       ]"
                     >
                       {{ pl.grade }}
                     </span>
-                    <b class="text-white truncate ">{{ pl.songTitle }}</b>
-                    <span class="text-[10px] font-mono font-bold text-text shrink-0">
+                    <b class="text-text truncate">{{ pl.songTitle }}</b>
+                    <span class="text-[11px] font-mono font-bold text-text shrink-0">
                       [{{ pl.difficultyCode }}]
                     </span>
                   </div>
-                  <div class="text-[11px] text-muted font-mono mt-0.5 flex items-center gap-2">
+                  <div class="text-xs text-muted font-mono mt-0.5 flex items-center gap-2">
                     <span>Score: <b class="text-warn">{{ pl.scoreFormatted }}</b></span>
                     <span>•</span>
                     <span :style="{ color: pl.lamp?.color || '#9a99a8' }">{{ pl.lamp?.label || 'Clear' }}</span>
                   </div>
                 </div>
 
-                <div class="text-right font-mono text-[11px] text-muted shrink-0">
+                <div class="text-right font-mono text-xs text-muted shrink-0">
                   <div>{{ pl.relativeTime }}</div>
-                  <div class="text-[10px] text-dim">{{ pl.formattedTime }}</div>
+                  <div class="text-[11px] text-dim">{{ pl.formattedTime }}</div>
                 </div>
               </div>
             </div>
@@ -285,31 +285,31 @@
     <Teleport to="body">
       <div
         v-if="editingMemoriesPlayer"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm"
         @click.self="editingMemoriesPlayer = null"
       >
-        <div class="w-full max-w-sm rounded-3xl bg-card p-6 border border-line text-text shadow-2xl space-y-4">
+        <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-sm p-6 text-text space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold ">Adjust Memories</h3>
-            <button type="button" @click="editingMemoriesPlayer = null" class="text-muted hover:text-white">✕</button>
+            <h3 class="text-base font-bold">Adjust Memories</h3>
+            <button type="button" @click="editingMemoriesPlayer = null" class="text-muted hover:text-text">✕</button>
           </div>
 
           <p class="text-xs text-muted">
-            Update memories balance for player <b class="text-white">{{ editingMemoriesPlayer.name }}</b> (UID {{ editingMemoriesPlayer.userId }}).
+            Update memories balance for player <b class="text-text">{{ editingMemoriesPlayer.name }}</b> (UID {{ editingMemoriesPlayer.userId }}).
           </p>
 
-          <div class="p-3 rounded-2xl bg-bg border border-line flex items-center justify-between text-xs">
+          <div class="p-3 rounded-xl bg-bg border border-accent/10 flex items-center justify-between text-xs">
             <span class="text-dim">Current Balance:</span>
-            <span class="font-mono font-bold text-[#60a5fa]">{{ editingMemoriesPlayer.memories.toLocaleString() }} MEM</span>
+            <span class="font-mono font-bold text-accent">{{ editingMemoriesPlayer.memories.toLocaleString() }} MEM</span>
           </div>
 
           <!-- Mode Selector -->
-          <div class="flex rounded-xl bg-bg p-1 border border-line">
+          <div class="flex rounded-xl bg-bg p-1 border border-accent/10">
             <button
               type="button"
               @click="memoriesMode = 'add'"
               :class="[
-                'flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer',
+                'flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors',
                 memoriesMode === 'add' ? 'bg-card-alt text-text' : 'text-dim'
               ]"
             >
@@ -319,7 +319,7 @@
               type="button"
               @click="memoriesMode = 'set'"
               :class="[
-                'flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer',
+                'flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors',
                 memoriesMode === 'set' ? 'bg-card-alt text-text' : 'text-dim'
               ]"
             >
@@ -334,7 +334,7 @@
               :key="amt"
               type="button"
               @click="memoriesAmount = amt"
-              class="px-2.5 py-1 rounded-lg bg-card-alt hover:bg-lav text-xs font-mono font-bold text-[#60a5fa] border border-line transition-colors cursor-pointer"
+              class="btn-soft px-2.5 py-1 text-xs font-mono text-accent"
             >
               +{{ amt.toLocaleString() }}
             </button>
@@ -342,24 +342,24 @@
 
           <!-- Amount Input -->
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Amount</label>
+            <label class="block text-xs font-bold text-dim mb-1">Amount</label>
             <input
               v-model.number="memoriesAmount"
               type="number"
               min="0"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-lav rounded-xl text-sm font-mono font-bold text-white focus:outline-none"
+              class="field w-full px-3 py-2 text-sm font-mono font-bold"
             />
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
-            <button type="button" @click="editingMemoriesPlayer = null" class="px-4 py-2 rounded-xl bg-card-alt text-xs font-bold text-muted hover:text-white">
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-accent/10">
+            <button type="button" @click="editingMemoriesPlayer = null" class="btn-soft px-4 py-2 text-xs">
               Cancel
             </button>
             <button
               type="button"
               :disabled="savingMemories"
               @click="submitMemories"
-              class="px-4 py-2 rounded-xl bg-[#60a5fa] hover:bg-[#3b82f6] text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50"
+              class="btn-main px-4 py-2 text-xs"
             >
               {{ savingMemories ? 'Updating…' : 'Save Balance' }}
             </button>
@@ -372,38 +372,38 @@
     <Teleport to="body">
       <div
         v-if="resettingPasswordPlayer"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm"
         @click.self="resettingPasswordPlayer = null"
       >
-        <div class="w-full max-w-sm rounded-3xl bg-card p-6 border border-line text-text shadow-2xl space-y-4">
+        <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-sm p-6 text-text space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold ">Reset Password</h3>
-            <button type="button" @click="resettingPasswordPlayer = null" class="text-muted hover:text-white">✕</button>
+            <h3 class="text-base font-bold">Reset Password</h3>
+            <button type="button" @click="resettingPasswordPlayer = null" class="text-muted hover:text-text">✕</button>
           </div>
 
           <p class="text-xs text-muted">
-            Set new password for <b class="text-white">{{ resettingPasswordPlayer.name }}</b>.
+            Set new password for <b class="text-text">{{ resettingPasswordPlayer.name }}</b>.
           </p>
 
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">New Password</label>
+            <label class="block text-xs font-bold text-dim mb-1">New Password</label>
             <input
               v-model="newPassword"
               type="text"
               placeholder="8 to 32 characters"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-lav rounded-xl text-sm font-mono text-white focus:outline-none"
+              class="field w-full px-3 py-2 text-sm font-mono"
             />
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
-            <button type="button" @click="resettingPasswordPlayer = null" class="px-4 py-2 rounded-xl bg-card-alt text-xs font-bold text-muted hover:text-white">
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-accent/10">
+            <button type="button" @click="resettingPasswordPlayer = null" class="btn-soft px-4 py-2 text-xs">
               Cancel
             </button>
             <button
               type="button"
               :disabled="savingPassword || !newPassword || newPassword.length < 8 || newPassword.length > 32"
               @click="submitPassword"
-              class="px-4 py-2 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50"
+              class="btn-main px-4 py-2 text-xs"
             >
               {{ savingPassword ? 'Updating…' : 'Reset Password' }}
             </button>
@@ -416,47 +416,47 @@
     <Teleport to="body">
       <div
         v-if="editingProfilePlayer"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm"
         @click.self="editingProfilePlayer = null"
       >
-        <div class="w-full max-w-md rounded-3xl bg-card p-6 border border-line text-text shadow-2xl space-y-4">
+        <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-md p-6 text-text space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <h3 class="text-base font-bold ">Edit Profile</h3>
+              <h3 class="text-base font-bold">Edit Profile</h3>
               <span
                 v-if="editingProfilePlayer.isMockAccount"
-                class="px-2 py-0.5 rounded-md text-[9.5px] font-mono font-bold tracking-wider border bg-pst/15 text-pst border-pst/35"
+                class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border bg-pst/15 text-pst border-pst/35"
               >
                 MOCK
               </span>
             </div>
-            <button type="button" @click="editingProfilePlayer = null" class="text-muted hover:text-white">✕</button>
+            <button type="button" @click="editingProfilePlayer = null" class="text-muted hover:text-text">✕</button>
           </div>
 
           <p class="text-xs text-muted">
-            Update profile for <b class="text-white">{{ editingProfilePlayer.name }}</b> (UID {{ editingProfilePlayer.userId }}).
+            Update profile for <b class="text-text">{{ editingProfilePlayer.name }}</b> (UID {{ editingProfilePlayer.userId }}).
           </p>
 
           <!-- Nickname Field -->
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Nickname (user.name)</label>
+            <label class="block text-xs font-bold text-dim mb-1">Nickname (user.name)</label>
             <input
               v-model="profileName"
               type="text"
               maxlength="64"
               placeholder="Enter nickname"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-lav rounded-xl text-sm font-bold text-white focus:outline-none"
+              class="field w-full px-3 py-2 text-sm font-bold"
             />
-            <p class="mt-1 text-[11px] text-muted">
+            <p class="mt-1 text-xs text-muted">
               Note: Changing nickname also changes the username used to log in from the Arcaea APK.
             </p>
           </div>
 
           <!-- Potential (PTT) Field: Restricted to Mock Accounts -->
-          <div v-if="editingProfilePlayer.isMockAccount" class="space-y-2 pt-2 border-t border-line">
+          <div v-if="editingProfilePlayer.isMockAccount" class="space-y-2 pt-2 border-t border-accent/10">
             <div class="flex items-center justify-between">
-              <label class="block text-[11px] font-bold text-warn uppercase">Potential Rating (rating_ptt)</label>
-              <span class="text-[11px] font-mono text-muted">Current: {{ editingProfilePlayer.ratingPttFormatted }}</span>
+              <label class="block text-xs font-bold text-warn">Potential Rating (rating_ptt)</label>
+              <span class="text-xs font-mono text-muted">Current: {{ editingProfilePlayer.ratingPttFormatted }}</span>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
@@ -465,7 +465,7 @@
                 :key="preset"
                 type="button"
                 @click="profilePtt = preset"
-                class="px-2.5 py-1 rounded-lg bg-card-alt hover:bg-lav text-xs font-mono font-bold text-warn border border-line transition-colors cursor-pointer"
+                class="btn-soft px-2.5 py-1 text-xs font-mono text-warn"
               >
                 {{ preset.toFixed(2) }}
               </button>
@@ -477,16 +477,16 @@
               min="0"
               max="15"
               step="0.001"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-warn rounded-xl text-sm font-mono font-bold text-warn focus:outline-none"
+              class="field w-full px-3 py-2 text-sm font-mono font-bold text-warn"
             />
-            <p class="text-[11px] text-muted">
+            <p class="text-xs text-muted">
               Available only for generated mock accounts (<span class="font-mono">@celest.local</span>). Stored up to 3 decimals (0.000–15.000).
             </p>
           </div>
 
           <div
             v-else
-            class="p-3 rounded-2xl bg-bg border border-line text-[11px] text-muted"
+            class="p-3 rounded-xl bg-bg border border-accent/10 text-xs text-muted"
           >
             Potential (PTT) cannot be edited manually for app-registered accounts; it is automatically computed via B50 scores.
           </div>
@@ -498,15 +498,15 @@
             {{ profileError }}
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
-            <button type="button" @click="editingProfilePlayer = null" class="px-4 py-2 rounded-xl bg-card-alt text-xs font-bold text-muted hover:text-white">
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-accent/10">
+            <button type="button" @click="editingProfilePlayer = null" class="btn-soft px-4 py-2 text-xs">
               Cancel
             </button>
             <button
               type="button"
               :disabled="savingProfile || !profileName.trim()"
               @click="submitProfile"
-              class="px-4 py-2 rounded-xl bg-warn hover:bg-[#fbbf24] text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50"
+              class="px-4 py-2 rounded-xl bg-warn hover:bg-gold text-xs font-bold text-bg transition-colors disabled:opacity-50"
             >
               {{ savingProfile ? 'Saving…' : 'Save Profile' }}
             </button>
@@ -628,7 +628,7 @@ function getGradeBadgeClass(grade: string): string {
     case 'EX+':
     case 'EX': return 'bg-card-alt text-text border border-lav';
     case 'AA':
-    case 'A': return 'bg-[#60a5fa]/20 text-[#60a5fa] border border-[#60a5fa]/40';
+    case 'A': return 'bg-accent/20 text-accent border border-accent/40';
     default: return 'bg-muted/20 text-muted border border-muted/30';
   }
 }

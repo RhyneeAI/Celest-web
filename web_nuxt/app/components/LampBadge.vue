@@ -61,7 +61,7 @@ const height = computed(() => props.size);
 const fontSize = computed(() => Math.round(props.size * 0.38));
 
 // Generate unique id for SVG filters/gradients
-const uid = computed(() => `lamp-${Math.random().toString(36).slice(2, 9)}`);
+const uid = `lamp-${useId()}`;
 
 const colors = computed(() => {
   switch (props.lamp) {

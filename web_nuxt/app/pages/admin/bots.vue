@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-text">
+        <h1 class="text-2xl font-bold sm:text-3xl">
           Bots & Runtime Config
         </h1>
         <p class="text-xs sm:text-[13px] text-muted mt-1">
@@ -15,7 +15,7 @@
         <button
           type="button"
           :disabled="loading"
-          class="px-3.5 py-2 rounded-xl bg-card-alt hover:bg-lav text-xs font-semibold text-text border border-line transition-colors cursor-pointer disabled:opacity-50"
+          class="btn-soft px-3.5 py-2 text-xs"
           @click="refreshAll"
         >
           {{ loading ? 'Refreshing…' : 'Refresh' }}
@@ -32,27 +32,27 @@
         : 'border-prs/40 bg-prs/10 text-prs'"
     >
       <span>{{ notice.text }}</span>
-      <button type="button" class="opacity-75 hover:opacity-100 cursor-pointer" @click="notice = null">Dismiss</button>
+      <button type="button" class="opacity-75 hover:opacity-100" @click="notice = null">Dismiss</button>
     </div>
 
     <!-- Tabs -->
-    <div class="flex items-center gap-2 border-b border-line pb-2">
+    <div class="flex items-center gap-2 border-b border-accent/10 pb-2">
       <button
         type="button"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-        :class="activeTab === 'bots' ? 'bg-card-alt text-text border border-line' : 'text-muted hover:text-text'"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+        :class="activeTab === 'bots' ? 'bg-card-alt text-text border border-accent/10' : 'text-muted hover:text-text'"
         @click="activeTab = 'bots'"
       >
         Bot List ({{ summary.total }})
       </button>
       <button
         type="button"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-        :class="activeTab === 'config' ? 'bg-card-alt text-text border border-line' : 'text-muted hover:text-text'"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+        :class="activeTab === 'config' ? 'bg-card-alt text-text border border-accent/10' : 'text-muted hover:text-text'"
         @click="activeTab = 'config'"
       >
         Whitelisted Config
-        <span v-if="dirtyCount > 0" class="ml-1.5 rounded bg-warn/20 px-1.5 py-0.5 text-[10px] text-warn tabular-nums">
+        <span v-if="dirtyCount > 0" class="ml-1.5 rounded bg-warn/20 px-1.5 py-0.5 text-[11px] text-warn tabular-nums">
           {{ dirtyCount }}
         </span>
       </button>
@@ -62,41 +62,41 @@
     <div v-if="activeTab === 'bots'" class="space-y-4">
       <!-- Summary strip -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div class="rounded-2xl bg-card border border-line p-4">
-          <p class="text-[11px] text-dim font-medium">Total Bots</p>
+        <div class="panel p-4">
+          <p class="text-xs text-dim font-medium">Total Bots</p>
           <p class="mt-1 text-2xl font-semibold text-text tabular-nums">{{ summary.total }}</p>
         </div>
-        <div class="rounded-2xl bg-card border border-line p-4">
-          <p class="text-[11px] text-dim font-medium">Active</p>
+        <div class="panel p-4">
+          <p class="text-xs text-dim font-medium">Active</p>
           <p class="mt-1 text-2xl font-semibold text-ok tabular-nums">{{ summary.active }}</p>
         </div>
-        <div class="rounded-2xl bg-card border border-line p-4">
-          <p class="text-[11px] text-dim font-medium">Inactive</p>
+        <div class="panel p-4">
+          <p class="text-xs text-dim font-medium">Inactive</p>
           <p class="mt-1 text-2xl font-semibold text-muted tabular-nums">{{ summary.inactive }}</p>
         </div>
-        <div class="rounded-2xl bg-card border border-line p-4">
-          <p class="text-[11px] text-dim font-medium">Pro Tier</p>
+        <div class="panel p-4">
+          <p class="text-xs text-dim font-medium">Pro Tier</p>
           <p class="mt-1 text-2xl font-semibold text-byd tabular-nums">{{ summary.byTier?.pro?.total ?? 0 }}</p>
         </div>
-        <div class="rounded-2xl bg-card border border-line p-4 col-span-2 lg:col-span-1">
-          <p class="text-[11px] text-dim font-medium">Bot Scores</p>
+        <div class="panel p-4 col-span-2 lg:col-span-1">
+          <p class="text-xs text-dim font-medium">Bot Scores</p>
           <p class="mt-1 text-2xl font-semibold text-text tabular-nums">{{ summary.totalScores }}</p>
         </div>
       </div>
 
       <!-- Controls & filters -->
-      <div class="rounded-2xl bg-card border border-line p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div class="panel p-4 flex flex-col lg:flex-row lg:items-center gap-3">
         <div class="flex flex-1 flex-wrap items-center gap-2">
           <input
             v-model="search"
             type="text"
             placeholder="Search name or UID…"
-            class="w-full sm:w-52 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs text-text placeholder:text-dim focus:outline-none focus:border-prs"
+            class="field w-full sm:w-52 px-3 py-1.5 text-xs"
             @keyup.enter="applyFilters"
           />
           <select
             v-model="tierFilter"
-            class="rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs text-text focus:outline-none focus:border-prs"
+            class="field px-2.5 py-1.5 text-xs"
             @change="applyFilters"
           >
             <option value="">All tiers</option>
@@ -104,7 +104,7 @@
           </select>
           <select
             v-model="activeFilter"
-            class="rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs text-text focus:outline-none focus:border-prs"
+            class="field px-2.5 py-1.5 text-xs"
             @change="applyFilters"
           >
             <option value="">All status</option>
@@ -113,7 +113,7 @@
           </select>
           <button
             type="button"
-            class="rounded-lg border border-line bg-card-alt px-3 py-1.5 text-xs font-medium text-text hover:bg-lav cursor-pointer"
+            class="btn-soft px-3 py-1.5 text-xs"
             @click="applyFilters"
           >
             Filter
@@ -124,7 +124,7 @@
           <button
             type="button"
             :disabled="actionBusy"
-            class="rounded-lg border border-ok/40 bg-ok/10 px-3 py-1.5 text-xs font-semibold text-ok hover:bg-ok/20 cursor-pointer disabled:opacity-50"
+            class="rounded-lg border border-ok/40 bg-ok/10 px-3 py-1.5 text-xs font-semibold text-ok hover:bg-ok/20 disabled:opacity-50"
             @click="bulkSetActive(true)"
           >
             Enable All
@@ -132,7 +132,7 @@
           <button
             type="button"
             :disabled="actionBusy"
-            class="rounded-lg border border-byd/40 bg-byd/10 px-3 py-1.5 text-xs font-semibold text-byd hover:bg-byd/20 cursor-pointer disabled:opacity-50"
+            class="rounded-lg border border-byd/40 bg-byd/10 px-3 py-1.5 text-xs font-semibold text-byd hover:bg-byd/20 disabled:opacity-50"
             @click="bulkSetActive(false)"
           >
             Disable All
@@ -140,7 +140,7 @@
           <button
             type="button"
             :disabled="actionBusy"
-            class="rounded-lg border border-line bg-card-alt px-3 py-1.5 text-xs font-semibold text-text hover:bg-lav cursor-pointer disabled:opacity-50"
+            class="btn-soft px-3 py-1.5 text-xs"
             @click="runSeed"
           >
             Seed Pool
@@ -148,7 +148,7 @@
           <button
             type="button"
             :disabled="actionBusy"
-            class="rounded-lg border border-prs/40 bg-prs/15 px-3 py-1.5 text-xs font-semibold text-prs hover:bg-prs/25 cursor-pointer disabled:opacity-50"
+            class="rounded-lg border border-prs/40 bg-prs/15 px-3 py-1.5 text-xs font-semibold text-prs hover:bg-prs/25 disabled:opacity-50"
             @click="runTick"
           >
             Run Tick Now
@@ -157,10 +157,10 @@
       </div>
 
       <!-- Table -->
-      <div class="rounded-2xl bg-card border border-line overflow-hidden">
+      <div class="panel overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="border-b border-line bg-bg/60 text-[11px] text-dim">
+            <thead class="border-b border-accent/10 bg-bg/60 text-xs text-dim">
               <tr>
                 <th class="px-4 py-2.5 font-medium">Status</th>
                 <th class="px-4 py-2.5 font-medium">Bot</th>
@@ -172,7 +172,7 @@
                 <th class="px-4 py-2.5 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-line">
+            <tbody class="divide-y divide-accent/10">
               <tr v-if="!bots.length && !loading">
                 <td colspan="8" class="px-4 py-8 text-center text-muted">
                   No bots match the current filter.
@@ -190,8 +190,8 @@
                     role="switch"
                     :aria-checked="bot.isActive"
                     :disabled="savingBotId === bot.userId"
-                    class="inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50"
-                    :class="bot.isActive ? 'bg-ok/25 border-ok/60 justify-end' : 'bg-bg border-line justify-start'"
+                    class="inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors disabled:opacity-50"
+                    :class="bot.isActive ? 'bg-ok/25 border-ok/60 justify-end' : 'bg-bg border-accent/10 justify-start'"
                     @click="toggleBotActive(bot)"
                   >
                     <span
@@ -202,7 +202,7 @@
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
                   <div class="font-semibold text-text">{{ bot.name }}</div>
-                  <div class="text-[11px] font-mono text-dim">UID {{ bot.userId }}</div>
+                  <div class="text-xs font-mono text-dim">UID {{ bot.userId }}</div>
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap text-right font-mono tabular-nums text-text">
                   {{ bot.ratingPtt.toFixed(2) }}
@@ -210,7 +210,7 @@
                 <td class="px-4 py-2.5 whitespace-nowrap">
                   <select
                     v-model="botDrafts[bot.userId].skillTier"
-                    class="rounded-md border border-line bg-bg px-2 py-1 text-xs text-text focus:outline-none focus:border-prs"
+                    class="field px-2 py-1 text-xs"
                     @change="onDraftTierChange(bot.userId)"
                   >
                     <option v-for="t in tierList" :key="t" :value="t">{{ tierLabel(t) }}</option>
@@ -223,7 +223,7 @@
                     min="1"
                     max="14"
                     step="0.05"
-                    class="w-20 rounded-md border border-line bg-bg px-2 py-1 text-xs font-mono tabular-nums text-text focus:outline-none focus:border-prs"
+                    class="field w-20 px-2 py-1 text-xs font-mono tabular-nums"
                   />
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap text-center font-mono tabular-nums text-muted">
@@ -236,10 +236,10 @@
                   <button
                     type="button"
                     :disabled="savingBotId === bot.userId || !isBotDirty(bot)"
-                    class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-default"
+                    class="rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-35 disabled:cursor-default"
                     :class="isBotDirty(bot)
                       ? 'border-prs/50 bg-prs/15 text-prs hover:bg-prs/25'
-                      : 'border-line bg-bg text-dim'"
+                      : 'border-accent/10 bg-bg text-dim'"
                     @click="saveBotChanges(bot)"
                   >
                     {{ savingBotId === bot.userId ? 'Saving…' : 'Save' }}
@@ -251,7 +251,7 @@
         </div>
 
         <!-- Pagination -->
-        <div class="flex items-center justify-between border-t border-line px-4 py-2.5 text-xs text-muted">
+        <div class="flex items-center justify-between border-t border-accent/10 px-4 py-2.5 text-xs text-muted">
           <span class="tabular-nums">
             Showing {{ filteredTotal === 0 ? 0 : offset + 1 }}–{{ Math.min(offset + limit, filteredTotal) }} of {{ filteredTotal }}
           </span>
@@ -259,7 +259,7 @@
             <button
               type="button"
               :disabled="offset === 0 || loading"
-              class="rounded-md border border-line bg-bg px-2.5 py-1 hover:bg-card-alt cursor-pointer disabled:opacity-40"
+              class="rounded-md border border-accent/10 bg-bg px-2.5 py-1 hover:bg-card-alt disabled:opacity-40"
               @click="prevPage"
             >
               Prev
@@ -267,7 +267,7 @@
             <button
               type="button"
               :disabled="offset + limit >= filteredTotal || loading"
-              class="rounded-md border border-line bg-bg px-2.5 py-1 hover:bg-card-alt cursor-pointer disabled:opacity-40"
+              class="rounded-md border border-accent/10 bg-bg px-2.5 py-1 hover:bg-card-alt disabled:opacity-40"
               @click="nextPage"
             >
               Next
@@ -279,7 +279,7 @@
 
     <!-- ==================== TAB 2: WHITELISTED CONFIG ==================== -->
     <div v-else class="space-y-4">
-      <div class="rounded-2xl border border-line bg-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="panel p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <p class="text-xs text-muted">
           Only safe, non-secret runtime settings from <code class="text-text">core/config_manager.py</code> are exposed here.
           Secrets, keys, TLS paths, ports, and API prefixes remain locked inside server config. Changes apply live without restarting.
@@ -288,7 +288,7 @@
           <button
             type="button"
             :disabled="configBusy"
-            class="rounded-lg border border-line bg-card-alt px-3 py-1.5 text-xs font-semibold text-muted hover:text-text cursor-pointer disabled:opacity-50"
+            class="btn-soft px-3 py-1.5 text-xs"
             @click="resetAllConfig"
           >
             Reset All Defaults
@@ -296,7 +296,7 @@
           <button
             type="button"
             :disabled="configBusy || dirtyCount === 0"
-            class="rounded-lg border border-prs/50 bg-prs/20 px-3.5 py-1.5 text-xs font-semibold text-prs hover:bg-prs/30 cursor-pointer disabled:opacity-40"
+            class="rounded-lg border border-prs/50 bg-prs/20 px-3.5 py-1.5 text-xs font-semibold text-prs hover:bg-prs/30 disabled:opacity-40"
             @click="saveConfigChanges"
           >
             {{ configBusy ? 'Saving…' : `Save Changes (${dirtyCount})` }}
@@ -307,16 +307,16 @@
       <div
         v-for="group in configGroups"
         :key="group.id"
-        class="rounded-2xl border border-line bg-card overflow-hidden"
+        class="panel overflow-hidden"
       >
-        <div class="border-b border-line bg-bg/50 px-4 py-2.5 flex items-center justify-between">
+        <div class="border-b border-accent/10 bg-bg/50 px-4 py-2.5 flex items-center justify-between">
           <h2 class="text-xs font-semibold text-text">{{ group.label }}</h2>
-          <span class="text-[11px] text-dim tabular-nums">
+          <span class="text-xs text-dim tabular-nums">
             {{ itemsForGroup(group.id).length }} settings
           </span>
         </div>
 
-        <div class="divide-y divide-line">
+        <div class="divide-y divide-accent/10">
           <div
             v-for="item in itemsForGroup(group.id)"
             :key="item.key"
@@ -325,21 +325,21 @@
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-semibold text-text">{{ item.label }}</span>
-                <code class="text-[11px] text-dim">{{ item.key }}</code>
+                <code class="text-xs text-dim">{{ item.key }}</code>
                 <span
                   v-if="item.isOverride"
-                  class="rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold text-warn"
+                  class="rounded bg-warn/15 px-1.5 py-0.5 text-[11px] font-semibold text-warn"
                 >
                   Override
                 </span>
                 <span
                   v-if="isConfigDirty(item)"
-                  class="rounded bg-prs/15 px-1.5 py-0.5 text-[10px] font-semibold text-prs"
+                  class="rounded bg-prs/15 px-1.5 py-0.5 text-[11px] font-semibold text-prs"
                 >
                   Unsaved
                 </span>
               </div>
-              <p class="mt-0.5 text-[11px] text-muted">
+              <p class="mt-0.5 text-xs text-muted">
                 {{ item.description }}
                 <span class="text-dim ml-1">
                   (default: {{ String(item.defaultValue) }}<template v-if="item.min !== undefined">, range: {{ item.min }}–{{ item.max }}</template>)
@@ -353,8 +353,8 @@
                 type="button"
                 role="switch"
                 :aria-checked="Boolean(configDrafts[item.key])"
-                class="inline-flex h-6 w-11 items-center rounded-full border transition-colors cursor-pointer"
-                :class="configDrafts[item.key] ? 'bg-prs/25 border-prs/60 justify-end' : 'bg-bg border-line justify-start'"
+                class="inline-flex h-6 w-11 items-center rounded-full border transition-colors"
+                :class="configDrafts[item.key] ? 'bg-prs/25 border-prs/60 justify-end' : 'bg-bg border-accent/10 justify-start'"
                 @click="configDrafts[item.key] = !configDrafts[item.key]"
               >
                 <span
@@ -369,7 +369,7 @@
                 :min="item.min"
                 :max="item.max"
                 :step="item.type === 'float' ? 0.05 : 1"
-                class="w-28 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs font-mono tabular-nums text-text text-right focus:outline-none focus:border-prs"
+                class="field w-28 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right"
               />
             </div>
           </div>

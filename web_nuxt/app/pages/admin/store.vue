@@ -4,25 +4,25 @@
     <!-- Page Header & Counter Badges -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-text ">Server Store & Memories Pricing</h1>
+        <h1 class="text-2xl font-bold sm:text-3xl">Server Store & Memories Pricing</h1>
         <p class="text-sm text-muted">Inspect in-game shop items, packs, and song purchase listings with included purchase items.</p>
       </div>
 
       <!-- Quick KPI Chips -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="rounded-xl bg-card px-3 py-1.5 text-xs font-semibold text-muted border border-line flex items-center gap-1.5">
+        <span class="rounded-xl bg-card px-3 py-1.5 text-xs font-semibold text-muted border border-accent/10 flex items-center gap-1.5">
           <span>Total:</span>
           <b class="text-warn font-mono">{{ counts.all }}</b>
         </span>
-        <span class="rounded-xl bg-card px-3 py-1.5 text-xs font-semibold text-muted border border-line flex items-center gap-1.5">
+        <span class="rounded-xl bg-card px-3 py-1.5 text-xs font-semibold text-muted border border-accent/10 flex items-center gap-1.5">
           <!-- FontAwesome fa-box-archive -->
-          <svg class="size-3 text-[#a575ff]" viewBox="0 0 512 512" fill="currentColor">
+          <svg class="size-3 text-glx" viewBox="0 0 512 512" fill="currentColor">
             <path d="M32 32H480c17.7 0 32 14.3 32 32V96c0 17.7-14.3 32-32 32H32C14.3 128 0 113.7 0 96V64C0 46.3 14.3 32 32 32zm0 128H480V416c0 35.3-28.7 64-64 64H96c-35.3 0-64-28.7-64-64V160zm128 64c0-8.8-7.2-16-16-16s-16 7.2-16 16v16c0 8.8 7.2 16 16 16h160c8.8 0 16-7.2 16-16V224c0-8.8-7.2-16-16-16s-16 7.2-16 16v16H160V224z"/>
           </svg>
           <span>Packs:</span>
-          <b class="text-[#a575ff] font-mono">{{ counts.packs }}</b>
+          <b class="text-glx font-mono">{{ counts.packs }}</b>
         </span>
-        <span class="rounded-xl bg-card px-3 py-1.5 text-xs font-semibold text-muted border border-line flex items-center gap-1.5">
+        <span class="rounded-xl bg-card px-3 py-1.5 text-xs font-semibold text-muted border border-accent/10 flex items-center gap-1.5">
           <!-- FontAwesome fa-music -->
           <svg class="size-3 text-pst" viewBox="0 0 512 512" fill="currentColor">
             <path d="M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7l0 352c0 53-43 96-96 96s-96-43-96-96s43-96 96-96c11.2 0 21.9 1.9 32 5.4l0-174.1L192 195.4l0 196.6c0 53-43 96-96 96s-96-43-96-96s43-96 96-96c11.2 0 21.9 1.9 32 5.4l0-288c0-13.3 8.3-25.3 20.8-30s26.9-1.2 36.1 8.9L499.1 6.3z"/>
@@ -45,21 +45,21 @@
     <div class="flex flex-col gap-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Category Tab Buttons -->
-        <div class="flex flex-wrap items-center gap-1.5 rounded-2xl bg-card p-1.5 border border-line">
+        <div class="panel flex flex-wrap items-center gap-1.5 p-1.5">
           <button
             v-for="tab in categoryTabs"
             :key="tab.id"
             type="button"
             @click="activeCategory = tab.id; page = 1"
             :class="[
-              'rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
+              'rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5',
               activeCategory === tab.id
-                ? 'bg-lav text-text shadow'
+                ? 'bg-lav text-text'
                 : 'text-muted hover:text-text hover:bg-card-alt'
             ]"
           >
             <!-- FontAwesome Icons for Categories -->
-            <svg v-if="tab.id === 'pack'" class="size-3 text-[#a575ff]" viewBox="0 0 512 512" fill="currentColor">
+            <svg v-if="tab.id === 'pack'" class="size-3 text-glx" viewBox="0 0 512 512" fill="currentColor">
               <path d="M32 32H480c17.7 0 32 14.3 32 32V96c0 17.7-14.3 32-32 32H32C14.3 128 0 113.7 0 96V64C0 46.3 14.3 32 32 32zm0 128H480V416c0 35.3-28.7 64-64 64H96c-35.3 0-64-28.7-64-64V160zm128 64c0-8.8-7.2-16-16-16s-16 7.2-16 16v16c0 8.8 7.2 16 16 16h160c8.8 0 16-7.2 16-16V224c0-8.8-7.2-16-16-16s-16 7.2-16 16v16H160V224z"/>
             </svg>
             <svg v-else-if="tab.id === 'single'" class="size-3 text-pst" viewBox="0 0 512 512" fill="currentColor">
@@ -71,7 +71,7 @@
             <span>{{ tab.label }}</span>
             <span
               :class="[
-                'px-1.5 py-0.2 rounded-md text-[10.5px] font-mono font-bold',
+                'px-1.5 py-0.2 rounded-md text-[11px] font-mono font-bold',
                 activeCategory === tab.id ? 'bg-bg/50 text-warn' : 'bg-violet text-dim'
               ]"
             >
@@ -85,7 +85,7 @@
           <span class="text-xs text-dim font-semibold hidden sm:inline">Sort by:</span>
           <select
             v-model="sortBy"
-            class="rounded-xl bg-card px-3 py-2 text-xs font-semibold text-text border border-line focus:outline-none focus:ring-1 focus:ring-lav cursor-pointer"
+            class="field px-3 py-2 text-xs font-semibold"
           >
             <option value="price_desc">Price (Highest First)</option>
             <option value="price_asc">Price (Lowest First)</option>
@@ -102,13 +102,13 @@
           v-model="search"
           type="search"
           placeholder="Search by title, artist, sku (purchase_name), or unlocked item…"
-          class="w-full rounded-2xl bg-card px-4 py-2.5 text-sm text-text placeholder-dim border border-line focus:border-lav focus:outline-none transition-colors"
+          class="field w-full px-4 py-2.5 text-sm placeholder-dim"
         />
         <button
           v-if="search"
           type="button"
           @click="search = ''; page = 1"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted hover:text-white"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted hover:text-text"
         >
           ✕
         </button>
@@ -118,13 +118,13 @@
     <!-- Empty State -->
     <div
       v-if="filteredItems.length === 0"
-      class="rounded-3xl border border-line bg-card p-12 text-center text-muted"
+      class="panel p-12 text-center text-muted"
     >
       <!-- FontAwesome fa-magnifying-glass -->
       <svg class="size-10 mx-auto mb-3 text-dim" viewBox="0 0 512 512" fill="currentColor">
         <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
       </svg>
-      <b class="text-base text-text  block mb-1">No store items match your criteria</b>
+      <b class="text-base text-text block mb-1">No store items match your criteria</b>
       <p class="text-xs text-dim">Try searching with a different keyword or selecting another category tab.</p>
     </div>
 
@@ -136,10 +136,10 @@
       <div
         v-for="item in pagedItems"
         :key="item.purchase_name"
-        class="group flex flex-col justify-between rounded-2xl bg-card border border-line hover:border-line transition-all shadow-xl overflow-hidden"
+        class="panel group flex flex-col justify-between hover:border-accent/10 overflow-hidden"
       >
         <!-- Card Artwork Banner with Floating Badges -->
-        <div class="relative w-full aspect-[16/10] bg-[#101222] overflow-hidden flex items-center justify-center">
+        <div class="relative w-full aspect-[16/10] bg-bg/50 overflow-hidden flex items-center justify-center">
           <img
             v-if="item.jacket_url"
             :src="item.jacket_url"
@@ -154,7 +154,7 @@
           <!-- Fallback Gradient Tile if Image Missing -->
           <div
             v-else
-            class="h-full w-full flex items-center justify-center  font-bold text-lg text-white/70"
+            class="h-full w-full flex items-center justify-center font-bold text-lg text-white/70"
             :style="{ background: fallbackGradient(item.purchase_name) }"
           >
             {{ item.title.slice(0, 3).toUpperCase() }}
@@ -163,10 +163,10 @@
           <!-- Top-Left Category Badge -->
           <span
             :class="[
-              'absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-[10.5px] font-bold shadow-md border backdrop-blur-md flex items-center gap-1.5',
+              'absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold border backdrop-blur-sm flex items-center gap-1.5',
               item.category === 'pack'
-                ? 'bg-[#7d5fff]/80 text-white border-[#7d5fff]'
-                : 'bg-pst/80 text-white border-pst'
+                ? 'bg-glx/80 text-text border-glx'
+                : 'bg-pst/80 text-text border-pst'
             ]"
           >
             <!-- FontAwesome Category Icon -->
@@ -182,7 +182,7 @@
           <!-- Top-Right Sale Status Badge -->
           <span
             v-if="item.is_on_sale"
-            class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold font-mono bg-prs text-bg shadow-md flex items-center gap-1"
+            class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold font-mono bg-prs text-bg flex items-center gap-1"
           >
             <!-- FontAwesome fa-fire -->
             <svg class="size-2.5 text-bg" viewBox="0 0 448 512" fill="currentColor">
@@ -196,7 +196,7 @@
         <div class="p-3.5 flex-1 flex flex-col justify-between space-y-3">
           <div>
             <!-- Title & Artist -->
-            <h3 class="text-sm font-bold text-text  leading-snug line-clamp-1" :title="item.title">
+            <h3 class="text-sm font-bold text-text leading-snug line-clamp-1" :title="item.title">
               {{ item.title }}
             </h3>
             <div class="text-xs text-muted line-clamp-1 mt-0.5" :title="item.artist || item.purchase_name">
@@ -204,25 +204,25 @@
             </div>
 
             <!-- Monospace SKU Name -->
-            <div class="mt-1 flex items-center gap-1 font-mono text-[10.5px] text-dim">
+            <div class="mt-1 flex items-center gap-1 font-mono text-[11px] text-dim">
               <span>sku:</span>
               <span class="text-text">{{ item.purchase_name }}</span>
             </div>
           </div>
 
           <!-- Included Purchase Items (purchase_item detail) -->
-          <div class="rounded-xl bg-bg/70 p-2.5 border border-line space-y-1.5 text-xs">
-            <span class="block text-[10px]  font-bold  text-dim">
+          <div class="rounded-xl bg-bg/70 p-2.5 border border-accent/10 space-y-1.5 text-xs">
+            <span class="block text-[11px] font-bold text-dim">
               What's Included ({{ item.items.length }} {{ item.items.length === 1 ? 'item' : 'items' }}):
             </span>
             <div class="flex flex-col gap-1">
               <div
                 v-for="sub in item.items"
                 :key="sub.item_id + sub.type"
-                class="flex items-center gap-1.5 text-[11px] leading-tight text-text"
+                class="flex items-center gap-1.5 text-xs leading-tight text-text"
               >
                 <!-- FontAwesome Type Icons -->
-                <svg v-if="sub.type === 'pack'" class="size-3 text-[#a575ff] shrink-0" viewBox="0 0 512 512" fill="currentColor">
+                <svg v-if="sub.type === 'pack'" class="size-3 text-glx shrink-0" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M32 32H480c17.7 0 32 14.3 32 32V96c0 17.7-14.3 32-32 32H32C14.3 128 0 113.7 0 96V64C0 46.3 14.3 32 32 32zm0 128H480V416c0 35.3-28.7 64-64 64H96c-35.3 0-64-28.7-64-64V160zm128 64c0-8.8-7.2-16-16-16s-16 7.2-16 16v16c0 8.8 7.2 16 16 16h160c8.8 0 16-7.2 16-16V224c0-8.8-7.2-16-16-16s-16 7.2-16 16v16H160V224z"/>
                 </svg>
                 <svg v-else-if="sub.type === 'character'" class="size-3 text-text shrink-0" viewBox="0 0 448 512" fill="currentColor">
@@ -239,10 +239,10 @@
                   {{ sub.name }}
                 </span>
 
-                <span v-if="sub.type === 'character'" class="text-[10px] text-text font-bold">
+                <span v-if="sub.type === 'character'" class="text-[11px] text-text font-bold">
                   Partner
                 </span>
-                <span v-else-if="sub.type === 'core'" class="text-[10px] text-warn font-mono">
+                <span v-else-if="sub.type === 'core'" class="text-[11px] text-warn font-mono">
                   +{{ sub.amount }}
                 </span>
               </div>
@@ -251,11 +251,11 @@
             <!-- If Pack, show included song titles preview -->
             <div
               v-if="item.category === 'pack' && item.pack_songs && item.pack_songs.length > 0"
-              class="pt-2 mt-1 border-t border-line space-y-1"
+              class="pt-2 mt-1 border-t border-accent/10 space-y-1"
             >
-              <div class="flex items-center gap-1.5 text-[10px] font-bold text-[#a575ff]">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-glx">
                 <!-- FontAwesome fa-music -->
-                <svg class="size-3 text-[#a575ff]" viewBox="0 0 512 512" fill="currentColor">
+                <svg class="size-3 text-glx" viewBox="0 0 512 512" fill="currentColor">
                   <path d="M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7l0 352c0 53-43 96-96 96s-96-43-96-96s43-96 96-96c11.2 0 21.9 1.9 32 5.4l0-174.1L192 195.4l0 196.6c0 53-43 96-96 96s-96-43-96-96s43-96 96-96c11.2 0 21.9 1.9 32 5.4l0-288c0-13.3 8.3-25.3 20.8-30s26.9-1.2 36.1 8.9L499.1 6.3z"/>
                 </svg>
                 <span>{{ item.pack_songs.length }} Songs in Pack:</span>
@@ -264,7 +264,7 @@
                 <span
                   v-for="sname in item.pack_songs"
                   :key="sname"
-                  class="rounded bg-violet px-1.5 py-0.5 text-[10px] text-text/90 font-medium truncate max-w-full border border-line"
+                  class="rounded bg-violet px-1.5 py-0.5 text-[11px] text-text/90 font-medium truncate max-w-full border border-accent/10"
                   :title="sname"
                 >
                   {{ sname }}
@@ -275,14 +275,14 @@
         </div>
 
         <!-- Card Footer: Price & Edit Action -->
-        <div class="flex items-center justify-between border-t border-line px-3.5 py-2.5 bg-[#14172a]">
+        <div class="flex items-center justify-between border-t border-accent/10 px-3.5 py-2.5 bg-bg/50">
           <!-- Pricing -->
           <div class="flex flex-col">
             <div class="flex items-baseline gap-1.5">
               <span class="font-mono text-sm font-semibold text-warn">
                 {{ item.price }}
               </span>
-              <span class="text-[10.5px] text-warn/80 font-bold">Memories</span>
+              <span class="text-[11px] text-warn/80 font-bold">Memories</span>
 
               <!-- Strikethrough if discounted -->
               <span
@@ -292,7 +292,7 @@
                 {{ item.orig_price }}
               </span>
             </div>
-            <span v-if="item.discount_reason" class="text-[10px] text-prs italic line-clamp-1">
+            <span v-if="item.discount_reason" class="text-[11px] text-prs italic line-clamp-1">
               {{ item.discount_reason }}
             </span>
           </div>
@@ -301,7 +301,7 @@
           <button
             type="button"
             @click="openEditModal(item)"
-            class="rounded-xl bg-lav/50 hover:bg-text hover:text-bg px-3 py-1.5 text-xs font-bold text-text transition-colors cursor-pointer"
+            class="rounded-xl bg-lav/50 hover:bg-text hover:text-bg px-3 py-1.5 text-xs font-bold text-text transition-colors"
           >
             Edit Price
           </button>
@@ -312,7 +312,7 @@
     <!-- Pagination Controls -->
     <div
       v-if="filteredItems.length > 0"
-      class="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl bg-card border border-line px-4 py-3 text-xs text-muted"
+      class="panel flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 text-xs text-muted"
     >
       <span>
         Showing <b class="text-text">{{ (page - 1) * perPage + 1 }}</b>–<b class="text-text">{{ Math.min(page * perPage, filteredItems.length) }}</b> of <b class="text-text">{{ filteredItems.length }}</b> items
@@ -321,7 +321,7 @@
         <button
           type="button"
           :disabled="page <= 1"
-          class="rounded-xl bg-bg px-3 py-1.5 font-semibold text-text disabled:opacity-30 hover:bg-card-alt transition-colors cursor-pointer disabled:cursor-not-allowed"
+          class="rounded-xl bg-bg px-3 py-1.5 font-semibold text-text disabled:opacity-30 hover:bg-card-alt transition-colors disabled:cursor-not-allowed"
           @click="page--"
         >
           Previous
@@ -332,7 +332,7 @@
         <button
           type="button"
           :disabled="page >= maxPage"
-          class="rounded-xl bg-bg px-3 py-1.5 font-semibold text-text disabled:opacity-30 hover:bg-card-alt transition-colors cursor-pointer disabled:cursor-not-allowed"
+          class="rounded-xl bg-bg px-3 py-1.5 font-semibold text-text disabled:opacity-30 hover:bg-card-alt transition-colors disabled:cursor-not-allowed"
           @click="page++"
         >
           Next
@@ -343,28 +343,28 @@
     <!-- Edit Store Pricing Modal -->
     <div
       v-if="editingItem"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 backdrop-blur-sm p-4"
     >
-      <div class="w-full max-w-md rounded-3xl bg-card p-6 border border-line shadow-2xl space-y-4">
+      <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-md p-6 space-y-4">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-text ">Edit Store Pricing</h2>
+            <h2 class="text-lg font-bold text-text">Edit Store Pricing</h2>
             <p class="text-xs text-muted">{{ editingItem.title }}</p>
           </div>
-          <span class="font-mono text-xs text-text bg-violet px-2 py-0.5 rounded-lg border border-line">
+          <span class="font-mono text-xs text-text bg-violet px-2 py-0.5 rounded-lg border border-accent/10">
             {{ editingItem.purchase_name }}
           </span>
         </div>
 
         <!-- Included Items Summary in Modal -->
-        <div class="rounded-xl bg-bg p-3 border border-line space-y-2 text-xs">
+        <div class="rounded-xl bg-bg p-3 border border-accent/10 space-y-2 text-xs">
           <div>
-            <span class="block text-[10.5px] uppercase font-bold text-dim">Included Items (purchase_item):</span>
+            <span class="block text-[11px] font-bold text-dim">Included Items (purchase_item):</span>
             <div class="flex flex-wrap gap-1.5 pt-1">
               <span
                 v-for="sub in editingItem.items"
                 :key="sub.item_id + sub.type"
-                class="rounded-lg bg-violet px-2 py-0.5 text-[11px] font-medium text-text border border-line"
+                class="rounded-lg bg-violet px-2 py-0.5 text-xs font-medium text-text border border-accent/10"
               >
                 {{ sub.name }} ({{ sub.type }})
               </span>
@@ -374,11 +374,11 @@
           <!-- Included Pack Songs if pack -->
           <div
             v-if="editingItem.category === 'pack' && editingItem.pack_songs && editingItem.pack_songs.length > 0"
-            class="pt-2 border-t border-line space-y-1"
+            class="pt-2 border-t border-accent/10 space-y-1"
           >
-            <div class="flex items-center gap-1.5 text-[10.5px] font-bold text-[#a575ff]">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-glx">
               <!-- FontAwesome fa-music -->
-              <svg class="size-3 text-[#a575ff]" viewBox="0 0 512 512" fill="currentColor">
+              <svg class="size-3 text-glx" viewBox="0 0 512 512" fill="currentColor">
                 <path d="M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7l0 352c0 53-43 96-96 96s-96-43-96-96s43-96 96-96c11.2 0 21.9 1.9 32 5.4l0-174.1L192 195.4l0 196.6c0 53-43 96-96 96s-96-43-96-96s43-96 96-96c11.2 0 21.9 1.9 32 5.4l0-288c0-13.3 8.3-25.3 20.8-30s26.9-1.2 36.1 8.9L499.1 6.3z"/>
               </svg>
               <span>{{ editingItem.pack_songs.length }} Songs Included in Pack:</span>
@@ -387,7 +387,7 @@
               <span
                 v-for="sname in editingItem.pack_songs"
                 :key="sname"
-                class="rounded bg-violet px-1.5 py-0.5 text-[10.5px] text-text border border-line"
+                class="rounded bg-violet px-1.5 py-0.5 text-[11px] text-text border border-accent/10"
               >
                 {{ sname }}
               </span>
@@ -403,7 +403,7 @@
               v-model.number="editForm.price"
               type="number"
               min="0"
-              class="w-full rounded-xl bg-bg px-3.5 py-2 text-sm text-warn font-mono font-bold border border-line focus:outline-none focus:border-lav"
+              class="field w-full px-3.5 py-2 text-sm text-warn font-mono font-bold"
             />
           </div>
 
@@ -413,7 +413,7 @@
               v-model.number="editForm.orig_price"
               type="number"
               min="0"
-              class="w-full rounded-xl bg-bg px-3.5 py-2 text-sm text-text font-mono border border-line focus:outline-none focus:border-lav"
+              class="field w-full px-3.5 py-2 text-sm font-mono"
             />
           </div>
 
@@ -423,11 +423,11 @@
               v-model="editForm.discount_reason"
               type="text"
               placeholder="e.g. Anniversary Special Sale, anni5tix"
-              class="w-full rounded-xl bg-bg px-3.5 py-2 text-sm text-text border border-line focus:outline-none focus:border-lav"
+              class="field w-full px-3.5 py-2 text-sm"
             />
           </div>
 
-          <div class="rounded-xl bg-[#101222] p-2.5 border border-line text-xs text-prs flex items-center gap-1.5">
+          <div class="rounded-xl bg-bg/50 p-2.5 border border-accent/10 text-xs text-prs flex items-center gap-1.5">
             <!-- FontAwesome fa-bolt -->
             <svg class="size-3 text-prs shrink-0" viewBox="0 0 384 512" fill="currentColor">
               <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
@@ -441,11 +441,11 @@
         </div>
 
         <!-- Modal Actions -->
-        <div class="flex justify-end gap-2 pt-2 border-t border-line">
+        <div class="flex justify-end gap-2 pt-2 border-t border-accent/10">
           <button
             type="button"
             @click="editingItem = null"
-            class="rounded-xl bg-bg px-4 py-2 text-xs font-semibold text-muted hover:bg-card-alt cursor-pointer"
+            class="rounded-xl bg-bg px-4 py-2 text-xs font-semibold text-muted hover:bg-card-alt"
           >
             Cancel
           </button>
@@ -453,7 +453,7 @@
             type="button"
             @click="saveItemPrice"
             :disabled="saving"
-            class="rounded-xl bg-text text-bg px-4 py-2 text-xs font-bold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            class="btn-main px-4 py-2 text-xs hover:opacity-90"
           >
             {{ saving ? 'Saving…' : 'Save Changes' }}
           </button>

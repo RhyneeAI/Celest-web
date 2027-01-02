@@ -1,32 +1,36 @@
 <template>
-  <form class="mx-auto max-w-sm space-y-4 py-8 sm:py-16" @submit.prevent="signIn">
+  <div class="mx-auto grid max-w-4xl items-center gap-8 sm:py-12 md:grid-cols-2 md:gap-16">
     <div>
-      <h1 class="text-xl font-semibold">Sign in</h1>
-      <p class="mt-1 text-sm text-muted">Use the name and password of your Celest game account.</p>
+      <h1 class="text-4xl font-bold leading-tight sm:text-5xl">Welcome back</h1>
+      <p class="mt-3 text-muted">Sign in to see your Potential, your best 50, and your partner.</p>
     </div>
 
-    <label class="block text-sm">
-      <span class="text-muted">In-game name</span>
-      <input v-model="name" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32" :class="INPUT" />
-    </label>
-    <label class="block text-sm">
-      <span class="text-muted">Password</span>
-      <input v-model="password" type="password" name="password" autocomplete="current-password" required maxlength="128" :class="INPUT" />
-    </label>
+    <form class="panel space-y-5 p-5 sm:p-8" @submit.prevent="signIn">
+      <p class="text-sm text-muted">Use the name and password of your Celest game account.</p>
 
-    <p v-if="error" role="alert" class="text-sm text-byd">{{ error }}</p>
+      <label class="block text-sm">
+        <span class="font-semibold">In-game name</span>
+        <input v-model="name" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32" :class="INPUT" />
+      </label>
+      <label class="block text-sm">
+        <span class="font-semibold">Password</span>
+        <input v-model="password" type="password" name="password" autocomplete="current-password" required maxlength="128" :class="INPUT" />
+      </label>
 
-    <button type="submit" :disabled="busy" class="w-full rounded-md bg-text py-2.5 text-sm font-semibold text-bg hover:bg-text/90 disabled:opacity-40">
-      {{ busy ? 'Signing in…' : 'Sign in' }}
-    </button>
-    <p class="text-xs text-dim">The game server checks your password. This site does not store it, and you stay signed in on your phone.</p>
-  </form>
+      <p v-if="error" role="alert" class="text-sm text-byd">{{ error }}</p>
+
+      <button type="submit" :disabled="busy" class="btn-main w-full !py-3">
+        {{ busy ? 'Signing in…' : 'Sign in' }}
+      </button>
+      <p class="border-t border-accent/10 pt-5 text-xs leading-relaxed text-dim">The game server checks your password. This site does not store it, and you stay signed in on your phone.</p>
+    </form>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 
-const INPUT = 'mt-1 w-full rounded-lg bg-card px-4 py-2.5 text-text focus:outline-none focus:ring-2 focus:ring-lav';
+const INPUT = 'field mt-1.5 w-full !bg-bg/70 !py-3 !text-base';
 
 definePageMeta({
   middleware: async () => {
@@ -46,7 +50,10 @@ async function signIn() {
   error.value = '';
   try {
     await $fetch('/api/account/login', { method: 'POST', body: { name: name.value, password: password.value } });
-    await navigateTo('/account');
+    await refreshPlayer();
+    // A guest who wanted to star a song goes back to it.
+    const from = String(useRoute().query.from ?? '');
+    await navigateTo(/^\/(songs|leaderboard)(\/[\w-]+)?(\?[\w=&-]*)?$/.test(from) ? from : '/account');
   } catch (err: any) {
     error.value = err?.data?.statusMessage || 'Could not reach the server. Try again.';
   } finally {

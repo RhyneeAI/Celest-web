@@ -4,3 +4,6 @@ export function levelValue(level: string | number | null | undefined): number {
     if (!Number.isFinite(n) || n <= 0) return 0;
     return String(level).endsWith('+') ? n + 0.5 : n;
 }
+
+/** Level 0 is a placeholder for a difficulty that does not exist. */
+export const isPlayable = (level: string) => level === '?' || levelValue(level) > 0;

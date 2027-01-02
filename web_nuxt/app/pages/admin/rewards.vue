@@ -4,7 +4,7 @@
     <!-- Header & Navigation -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-semibold  tracking-tight text-text flex items-center gap-3">
+        <h1 class="text-2xl font-bold sm:text-3xl flex flex-wrap items-center gap-3">
           <span>Mail & Rewards</span>
           <span class="text-xs px-2.5 py-0.5 rounded-md bg-card-alt text-text border border-lav font-mono">
             Server Rewards
@@ -21,7 +21,7 @@
           type="button"
           @click="syncAllNow"
           :disabled="isSyncing"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-text border border-line transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+          class="btn-soft px-3.5 py-2 text-xs"
           title="Refresh presents and redeem codes"
         >
           <svg class="h-3.5 w-3.5" :class="{ 'animate-spin': isSyncing }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -30,17 +30,17 @@
           <span>Refresh</span>
         </button>
 
-        <div class="flex items-center rounded-2xl bg-card p-1.5 border border-line shadow-lg">
+        <div class="panel flex items-center p-1.5">
         <button
           type="button"
           @click="activeTab = 'presents'"
           :class="[
-            'px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2',
-            activeTab === 'presents' ? 'bg-violet text-white shadow-inner border border-line' : 'text-muted hover:text-white'
+            'px-4 py-2 text-xs font-bold rounded-xl flex items-center gap-2',
+            activeTab === 'presents' ? 'bg-violet text-text border border-accent/10' : 'text-muted hover:text-text'
           ]"
         >
           <span>In-game Mail (Presents)</span>
-          <span class="px-1.5 py-0.2 rounded-md bg-card-alt text-text text-[10px] font-mono">
+          <span class="px-1.5 py-0.2 rounded-md bg-card-alt text-text text-[11px] font-mono">
             {{ presents.length }}
           </span>
         </button>
@@ -49,12 +49,12 @@
           type="button"
           @click="activeTab = 'redeem'"
           :class="[
-            'px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2',
-            activeTab === 'redeem' ? 'bg-violet text-white shadow-inner border border-line' : 'text-muted hover:text-white'
+            'px-4 py-2 text-xs font-bold rounded-xl flex items-center gap-2',
+            activeTab === 'redeem' ? 'bg-violet text-text border border-accent/10' : 'text-muted hover:text-text'
           ]"
         >
           <span>Redeem Codes</span>
-          <span class="px-1.5 py-0.2 rounded-md bg-[#60a5fa]/20 text-[#60a5fa] text-[10px] font-mono">
+          <span class="px-1.5 py-0.2 rounded-md bg-accent/20 text-accent text-[11px] font-mono">
             {{ redeemCodes.length }}
           </span>
         </button>
@@ -67,22 +67,22 @@
     <!-- ========================================================================= -->
     <div v-if="activeTab === 'presents'" class="space-y-4">
       <!-- Toolbar -->
-      <div class="flex items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-line shadow-lg">
+      <div class="panel flex items-center justify-between gap-3 p-4">
         <div class="text-xs text-muted">
           Players receive presents directly in their Arcaea inbox upon opening the game.
         </div>
         <button
           type="button"
           @click="openCreatePresentModal"
-          class="flex items-center gap-2 px-4 py-2 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer shadow-md"
+          class="btn-main px-4 py-2 text-xs"
         >
           <span>Send Present</span>
         </button>
       </div>
 
       <!-- Presents List -->
-      <div v-if="presents.length === 0" class="rounded-3xl bg-card p-12 text-center border border-line">
-        <h3 class="text-base font-bold text-text ">No active mail presents</h3>
+      <div v-if="presents.length === 0" class="panel p-12 text-center">
+        <h3 class="text-base font-bold text-text">No active mail presents</h3>
         <p class="text-xs text-muted mt-1">Send your first in-game present or event compensation above.</p>
       </div>
 
@@ -90,7 +90,7 @@
         <div
           v-for="p in presents"
           :key="p.presentId"
-          class="rounded-3xl bg-card p-5 border border-line shadow-xl hover:border-line transition-all flex flex-col justify-between space-y-4"
+          class="panel p-5 hover:border-accent/10 flex flex-col justify-between space-y-4"
         >
           <!-- Top Row: ID, Status & Delete -->
           <div class="flex items-start justify-between gap-2">
@@ -99,7 +99,7 @@
                 <span class="font-mono font-bold text-sm text-text">{{ p.presentId }}</span>
                 <span
                   :class="[
-                    'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold',
+                    'px-2 py-0.5 rounded-md text-[11px] font-mono font-bold',
                     p.isExpired
                       ? 'bg-byd/20 text-byd border border-byd/40'
                       : 'bg-prs/20 text-prs border border-prs/40'
@@ -116,7 +116,7 @@
             <button
               type="button"
               @click="deletePresent(p.presentId)"
-              class="p-1.5 rounded-lg bg-byd/10 hover:bg-byd/25 text-byd transition-colors cursor-pointer shrink-0"
+              class="p-1.5 rounded-lg bg-byd/10 hover:bg-byd/25 text-byd transition-colors shrink-0"
               title="Delete present"
             >
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -126,27 +126,27 @@
           </div>
 
           <!-- Middle Row: Attached Rewards -->
-          <div class="p-3 rounded-2xl bg-bg/70 border border-line space-y-1.5">
-            <span class="text-[10px]  font-bold text-dim  block">Attached Rewards</span>
+          <div class="p-3 rounded-xl bg-bg/70 border border-accent/10 space-y-1.5">
+            <span class="text-[11px] font-bold text-dim block">Attached Rewards</span>
             <div class="flex flex-wrap gap-1.5">
               <span
                 v-for="(it, i) in p.items"
                 :key="i"
-                class="px-2.5 py-1 rounded-lg bg-violet border border-line text-xs font-mono font-bold text-warn flex items-center gap-1.5 shadow-sm"
+                class="px-2.5 py-1 rounded-lg bg-violet border border-accent/10 text-xs font-mono font-bold text-warn flex items-center gap-1.5"
               >
-                <span class="px-1.5 py-0.2 rounded bg-black/40 text-[9.5px] uppercase font-mono text-muted">{{ it.type }}</span>
+                <span class="px-1.5 py-0.2 rounded bg-black/40 text-[11px] font-mono text-muted">{{ it.type }}</span>
                 <span>{{ it.amount.toLocaleString() }}x {{ it.itemId }}</span>
               </span>
             </div>
           </div>
 
           <!-- Bottom Row: Meta Info -->
-          <div class="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
+          <div class="flex items-center justify-between text-xs text-muted pt-2 border-t border-accent/10">
             <span class="flex items-center gap-1.5">
               <span>Delivered:</span>
-              <b class="text-white font-mono">{{ p.deliveredCount }} player(s)</b>
+              <b class="text-text font-mono">{{ p.deliveredCount }} player(s)</b>
             </span>
-            <span class="font-mono text-[11px]">
+            <span class="font-mono text-xs">
               Exp: {{ p.expireDate }}
             </span>
           </div>
@@ -159,22 +159,22 @@
     <!-- ========================================================================= -->
     <div v-else class="space-y-4">
       <!-- Toolbar -->
-      <div class="flex items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-line shadow-lg">
+      <div class="panel flex items-center justify-between gap-3 p-4">
         <div class="text-xs text-muted">
           Players redeem codes in game or on web to receive attached items.
         </div>
         <button
           type="button"
           @click="openCreateRedeemModal"
-          class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#60a5fa] hover:bg-[#3b82f6] text-xs font-bold text-bg transition-colors cursor-pointer shadow-md"
+          class="btn-main px-4 py-2 text-xs"
         >
           <span>Create Redeem Code</span>
         </button>
       </div>
 
       <!-- Redeem Codes List -->
-      <div v-if="redeemCodes.length === 0" class="rounded-3xl bg-card p-12 text-center border border-line">
-        <h3 class="text-base font-bold text-text ">No redeem codes created</h3>
+      <div v-if="redeemCodes.length === 0" class="panel p-12 text-center">
+        <h3 class="text-base font-bold text-text">No redeem codes created</h3>
         <p class="text-xs text-muted mt-1">Generate your first promotional or giveaway code above.</p>
       </div>
 
@@ -182,7 +182,7 @@
         <div
           v-for="rc in redeemCodes"
           :key="rc.code"
-          class="rounded-3xl bg-card p-5 border border-line shadow-xl hover:border-line transition-all flex flex-col justify-between space-y-4"
+          class="panel p-5 hover:border-accent/10 flex flex-col justify-between space-y-4"
         >
           <!-- Top Row: Code Badge with 1-Click Copy -->
           <div class="flex items-start justify-between gap-2">
@@ -191,13 +191,13 @@
                 <button
                   type="button"
                   @click="copyToClipboard(rc.code)"
-                  class="group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bg hover:bg-violet border border-line text-white font-mono font-semibold text-sm tracking-widest transition-all cursor-pointer shadow-inner"
+                  class="group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bg hover:bg-violet border border-accent/10 text-text font-mono font-semibold text-sm"
                   title="Click to copy code"
                 >
                   <span class="text-text">{{ rc.code }}</span>
-                  <span class="text-[10px] text-dim group-hover:text-white  font-bold  transition-colors">Copy</span>
+                  <span class="text-[11px] text-dim group-hover:text-text font-bold transition-colors">Copy</span>
                 </button>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#60a5fa]/20 text-[#60a5fa] border border-[#60a5fa]/40">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-accent/20 text-accent border border-accent/40">
                   {{ rc.typeLabel }}
                 </span>
               </div>
@@ -206,7 +206,7 @@
             <button
               type="button"
               @click="deleteRedeem(rc.code)"
-              class="p-1.5 rounded-lg bg-byd/10 hover:bg-byd/25 text-byd transition-colors cursor-pointer shrink-0"
+              class="p-1.5 rounded-lg bg-byd/10 hover:bg-byd/25 text-byd transition-colors shrink-0"
               title="Delete code"
             >
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -216,36 +216,36 @@
           </div>
 
           <!-- Middle Row: Attached Rewards -->
-          <div class="p-3 rounded-2xl bg-bg/70 border border-line space-y-1.5">
-            <span class="text-[10px]  font-bold text-dim  block">Attached Rewards</span>
+          <div class="p-3 rounded-xl bg-bg/70 border border-accent/10 space-y-1.5">
+            <span class="text-[11px] font-bold text-dim block">Attached Rewards</span>
             <div class="flex flex-wrap gap-1.5">
               <span
                 v-for="(it, i) in rc.items"
                 :key="i"
-                class="px-2.5 py-1 rounded-lg bg-violet border border-line text-xs font-mono font-bold text-warn flex items-center gap-1.5 shadow-sm"
+                class="px-2.5 py-1 rounded-lg bg-violet border border-accent/10 text-xs font-mono font-bold text-warn flex items-center gap-1.5"
               >
-                <span class="px-1.5 py-0.2 rounded bg-black/40 text-[9.5px] uppercase font-mono text-muted">{{ it.type }}</span>
+                <span class="px-1.5 py-0.2 rounded bg-black/40 text-[11px] font-mono text-muted">{{ it.type }}</span>
                 <span>{{ it.amount.toLocaleString() }}x {{ it.itemId }}</span>
               </span>
             </div>
           </div>
 
           <!-- Bottom Row: Claims & Details -->
-          <div class="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
+          <div class="flex items-center justify-between text-xs text-muted pt-2 border-t border-accent/10">
             <span class="flex items-center gap-1.5">
               <span>Claimed:</span>
-              <b class="text-white font-mono">{{ rc.claimedCount }} player(s)</b>
+              <b class="text-text font-mono">{{ rc.claimedCount }} player(s)</b>
             </span>
 
             <button
               v-if="rc.claimedCount > 0"
               type="button"
               @click="viewClaims(rc)"
-              class="hover:text-[#60a5fa] font-bold text-[11px] underline cursor-pointer"
+              class="hover:text-accent font-bold text-xs underline"
             >
               View Claims
             </button>
-            <span v-else class="text-[11px] text-dim">
+            <span v-else class="text-xs text-dim">
               Unclaimed
             </span>
           </div>
@@ -257,18 +257,18 @@
     <Teleport to="body">
       <div
         v-if="showCreatePresentModal"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm"
         @click.self="showCreatePresentModal = false"
       >
-        <div class="w-full max-w-lg rounded-3xl bg-card p-6 border border-line text-text shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-lg p-6 text-text space-y-4 max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold ">
+            <h3 class="text-base font-bold">
               <span>Create In-Game Present</span>
             </h3>
             <button
               type="button"
               @click="showCreatePresentModal = false"
-              class="text-muted hover:text-white"
+              class="text-muted hover:text-text"
             >
               ✕
             </button>
@@ -280,27 +280,27 @@
 
           <!-- Description -->
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Message / Description *</label>
+            <label class="block text-xs font-bold text-dim mb-1">Message / Description *</label>
             <input
               v-model="newPresent.description"
               type="text"
               placeholder="e.g. Server Maintenance Compensation"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-lav rounded-xl text-xs sm:text-[13px] text-white focus:outline-none"
+              class="field w-full px-3 py-2 text-xs sm:text-[13px]"
             />
           </div>
 
           <!-- Target Selector -->
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Recipient *</label>
+            <label class="block text-xs font-bold text-dim mb-1">Recipient *</label>
             <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 @click="newPresent.target = 'all'"
                 :class="[
-                  'py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer',
+                  'py-2 px-3 text-xs font-bold rounded-xl border text-center',
                   newPresent.target === 'all'
                     ? 'bg-card-alt border-lav text-text'
-                    : 'bg-bg border-line text-muted'
+                    : 'bg-bg border-accent/10 text-muted'
                 ]"
               >
                 All Registered Players
@@ -309,10 +309,10 @@
                 type="button"
                 @click="newPresent.target = 'single'"
                 :class="[
-                  'py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer',
+                  'py-2 px-3 text-xs font-bold rounded-xl border text-center',
                   newPresent.target === 'single'
                     ? 'bg-card-alt border-lav text-text'
-                    : 'bg-bg border-line text-muted'
+                    : 'bg-bg border-accent/10 text-muted'
                 ]"
               >
                 Specific Player
@@ -322,10 +322,10 @@
 
           <!-- If single target: select player -->
           <div v-if="newPresent.target === 'single'">
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Select Player</label>
+            <label class="block text-xs font-bold text-dim mb-1">Select Player</label>
             <select
               v-model="newPresent.userId"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-lav rounded-xl text-xs font-mono text-white focus:outline-none"
+              class="field w-full px-3 py-2 text-xs font-mono"
             >
               <option v-for="u in playerOptions" :key="u.userId" :value="u.userId">
                 {{ u.name }} (Code: {{ u.userCode }})
@@ -335,7 +335,7 @@
 
           <!-- Expiration Days -->
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Expires After</label>
+            <label class="block text-xs font-bold text-dim mb-1">Expires After</label>
             <div class="flex gap-2">
               <button
                 v-for="d in [7, 30, 90, 365]"
@@ -343,10 +343,10 @@
                 type="button"
                 @click="newPresent.expireDays = d"
                 :class="[
-                  'flex-1 py-1.5 text-xs font-mono font-bold rounded-xl border transition-all cursor-pointer',
+                  'flex-1 py-1.5 text-xs font-mono font-bold rounded-xl border',
                   newPresent.expireDays === d
-                    ? 'bg-card-alt text-white border-white/20'
-                    : 'bg-bg text-dim border-line'
+                    ? 'bg-card-alt text-text border-white/20'
+                    : 'bg-bg text-dim border-accent/10'
                 ]"
               >
                 {{ d }}d
@@ -355,29 +355,29 @@
           </div>
 
           <!-- Attached Items Selector -->
-          <div class="space-y-2 pt-2 border-t border-line">
+          <div class="space-y-2 pt-2 border-t border-accent/10">
             <div class="flex items-center justify-between">
-              <label class="block text-[11px] font-bold text-dim uppercase">Attached Items</label>
+              <label class="block text-xs font-bold text-dim">Attached Items</label>
               <!-- Quick presets -->
               <div class="flex gap-1">
                 <button
                   type="button"
                   @click="addPresetItem('ticket', 'ticket', 100)"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#60a5fa]/20 text-[#60a5fa] hover:bg-[#60a5fa]/30"
+                  class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-accent/20 text-accent hover:bg-accent/30"
                 >
                   +100 Mem
                 </button>
                 <button
                   type="button"
                   @click="addPresetItem('ticket', 'ticket', 500)"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#60a5fa]/20 text-[#60a5fa] hover:bg-[#60a5fa]/30"
+                  class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-accent/20 text-accent hover:bg-accent/30"
                 >
                   +500 Mem
                 </button>
                 <button
                   type="button"
                   @click="addPresetItem('fragment', 'fragment', 2000)"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-warn/20 text-warn hover:bg-warn/30"
+                  class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-warn/20 text-warn hover:bg-warn/30"
                 >
                   +2000 Frag
                 </button>
@@ -388,7 +388,7 @@
               <select
                 v-model="it.type"
                 @change="onItemTypeChange(it)"
-                class="w-28 px-2 py-1.5 bg-bg border border-line rounded-xl text-xs text-white"
+                class="field w-28 px-2 py-1.5 text-xs"
               >
                 <option value="ticket">ticket (Memories)</option>
                 <option value="fragment">fragment</option>
@@ -400,7 +400,7 @@
               <select
                 v-if="it.type === 'single'"
                 v-model="it.itemId"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               >
                 <option v-for="song in songOptions" :key="song.id" :value="song.id">
                   {{ song.title }} ({{ song.id }})
@@ -410,7 +410,7 @@
               <select
                 v-else-if="it.type === 'pack'"
                 v-model="it.itemId"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               >
                 <option v-for="pk in packOptions" :key="pk.id" :value="pk.id">
                   {{ pk.title }} ({{ pk.id }})
@@ -420,7 +420,7 @@
               <select
                 v-else-if="it.type === 'core'"
                 v-model="it.itemId"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               >
                 <option v-for="cr in coreOptions" :key="cr.id" :value="cr.id">
                   {{ cr.label }}
@@ -432,20 +432,20 @@
                 v-model="it.itemId"
                 type="text"
                 placeholder="Item ID"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               />
 
               <input
                 v-model.number="it.amount"
                 type="number"
                 min="1"
-                class="w-20 px-2 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white text-right"
+                class="field w-20 px-2 py-1.5 text-xs font-mono text-right"
               />
 
               <button
                 type="button"
                 @click="newPresent.items.splice(idx, 1)"
-                class="p-1.5 text-byd hover:text-red-400 cursor-pointer"
+                class="p-1.5 text-byd hover:text-red-400"
               >
                 ✕
               </button>
@@ -454,18 +454,18 @@
             <button
               type="button"
               @click="newPresent.items.push({ itemId: 'ticket', type: 'ticket', amount: 100 })"
-              class="w-full py-1.5 rounded-xl border border-dashed border-line text-xs font-bold text-muted hover:text-white transition-colors cursor-pointer"
+              class="w-full py-1.5 rounded-xl border border-dashed border-accent/10 text-xs font-bold text-muted hover:text-text transition-colors"
             >
               + Add Custom Item
             </button>
           </div>
 
           <!-- Submit Buttons -->
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-accent/10">
             <button
               type="button"
               @click="showCreatePresentModal = false"
-              class="px-4 py-2 rounded-xl bg-card-alt text-xs font-bold text-muted hover:text-white"
+              class="btn-soft px-4 py-2 text-xs"
             >
               Cancel
             </button>
@@ -473,7 +473,7 @@
               type="button"
               :disabled="savingPresent || !newPresent.description || newPresent.items.length === 0"
               @click="submitCreatePresent"
-              class="px-4 py-2 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50"
+              class="btn-main px-4 py-2 text-xs"
             >
               {{ savingPresent ? 'Delivering…' : 'Send & Deliver' }}
             </button>
@@ -486,18 +486,18 @@
     <Teleport to="body">
       <div
         v-if="showCreateRedeemModal"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm"
         @click.self="showCreateRedeemModal = false"
       >
-        <div class="w-full max-w-lg rounded-3xl bg-card p-6 border border-line text-text shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-lg p-6 text-text space-y-4 max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold ">
+            <h3 class="text-base font-bold">
               <span>Create Redeem Code</span>
             </h3>
             <button
               type="button"
               @click="showCreateRedeemModal = false"
-              class="text-muted hover:text-white"
+              class="text-muted hover:text-text"
             >
               ✕
             </button>
@@ -506,11 +506,11 @@
           <!-- Code input -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-[11px] font-bold text-dim uppercase">Code</label>
+              <label class="block text-xs font-bold text-dim">Code</label>
               <button
                 type="button"
                 @click="generateRandomCode"
-                class="text-[11px] text-[#60a5fa] hover:underline font-bold cursor-pointer"
+                class="text-xs text-accent hover:underline font-bold"
               >
                 Generate Random Code
               </button>
@@ -520,25 +520,25 @@
               type="text"
               minlength="10"
               placeholder="e.g. celestl2026 (Min. 10 chars, leave blank for random)"
-              class="w-full px-3 py-2 bg-bg border border-line focus:border-[#60a5fa] rounded-xl text-sm font-mono font-bold text-white lowercase focus:outline-none"
+              class="field w-full px-3 py-2 text-sm font-mono font-bold lowercase"
             />
-            <p class="mt-1 text-[10px] text-dim">
+            <p class="mt-1 text-[11px] text-dim">
               Minimum 10 characters, lowercase (enforced by the in-game client).
             </p>
           </div>
 
           <!-- Type Selector -->
           <div>
-            <label class="block text-[11px] font-bold text-dim uppercase mb-1">Redeem Rules</label>
+            <label class="block text-xs font-bold text-dim mb-1">Redeem Rules</label>
             <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 @click="newRedeem.type = 0"
                 :class="[
-                  'py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer',
+                  'py-2 px-3 text-xs font-bold rounded-xl border text-center',
                   newRedeem.type === 0
-                    ? 'bg-[#60a5fa]/20 border-[#60a5fa] text-[#60a5fa]'
-                    : 'bg-bg border-line text-muted'
+                    ? 'bg-accent/20 border-accent text-accent'
+                    : 'bg-bg border-accent/10 text-muted'
                 ]"
               >
                 Single Use (Global 1-time)
@@ -547,10 +547,10 @@
                 type="button"
                 @click="newRedeem.type = 1"
                 :class="[
-                  'py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer',
+                  'py-2 px-3 text-xs font-bold rounded-xl border text-center',
                   newRedeem.type === 1
-                    ? 'bg-[#60a5fa]/20 border-[#60a5fa] text-[#60a5fa]'
-                    : 'bg-bg border-line text-muted'
+                    ? 'bg-accent/20 border-accent text-accent'
+                    : 'bg-bg border-accent/10 text-muted'
                 ]"
               >
                 Reusable (1x per Player)
@@ -559,21 +559,21 @@
           </div>
 
           <!-- Attached Items -->
-          <div class="space-y-2 pt-2 border-t border-line">
+          <div class="space-y-2 pt-2 border-t border-accent/10">
             <div class="flex items-center justify-between">
-              <label class="block text-[11px] font-bold text-dim uppercase">Attached Rewards</label>
+              <label class="block text-xs font-bold text-dim">Attached Rewards</label>
               <div class="flex gap-1">
                 <button
                   type="button"
                   @click="addPresetRedeemItem('ticket', 'ticket', 100)"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#60a5fa]/20 text-[#60a5fa]"
+                  class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-accent/20 text-accent"
                 >
                   +100 Mem
                 </button>
                 <button
                   type="button"
                   @click="addPresetRedeemItem('ticket', 'ticket', 500)"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#60a5fa]/20 text-[#60a5fa]"
+                  class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-accent/20 text-accent"
                 >
                   +500 Mem
                 </button>
@@ -584,7 +584,7 @@
               <select
                 v-model="it.type"
                 @change="onItemTypeChange(it)"
-                class="w-28 px-2 py-1.5 bg-bg border border-line rounded-xl text-xs text-white"
+                class="field w-28 px-2 py-1.5 text-xs"
               >
                 <option value="ticket">ticket (Memories)</option>
                 <option value="fragment">fragment</option>
@@ -596,7 +596,7 @@
               <select
                 v-if="it.type === 'single'"
                 v-model="it.itemId"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               >
                 <option v-for="song in songOptions" :key="song.id" :value="song.id">
                   {{ song.title }} ({{ song.id }})
@@ -606,7 +606,7 @@
               <select
                 v-else-if="it.type === 'pack'"
                 v-model="it.itemId"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               >
                 <option v-for="pk in packOptions" :key="pk.id" :value="pk.id">
                   {{ pk.title }} ({{ pk.id }})
@@ -616,7 +616,7 @@
               <select
                 v-else-if="it.type === 'core'"
                 v-model="it.itemId"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               >
                 <option v-for="cr in coreOptions" :key="cr.id" :value="cr.id">
                   {{ cr.label }}
@@ -628,20 +628,20 @@
                 v-model="it.itemId"
                 type="text"
                 placeholder="Item ID"
-                class="flex-1 min-w-0 px-3 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white"
+                class="field flex-1 min-w-0 px-3 py-1.5 text-xs font-mono"
               />
 
               <input
                 v-model.number="it.amount"
                 type="number"
                 min="1"
-                class="w-20 px-2 py-1.5 bg-bg border border-line rounded-xl text-xs font-mono text-white text-right"
+                class="field w-20 px-2 py-1.5 text-xs font-mono text-right"
               />
 
               <button
                 type="button"
                 @click="newRedeem.items.splice(idx, 1)"
-                class="p-1.5 text-byd hover:text-red-400 cursor-pointer"
+                class="p-1.5 text-byd hover:text-red-400"
               >
                 ✕
               </button>
@@ -650,18 +650,18 @@
             <button
               type="button"
               @click="newRedeem.items.push({ itemId: 'ticket', type: 'ticket', amount: 100 })"
-              class="w-full py-1.5 rounded-xl border border-dashed border-line text-xs font-bold text-muted hover:text-white transition-colors cursor-pointer"
+              class="w-full py-1.5 rounded-xl border border-dashed border-accent/10 text-xs font-bold text-muted hover:text-text transition-colors"
             >
               + Add Custom Item
             </button>
           </div>
 
           <!-- Submit Buttons -->
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-accent/10">
             <button
               type="button"
               @click="showCreateRedeemModal = false"
-              class="px-4 py-2 rounded-xl bg-card-alt text-xs font-bold text-muted hover:text-white"
+              class="btn-soft px-4 py-2 text-xs"
             >
               Cancel
             </button>
@@ -669,7 +669,7 @@
               type="button"
               :disabled="savingRedeem || newRedeem.items.length === 0"
               @click="submitCreateRedeem"
-              class="px-4 py-2 rounded-xl bg-[#60a5fa] hover:bg-[#3b82f6] text-xs font-bold text-bg transition-colors cursor-pointer disabled:opacity-50"
+              class="btn-main px-4 py-2 text-xs"
             >
               {{ savingRedeem ? 'Creating…' : 'Create Code' }}
             </button>
@@ -682,18 +682,18 @@
     <Teleport to="body">
       <div
         v-if="viewingClaimsCode"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm"
         @click.self="viewingClaimsCode = null"
       >
-        <div class="w-full max-w-sm rounded-3xl bg-card p-6 border border-line text-text shadow-2xl space-y-4">
+        <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-sm p-6 text-text space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold  flex items-center gap-2">
+            <h3 class="text-base font-bold flex items-center gap-2">
               <span>Claims: {{ viewingClaimsCode.code }}</span>
             </h3>
             <button
               type="button"
               @click="viewingClaimsCode = null"
-              class="text-muted hover:text-white"
+              class="text-muted hover:text-text"
             >
               ✕
             </button>
@@ -703,22 +703,22 @@
             Total {{ viewingClaimsCode.claimedUsers.length }} player(s) have redeemed this code.
           </p>
 
-          <div class="max-h-60 overflow-y-auto space-y-1.5 p-2 rounded-2xl bg-bg border border-line">
+          <div class="max-h-60 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-bg border border-accent/10">
             <div
               v-for="u in viewingClaimsCode.claimedUsers"
               :key="u.userId"
               class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-violet/50 text-xs"
             >
-              <b class="text-white">{{ u.name }}</b>
+              <b class="text-text">{{ u.name }}</b>
               <span class="font-mono text-muted">UID {{ u.userId }}</span>
             </div>
           </div>
 
-          <div class="flex justify-end pt-2 border-t border-line">
+          <div class="flex justify-end pt-2 border-t border-accent/10">
             <button
               type="button"
               @click="viewingClaimsCode = null"
-              class="px-4 py-2 rounded-xl bg-card-alt text-xs font-bold text-white hover:bg-lav"
+              class="btn-soft px-4 py-2 text-xs"
             >
               Close
             </button>

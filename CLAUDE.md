@@ -17,7 +17,7 @@ Git repo sejak Task 1.1 (`main`). **Ada dua aplikasi web, dan yang aktif bukan `
 - `web_nuxt/` (Nuxt 4 + Nitro + Drizzle + better-sqlite3, Tailwind 3): **aplikasi web yang aktif** sejak
   2026-11-17, satu-satunya yang di-deploy CI (`.github/workflows/deploy-web.yml` → image GHCR → VPS
   `celest-web`). Situs publik **khusus Celest** (Songs, Leaderboard,
-  Calculator, Account) dan admin (TOTP, katalog resmi, OCR Best 50).
+  Calculator, Download, Account) dan admin (TOTP, katalog resmi, OCR Best 50).
 - `vision/` **sudah ada** (FastAPI + RapidOCR, port 8001), dipanggil `web_nuxt` lewat `/api/ocr/best50`.
 - `ArcaeaServerFork/` **gitignored di repo ini, tapi repo git sendiri** (`RhyneeAI/Celest-server`). Sebagian
   besar commit terbaru di sini cuma docs/changelog untuk kerja yang sebenarnya terjadi di sana (chart import,
@@ -77,7 +77,10 @@ npm run dev          # http://localhost:3000
 npm run build        # build produksi (.output/), sama dengan yang dijalankan Dockerfile
 npm run seed         # isi katalog resmi ke SQLite (tsx server/database/seed.ts)
 npm run admin:setup  # enrol TOTP admin
-npx vue-tsc --noEmit # type check (tidak ada script lint/test)
+# type check (tidak ada script lint/test). Tanpa `-p`, vue-tsc tidak memeriksa apa pun dan selalu "lolos".
+# Masih ada error lama di halaman admin, songs/[slug].vue, server-paths.ts, dan song-metadata.ts.
+npx vue-tsc --noEmit -p .nuxt/tsconfig.app.json
+npx vue-tsc --noEmit -p .nuxt/tsconfig.server.json
 ```
 
 - DB aplikasi: **SQLite**, bukan MySQL: `web_nuxt/server/database/data/celestl.sqlite` (override `CELESTL_DB_PATH`).
@@ -108,6 +111,22 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   `/api/v1/web/players/verify`, lalu menaruh cookie bertanda tangan (`server/utils/player-session.ts`, 7 hari).
   Password tidak disimpan dan tidak masuk log. Halaman yang butuh login memakai `middleware: 'player'`, dan
   endpoint-nya harus mengambil id dari sesi, bukan dari request.
+- **Halaman akun** (`/account`, `/account/edit`, `/account/preferences`): data dan perubahannya lewat `/api/v1/web/account/<id>` di server
+  (`api/web_account.py`: level, partner, nickname, password), dipanggil dari `server/utils/account.ts`. Nickname dipakai
+  untuk login di game, jadi aturannya ketat (tanpa titik dua, tidak boleh angka semua). Hak admin di server hanya dari tabel
+  `user_role`, **jangan pernah dari nama**. Panggung partner ada di `PartnerStage.vue`, nickname di header dari `usePlayer()`.
+- **Gaya situs, sama untuk publik dan admin** (keputusan pemilik: terinspirasi affdata.net, tapi **jangan ditiru 1:1**): biru malam, aksen biru es
+  (`accent`) dan emas (`gold`), langit berbintang + garis orbit yang bergerak (`SkyBackdrop.vue`, hanya `transform`/`opacity`).
+  Warna, radius, dan huruf berupa variabel CSS di `assets/css/main.css`: `:root`, satu palet
+  untuk semua halaman. Pakai token Tailwind (`bg-card`, `text-muted`, ...), jangan tulis hex langsung. Kelas siap pakai: `panel`, `pill`/`pill-on`/`pill-group`, `field`, `btn-main`, `btn-soft`, `section-title`, judul
+  halaman lewat `PageHead.vue`. Perubahan `tailwind.config.ts` baru terbaca setelah dev server dijalankan ulang.
+- **Memuat halaman publik:** `await useFetch(..., { lazy: true })`, supaya server tetap merender isinya dan perpindahan halaman
+  langsung menampilkan skeleton (class `skeleton`, `BoardSkeleton.vue`, `SongCardSkeleton.vue`). Jadi `data` bisa kosong di
+  awal. Transisi antarhalaman ada di `app.vue` dan butuh satu elemen akar per halaman. Jacket lewat
+  `JacketImage.vue` (berdenyut sampai gambarnya datang).
+- Kolom cari di header (`useSongSearch()`) dipakai bersama oleh daftar lagu dan tabel constant. Di bawah `lg` navigasinya bar bawah
+  setinggi 3.5rem, jadi elemen yang menempel di bawah layar harus berada di atasnya.
+- Gambar Best 50 (`app/utils/best50-image.ts`) digambar langsung di canvas, jadi preview dan berkasnya sama persis.
 - `/api/leaderboard` publik: jangan kirim user id atau friend code. Isinya 50 teratas plus baris pemain yang sedang login
   (`me`), diurutkan menurut Potential atau Total Play. Datanya dari `/api/v1/web/leaderboard` di server, yang sudah membuang akun
   terkunci, pemain yang menyembunyikan rating, dan yang belum punya skor. Level/EXP itu **level pemain buatan Celest**
@@ -116,6 +135,24 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
 - `/api/leaderboard/songs`: lagu dan chart yang paling sering dimainkan, dari `/api/v1/web/play-counts` (log skor, tanpa bot). Angka 6 digit ke atas ditulis `103.3K`/`93.2M` lewat `formatCount()` (`app/utils/count.ts`).
 - Ikon partner: `/api/partner/<id>[u]` dari `data/partner-icons` (di produksi mount `celest-web/storage/characters`, berkas
   `<id>_icon.png`, `u` = sudah di-uncap). Partner tanpa berkas digambar dengan inisial.
+  Gambar penuhnya di `/api/partner/art/<id>[u]`, dari `1080/<id>.png` di folder yang sama. Dikirim sebagai WebP ukuran
+  `figure`, yang memotong tepi transparan supaya partner-nya benar-benar di tengah.
+- **Papan skor per lagu** (`/leaderboard/scores?song=&rc=`) dari `/api/v1/web/chart-scores`. Ketiga papan punya pilihan
+  **Friends** (`useFriendsBoard()`, `?friends=1`): daftar temannya diambil `server/utils/friends.ts` dengan id dari sesi,
+  jangan pernah dari request.
+- **Data milik web sendiri** ada di SQLite-nya: `song_stars` (Star di halaman lagu, `useStars()`), `player_preferences`
+  (JSON, `server/utils/preferences.ts`: pemutar musik dan `autoPreview`), `site_settings` (JSON per kunci).
+- **Pemutar musik** di header (`MusicPlayer.vue`, `/api/celest/music`): hanya lagu custom, acak untuk tamu, menurut
+  Preferences untuk pemain yang login. Browser menahan autoplay sampai klik pertama. Berhenti saat preview chart diputar
+  (`useMusicHold()`).
+- **Unduhan client** (`/download`): versi dan link Google Drive diisi admin di `/admin/client`, tanpa deploy. APK-nya tidak
+  pernah disimpan di repo atau di server web.
+- **Kalkulator membaca gambar di browser** (`PictureReader.vue` → `usePlayReader()` → `workers/ocr.worker.ts`), bukan lewat
+  `vision/`: VPS-nya terlalu kecil, dan gambarnya jadi tidak perlu diunggah. Modelnya PP-OCRv4 dari PaddleOCR (`@gutenye/ocr-models`,
+  Apache-2.0) lewat `onnxruntime-web`, sekitar 30 MB, dimuat saat gambar pertama dipilih. `utils/ocr.ts` = sebelum dan sesudah
+  model, `utils/play-reader.ts` = teks menjadi play. Best 50 resmi (1800×3208) dibaca dari posisi tetap, gambar lain dicari
+  teksnya. Diuji dengan satu Best 50 (50 dari 50 benar) dan dua layar pilih lagu. **Layar hasil belum pernah diuji**
+  karena belum ada contohnya.
 - Preview chart digambar di browser (`ChartPreview.vue` = lembar 2D, `ChartPlayer.vue` =
   3D). `app/utils/aff.ts` membaca `.aff` dan grid ketukan, `chart-motion.ts` menghitung gerak (hanya angka), dan
   `chart-scene.ts` menggambar (Three.js, diimpor saat dibuka saja). Tiap timing group punya scroll sendiri, jadi
@@ -821,6 +858,8 @@ Future `#F768DD`. Titik warna di Song Detail: `#4CAED1`, `#ACFF82`, `#F768DD`.
 **BYD, ETR, dan INS belum punya warna** — desain hanya menggambar tiga difficulty. Jangan mengarang; tanyakan dulu.
 
 ### Bahasa visual Figma (ikuti ini)
+
+Berlaku untuk `web/`. `web_nuxt` punya gaya sendiri (§ `web_nuxt/`, "Gaya situs").
 
 - Kartu dipisahkan lewat **isian warna, bukan garis tepi**. Hindari `border: 1px` di mana-mana.
 - **Radius besar dan lembut**: ~24px untuk kartu utama, ~16px untuk kartu daftar. Tidak ada sudut terpotong (chamfer).

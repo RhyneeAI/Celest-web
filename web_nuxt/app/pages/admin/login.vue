@@ -37,22 +37,20 @@ async function handleLogin() {
 </script>
 
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-bg px-4 text-text font-sans">
+    <div class="relative isolate flex min-h-screen items-center justify-center px-4 font-sans text-text antialiased">
         <Head>
-            <title>Admin Sign In · Celestl</title>
+            <title>Admin sign-in — Celest</title>
         </Head>
+        <SkyBackdrop />
 
-        <div class="w-full max-w-[360px]">
-            <p class="mb-4 font-brand text-base font-semibold">Celestl</p>
+        <div class="w-full max-w-sm">
+            <p class="mb-5 flex items-center justify-center gap-2 font-brand text-xl font-semibold"><CelestLogo class="h-8 w-8" /> Celest</p>
 
-            <!-- Login Form -->
-            <div v-if="enrolled" class="rounded-lg border border-line bg-card p-5">
-                <h1 class="text-[17px] font-semibold text-text">Admin</h1>
-                <p class="mt-1 text-[12.5px] text-muted">
-                    Enter the current 6-digit code from your authenticator app.
-                </p>
+            <div v-if="enrolled" class="panel p-6 sm:p-8">
+                <h1 class="text-2xl font-bold">Admin</h1>
+                <p class="mt-1 text-sm text-muted">Enter the current 6-digit code from your authenticator app.</p>
 
-                <form @submit.prevent="handleLogin" class="mt-4">
+                <form class="mt-6" @submit.prevent="handleLogin">
                     <input
                         v-model="code"
                         type="text"
@@ -62,32 +60,18 @@ async function handleLogin() {
                         maxlength="6"
                         placeholder="000000"
                         aria-label="Authentication code"
-                        class="w-full rounded-md bg-bg px-4 py-3 text-center font-mono text-[22px] tracking-[0.35em] text-text placeholder:text-dim border border-line focus:outline-none focus:ring-2 focus:ring-pst/60 transition"
+                        class="field w-full !bg-bg/70 !py-3 text-center !text-2xl tracking-[0.35em] tabular-nums"
                     />
-
-                    <p v-if="error" class="mt-2 text-center text-[12.5px] text-byd font-medium">
-                        {{ error }}
-                    </p>
-
-                    <button
-                        type="submit"
-                        :disabled="loading || code.length < 6"
-                        class="mt-4 w-full rounded-md bg-text py-2.5 text-sm font-semibold text-bg hover:bg-text/90 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        {{ loading ? 'Checking…' : 'Sign in' }}
-                    </button>
+                    <p v-if="error" role="alert" class="mt-3 text-center text-sm text-byd">{{ error }}</p>
+                    <button type="submit" :disabled="loading || code.length < 6" class="btn-main mt-5 w-full !py-3">{{ loading ? 'Checking…' : 'Sign in' }}</button>
                 </form>
             </div>
 
-            <!-- Not Enrolled State -->
-            <div v-else class="rounded-lg border border-line bg-card p-5">
-                <h1 class="text-[17px] font-semibold text-text">Admin is locked</h1>
-                <p class="mt-1.5 text-[12.5px] text-muted leading-relaxed">
-                    Nobody has claimed this install yet, so there is no code that would work. Enrol once from the server terminal:
-                </p>
-                <pre class="mt-4 overflow-x-auto rounded-md bg-bg px-4 py-3 font-mono text-[11.5px] text-lav border border-line select-all">npm run admin:setup -- --email=you@example.com</pre>
+            <div v-else class="panel p-6 sm:p-8">
+                <h1 class="text-2xl font-bold">Admin is locked</h1>
+                <p class="mt-1.5 text-sm text-muted">Nobody has claimed this install yet, so there is no code that would work. Enrol once from the server terminal:</p>
+                <pre class="mt-4 select-all overflow-x-auto rounded-lg bg-bg/70 px-4 py-3 text-xs text-accent">npm run admin:setup -- --email=you@example.com</pre>
             </div>
         </div>
     </div>
 </template>
-

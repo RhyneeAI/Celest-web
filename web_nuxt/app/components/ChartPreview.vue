@@ -1,26 +1,26 @@
 <template>
   <section class="space-y-3">
     <div class="flex flex-wrap items-center gap-2">
-      <h2 class="mr-1 text-sm font-semibold">Chart preview</h2>
+      <h2 class="section-title mr-2">Chart preview</h2>
       <button
         v-for="c in charts"
         :key="c.rc"
         type="button"
         :aria-pressed="selected === c.rc"
-        class="rounded-md border px-2.5 py-1 text-[13px] font-semibold"
-        :class="[DIFFICULTY_COLOR[c.difficulty as DifficultyCode]?.[0], selected === c.rc ? 'border-text bg-card-alt' : 'border-line hover:bg-card']"
+        class="rounded-md border px-3 py-1.5 text-[13px] font-bold"
+        :class="[DIFFICULTY_CHIP[c.difficulty as DifficultyCode], selected === c.rc ? 'outline outline-2 outline-offset-1 outline-accent' : 'opacity-75 hover:opacity-100']"
         @click="show(c.rc)"
       >
         {{ c.difficulty }} {{ c.level }}
       </button>
-      <div v-if="sheet" class="ml-auto flex rounded-md bg-card p-0.5 text-[13px] font-semibold">
+      <div v-if="sheet" class="pill-group ml-auto">
         <button
           v-for="[key, label] in VIEWS"
           :key="key"
           type="button"
           :aria-pressed="view === key"
-          class="rounded px-2.5 py-1"
-          :class="view === key ? 'bg-lav text-text' : 'text-muted hover:text-text'"
+          class="pill !py-1"
+          :class="view === key ? 'pill-on' : ''"
           @click="view = key"
         >
           {{ label }}
@@ -28,13 +28,21 @@
       </div>
     </div>
 
-    <p v-if="status" class="text-sm text-muted">{{ status }}</p>
+    <!-- Nothing is downloaded until a difficulty is picked, unless the player asked for it, so the frame offers the hardest one. -->
+    <div v-if="selected === null" class="panel relative flex aspect-[4/3] items-center justify-center overflow-hidden sm:aspect-video">
+      <img :src="`/api/jacket/${songId}?size=sm`" alt="" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl" />
+      <button type="button" class="btn-main relative !rounded-full !px-6" @click="show(hardest.rc)"><Play class="h-4 w-4 fill-current" aria-hidden="true" /> Play {{ hardest.difficulty }} {{ hardest.level }}</button>
+    </div>
+    <div v-if="status" role="status" class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl sm:aspect-video">
+      <span class="absolute inset-0 !rounded-xl" :class="status === LOADING ? 'skeleton' : 'panel'" />
+      <span class="relative text-sm text-muted">{{ status }}</span>
+    </div>
     <ChartPlayer v-if="full && view === '3d'" :key="selected!" :chart="full" :notes="notes" :base-bpm="bpmBase || mainBpm(full)" :audio="music ? `/api/celest/audio/${songId}/${selected}` : null"
       :background="current?.background ? `/api/celest/background/${songId}/${selected}` : null" />
     <template v-else-if="sheet">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p class="text-xs text-dim">{{ notes.length.toLocaleString('en-US') }} notes. Each column reads from bottom to top, columns go from left to right. Fainter arcs are closer to the floor.</p>
-        <button type="button" class="flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-[13px] font-semibold hover:bg-card disabled:opacity-50" :disabled="saving" @click="download">
+        <button type="button" class="btn-soft !px-3 !py-1.5 !text-[13px]" :disabled="saving" @click="download">
           <Download class="h-4 w-4" aria-hidden="true" /> {{ saving ? 'Saving…' : 'Download sheet (.png)' }}
         </button>
       </div>
@@ -49,26 +57,29 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
-import { Download } from '@lucide/vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { Download, Play } from '@lucide/vue';
 import { parseAff, playedNotes, type Chart } from '~/utils/aff';
 import { chartSheet, sheetImage, type ChartSheet } from '~/utils/chart-sheet';
 import { mainBpm } from '~/utils/chart-motion';
 import { clock } from '~/utils/clock';
+import { levelValue } from '~/utils/level';
 import { noteTimes } from '~/utils/note-count';
-import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
+import { DIFFICULTY_CHIP, type DifficultyCode } from '~/utils/difficulty';
 
 const props = defineProps<{ songId: string; title: string; artist: string; music: boolean; bpmBase?: number | null; charts: { rc: number; difficulty: string; level: string; charter: string; background: boolean }[] }>();
 
 const VIEWS = [['3d', '3D'], ['2d', '2D sheet']] as const;
 const view = ref<'3d' | '2d'>('3d');
 const selected = ref<number | null>(null);
+const LOADING = 'Loading the chart…';
 const status = ref('');
 /** The chart with its decoration for the 3D view, and without it for the sheet. */
 const full = shallowRef<Chart | null>(null);
 const sheet = shallowRef<ChartSheet | null>(null);
 const notes = shallowRef<number[]>([]);
 const current = computed(() => props.charts.find((c) => c.rc === selected.value));
+const hardest = computed(() => props.charts.reduce((a, b) => (levelValue(b.level) >= levelValue(a.level) ? b : a)));
 const saving = ref(false);
 
 const loadImage = (src: string) =>
@@ -83,7 +94,7 @@ let images: Promise<[note: HTMLImageElement, hold: HTMLImageElement]> | null = n
 async function show(rc: number) {
   selected.value = rc;
   sheet.value = full.value = null;
-  status.value = 'Loading…';
+  status.value = LOADING;
   try {
     images ??= Promise.all([loadImage('/arts/note.png'), loadImage('/arts/note_hold.png')]);
     const [{ content }, loaded] = await Promise.all([$fetch<{ content: string }>(`/api/celest/aff/${props.songId}/${rc}`), images]);
@@ -101,6 +112,9 @@ async function show(rc: number) {
     if (selected.value === rc) status.value = 'The chart could not be loaded.';
   }
 }
+
+const player = usePlayer();
+onMounted(() => player.value?.autoPreview && show(hardest.value.rc));
 
 // A long chart has dozens of columns, so each one is drawn when it comes near the screen.
 const indexOf = new WeakMap<Element, number>();

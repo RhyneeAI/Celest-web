@@ -73,9 +73,9 @@
 
           <!-- Area Fill Gradient (Magenta fade to dark) -->
           <linearGradient id="pttAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#f768dd" stop-opacity="0.28" />
-            <stop offset="60%" stop-color="#9b51e0" stop-opacity="0.08" />
-            <stop offset="100%" stop-color="#0c0c22" stop-opacity="0.0" />
+            <stop offset="0%" style="stop-color: var(--chart-fill)" stop-opacity="0.28" />
+            <stop offset="60%" style="stop-color: var(--chart-fill)" stop-opacity="0.08" />
+            <stop offset="100%" style="stop-color: var(--chart-fill)" stop-opacity="0.0" />
           </linearGradient>
 
           <!-- Glow Filter for the Line -->
@@ -93,7 +93,7 @@
             :y1="padTop"
             :x2="600 - padRight"
             :y2="padTop"
-            stroke="#3f3c68"
+            style="stroke: rgb(var(--c-lav))"
             stroke-opacity="0.35"
             stroke-dasharray="3,3"
           />
@@ -107,7 +107,7 @@
             :y1="padTop + plotH / 2"
             :x2="600 - padRight"
             :y2="padTop + plotH / 2"
-            stroke="#3f3c68"
+            style="stroke: rgb(var(--c-lav))"
             stroke-opacity="0.25"
             stroke-dasharray="3,3"
           />
@@ -121,7 +121,7 @@
             :y1="padTop + plotH"
             :x2="600 - padRight"
             :y2="padTop + plotH"
-            stroke="#3f3c68"
+            style="stroke: rgb(var(--c-lav))"
             stroke-opacity="0.35"
             stroke-dasharray="3,3"
           />

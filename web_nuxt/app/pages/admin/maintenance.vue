@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-semibold  tracking-tight text-text flex items-center gap-3">
+        <h1 class="text-2xl font-bold sm:text-3xl flex flex-wrap items-center gap-3">
           <span>Server Maintenance & Sync</span>
           <span
             :class="[
@@ -27,7 +27,7 @@
         type="button"
         @click="() => refresh()"
         :disabled="pending"
-        class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-text border border-line transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+        class="btn-soft px-3.5 py-2 text-xs"
       >
         <svg class="h-3.5 w-3.5" :class="{ 'animate-spin': pending }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -39,18 +39,18 @@
     <!-- Status Cards Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- 1. Daemon Controller Card -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-dim  ">Arcaea Daemon</span>
+            <span class="text-xs font-bold text-dim">Arcaea Daemon</span>
             <span class="text-xs font-mono font-bold text-muted">Port 8765</span>
           </div>
           <div class="mt-2 flex items-center gap-2">
             <span
               class="size-3 rounded-full"
-              :class="status?.daemon?.isRunning ? 'bg-prs ' : 'bg-byd '"
+              :class="status?.daemon?.isRunning ? 'bg-prs' : 'bg-byd'"
             />
-            <span class="text-lg font-semibold  text-white">
+            <span class="text-lg font-semibold text-text">
               {{ status?.daemon?.isRunning ? 'Active & Serving' : 'Offline' }}
             </span>
           </div>
@@ -60,13 +60,13 @@
         </div>
 
         <!-- Service Control Buttons -->
-        <div v-if="status?.daemon?.canControl" class="flex items-center gap-2 pt-2 border-t border-line">
+        <div v-if="status?.daemon?.canControl" class="flex items-center gap-2 pt-2 border-t border-accent/10">
           <button
             v-if="!status?.daemon?.isRunning"
             type="button"
             :disabled="actionLoading"
             @click="runServiceAction('start')"
-            class="flex-1 py-1.5 px-3 rounded-xl bg-prs hover:bg-prs/90 text-xs font-bold text-bg transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+            class="btn-main flex-1 py-1.5 px-3 text-xs"
           >
             ▶ Start Daemon
           </button>
@@ -75,7 +75,7 @@
             type="button"
             :disabled="actionLoading"
             @click="runServiceAction('restart')"
-            class="flex-1 py-1.5 px-3 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-white border border-line transition-colors cursor-pointer disabled:opacity-50"
+            class="btn-soft flex-1 py-1.5 px-3 text-xs"
           >
             Restart
           </button>
@@ -84,7 +84,7 @@
             type="button"
             :disabled="actionLoading"
             @click="runServiceAction('stop')"
-            class="flex-1 py-1.5 px-3 rounded-xl bg-byd/20 hover:bg-byd/30 text-xs font-bold text-byd border border-byd/40 transition-colors cursor-pointer disabled:opacity-50"
+            class="flex-1 py-1.5 px-3 rounded-xl bg-byd/20 hover:bg-byd/30 text-xs font-bold text-byd border border-byd/40 transition-colors disabled:opacity-50"
           >
             ⏹ Stop
           </button>
@@ -92,13 +92,13 @@
       </div>
 
       <!-- 2. SQLite Database Card -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-dim  ">SQLite Database</span>
-            <span class="text-xs font-mono font-bold text-[#60a5fa]">{{ status?.database?.sizeFormatted }}</span>
+            <span class="text-xs font-bold text-dim">SQLite Database</span>
+            <span class="text-xs font-mono font-bold text-accent">{{ status?.database?.sizeFormatted }}</span>
           </div>
-          <div class="mt-2 text-lg font-semibold  text-white truncate" title="arcaea_database.db">
+          <div class="mt-2 text-lg font-semibold text-text truncate" title="arcaea_database.db">
             arcaea_database.db
           </div>
           <p class="text-xs text-muted mt-1 font-mono truncate" :title="status?.database?.path">
@@ -106,20 +106,20 @@
           </p>
         </div>
 
-        <div class="pt-2 border-t border-line flex items-center justify-between">
-          <span class="text-[11px] text-prs font-semibold">✓ Local DB Active</span>
-          <span class="text-[11px] text-dim font-mono">WAL Mode</span>
+        <div class="pt-2 border-t border-accent/10 flex items-center justify-between">
+          <span class="text-xs text-prs font-semibold">✓ Local DB Active</span>
+          <span class="text-xs text-dim font-mono">WAL Mode</span>
         </div>
       </div>
 
       <!-- 3. Songs & Charts Card -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-dim  ">Song Catalog</span>
+            <span class="text-xs font-bold text-dim">Song Catalog</span>
             <span class="text-xs font-mono font-bold text-warn">{{ status?.songlist?.totalSongs }} Songs</span>
           </div>
-          <div class="mt-2 text-lg font-semibold  text-white">
+          <div class="mt-2 text-lg font-semibold text-text">
             {{ status?.songlist?.totalCharts }} Total Charts
           </div>
           <p class="text-xs text-muted mt-1 font-mono truncate" :title="status?.songlist?.path">
@@ -127,23 +127,23 @@
           </p>
         </div>
 
-        <div class="pt-2 border-t border-line flex items-center justify-between">
+        <div class="pt-2 border-t border-accent/10 flex items-center justify-between">
           <NuxtLink to="/admin/unofficial" class="text-xs text-text font-bold hover:underline flex items-center gap-1">
             <span>Manage Charts</span>
             <span>→</span>
           </NuxtLink>
-          <span class="text-[11px] text-muted font-mono">remote_dl: true</span>
+          <span class="text-xs text-muted font-mono">remote_dl: true</span>
         </div>
       </div>
 
       <!-- 4. Game server API Card -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-dim">Game server API</span>
+            <span class="text-xs font-bold text-dim">Game server API</span>
             <span
               :class="[
-                'text-[10px] px-2 py-0.5 rounded-md font-mono font-bold',
+                'text-[11px] px-2 py-0.5 rounded-md font-mono font-bold',
                 status?.api?.hasToken
                   ? 'bg-prs/20 text-prs border border-prs/40'
                   : 'bg-byd/20 text-byd border border-byd/40'
@@ -152,7 +152,7 @@
               {{ status?.api?.hasToken ? 'TOKEN SET' : 'NO TOKEN' }}
             </span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-white font-mono">
+          <div class="mt-2 text-lg font-semibold text-text font-mono">
             {{ status?.api?.host }}
           </div>
           <p class="text-xs text-muted mt-1">
@@ -160,8 +160,8 @@
           </p>
         </div>
 
-        <div class="pt-2 border-t border-line">
-          <span class="text-[11px] text-muted font-mono">/api/v1</span>
+        <div class="pt-2 border-t border-accent/10">
+          <span class="text-xs text-muted font-mono">/api/v1</span>
         </div>
       </div>
     </div>
@@ -169,13 +169,13 @@
     <!-- Quick Operations Panels -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <!-- Operation 1: Sync DB -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-2">
-          <h3 class="text-base font-bold  text-white">
+          <h3 class="text-base font-bold text-text">
             Sync Songlist to Database
           </h3>
           <p class="text-xs text-muted leading-relaxed">
-            Copies chart constants (PST, PRS, FTR, BYD, ETR) from <code class="text-white">songlist</code> into the server's <code class="text-white">chart</code> table. Recalculate afterwards to update ratings.
+            Copies chart constants (PST, PRS, FTR, BYD, ETR) from <code class="text-text">songlist</code> into the server's <code class="text-text">chart</code> table. Recalculate afterwards to update ratings.
           </p>
         </div>
 
@@ -183,16 +183,16 @@
           type="button"
           :disabled="actionLoading"
           @click="runSyncDatabase"
-          class="w-full py-2.5 px-4 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn-main w-full py-2.5 px-4 text-xs"
         >
           <span>{{ runningTask === 'sync' ? 'Synchronizing…' : 'Execute Sync Database' }}</span>
         </button>
       </div>
 
       <!-- Operation 2: Recalculate Ratings -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-2">
-          <h3 class="text-base font-bold  text-white">
+          <h3 class="text-base font-bold text-text">
             Recalculate Modern B50 Ratings
           </h3>
           <p class="text-xs text-muted leading-relaxed">
@@ -204,16 +204,16 @@
           type="button"
           :disabled="actionLoading"
           @click="runRecalculateRatings"
-          class="w-full py-2.5 px-4 rounded-xl bg-warn hover:bg-[#facc15] text-xs font-bold text-bg transition-colors cursor-pointer shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+          class="w-full py-2.5 px-4 rounded-xl bg-warn hover:bg-gold text-xs font-bold text-bg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <span>{{ runningTask === 'recalculate' ? 'Recalculating…' : 'Execute Recalculate B50' }}</span>
         </button>
       </div>
 
       <!-- Operation 3: Integrity Audit -->
-      <div class="rounded-3xl bg-card p-5 border border-line shadow-xl flex flex-col justify-between space-y-4">
+      <div class="panel p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-2">
-          <h3 class="text-base font-bold  text-white">
+          <h3 class="text-base font-bold text-text">
             Run Chart Integrity Audit
           </h3>
           <p class="text-xs text-muted leading-relaxed">
@@ -225,7 +225,7 @@
           type="button"
           :disabled="actionLoading"
           @click="runIntegrityAudit"
-          class="w-full py-2.5 px-4 rounded-xl bg-prs hover:bg-[#86efac] text-xs font-bold text-bg transition-colors cursor-pointer shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn-main w-full py-2.5 px-4 text-xs"
         >
           <span>{{ runningTask === 'audit' ? 'Auditing Charts…' : 'Run Audit' }}</span>
         </button>
@@ -233,24 +233,24 @@
     </div>
 
     <!-- Output Terminal Drawer -->
-    <div v-if="terminalOutput" class="rounded-3xl bg-[#080816] p-5 border border-line shadow-2xl space-y-3">
-      <div class="flex items-center justify-between border-b border-line pb-3">
+    <div v-if="terminalOutput" class="rounded-xl bg-bg/50 p-5 border border-accent/10 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-accent/10 pb-3">
         <div class="flex items-center gap-2">
           <span class="size-2 rounded-full bg-prs" />
-          <span class="text-xs font-bold font-mono text-white">{{ terminalTitle }}</span>
+          <span class="text-xs font-bold font-mono text-text">{{ terminalTitle }}</span>
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
             @click="copyOutput"
-            class="text-xs text-muted hover:text-white px-2 py-1 rounded bg-card-alt font-mono cursor-pointer"
+            class="btn-soft text-xs px-2 py-1 font-mono"
           >
             Copy Output
           </button>
           <button
             type="button"
             @click="terminalOutput = ''"
-            class="text-xs text-muted hover:text-white px-2 py-1 rounded bg-card-alt font-mono cursor-pointer"
+            class="btn-soft text-xs px-2 py-1 font-mono"
           >
             ✕ Close
           </button>

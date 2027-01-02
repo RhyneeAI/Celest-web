@@ -28,6 +28,19 @@ export const DIFFICULTY_COLOR: Record<
     INS: ['text-ins', 'bg-ins'],
 };
 
+/** Tinted label. Spelled out so Tailwind can see the class names. */
+export const DIFFICULTY_CHIP: Record<DifficultyCode, string> = {
+    PST: 'border-pst/40 bg-pst/15 text-pst',
+    PRS: 'border-prs/40 bg-prs/15 text-prs',
+    FTR: 'border-ftr/40 bg-ftr/15 text-ftr',
+    DRM: 'border-drm/40 bg-drm/15 text-drm',
+    STL: 'border-stl/40 bg-stl/15 text-stl',
+    BYD: 'border-byd/40 bg-byd/15 text-byd',
+    GLX: 'border-glx/40 bg-glx/15 text-glx',
+    ETR: 'border-etr/40 bg-etr/15 text-etr',
+    INS: 'border-ins/40 bg-ins/15 text-ins',
+};
+
 /** Name of a ratingClass when nothing in the songlist renames it. */
 const BY_RATING_CLASS = ['PST', 'PRS', 'FTR', 'BYD', 'ETR', 'INS'];
 

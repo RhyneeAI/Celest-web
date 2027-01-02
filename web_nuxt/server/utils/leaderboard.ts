@@ -2,7 +2,7 @@ import { playRating, grade, type Lamp } from '../../app/utils/arcaea-rating.ts';
 import { gameApi } from './game-api.ts';
 import { loadSongMetadataLookup } from './song-metadata.ts';
 
-function clearTypeToLamp(clearType: number): Lamp {
+export function lampOfClearType(clearType: number): Lamp {
     switch (clearType) {
         case 3: return 'pure_memory';
         case 2: return 'full_recall';
@@ -55,7 +55,7 @@ export async function loadLeaderboard(difficulty: number | null = null): Promise
 
     for (const s of scores) {
         const constant = songConstants[s.song_id]?.[s.difficulty] ?? 10.0;
-        const lamp = clearTypeToLamp(s.clear_type);
+        const lamp = lampOfClearType(s.clear_type);
         const r = playRating(constant, s.score, lamp);
 
         if (!userStats[s.user_id]) {

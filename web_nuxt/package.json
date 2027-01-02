@@ -12,10 +12,11 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@gutenye/ocr-models": "^1.4.2",
     "@lucide/vue": "^1.74.0",
     "@types/three": "^0.188.0",
-    "html-to-image": "^1.11.13",
     "nuxt": "^4.6.4",
+    "onnxruntime-web": "^1.31.1",
     "sharp": "^0.35.6",
     "three": "^0.188.0",
     "vue": "^3.5.45",

@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-semibold  tracking-tight text-text flex items-center gap-3">
+        <h1 class="text-2xl font-bold sm:text-3xl flex flex-wrap items-center gap-3">
           <span>Partners & Characters</span>
           <span class="text-xs px-2.5 py-0.5 rounded-md font-mono font-bold bg-card-alt text-text border border-lav">
             {{ charactersData?.total ?? 0 }} PARTNERS
@@ -20,7 +20,7 @@
           type="button"
           @click="() => refresh()"
           :disabled="pending"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-text border border-line transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+          class="btn-soft px-3.5 py-2 text-xs"
         >
           <!-- FontAwesome fa-arrows-rotate -->
           <svg class="size-3.5" :class="{ 'animate-spin': pending }" viewBox="0 0 512 512" fill="currentColor">
@@ -33,44 +33,44 @@
 
     <!-- Quick Stats Bar -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-md relative overflow-hidden">
-        <div class="text-[11px] font-bold text-dim  ">Total Partners</div>
-        <div class="text-2xl font-semibold  text-white mt-1">{{ charactersData?.total ?? 0 }}</div>
-        <div class="text-[10px] text-muted mt-1">Registered in Arcaea roster</div>
+      <div class="panel p-4 relative overflow-hidden">
+        <div class="text-xs font-bold text-dim">Total Partners</div>
+        <div class="text-2xl font-semibold text-text mt-1">{{ charactersData?.total ?? 0 }}</div>
+        <div class="text-[11px] text-muted mt-1">Registered in Arcaea roster</div>
       </div>
 
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-md relative overflow-hidden">
-        <div class="text-[11px] font-bold text-dim  ">Awakened / Uncapped</div>
-        <div class="text-2xl font-semibold  text-text mt-1">{{ charactersData?.uncappedCount ?? 0 }}</div>
-        <div class="text-[10px] text-text mt-1">Has Awakened artwork</div>
+      <div class="panel p-4 relative overflow-hidden">
+        <div class="text-xs font-bold text-dim">Awakened / Uncapped</div>
+        <div class="text-2xl font-semibold text-text mt-1">{{ charactersData?.uncappedCount ?? 0 }}</div>
+        <div class="text-[11px] text-text mt-1">Has Awakened artwork</div>
       </div>
 
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-md relative overflow-hidden">
-        <div class="text-[11px] font-bold text-dim  ">Currently In Use</div>
-        <div class="text-2xl font-semibold  text-prs mt-1">{{ inUseCount }}</div>
-        <div class="text-[10px] text-prs/80 mt-1">Equipped by active players</div>
+      <div class="panel p-4 relative overflow-hidden">
+        <div class="text-xs font-bold text-dim">Currently In Use</div>
+        <div class="text-2xl font-semibold text-prs mt-1">{{ inUseCount }}</div>
+        <div class="text-[11px] text-prs/80 mt-1">Equipped by active players</div>
       </div>
 
-      <div class="rounded-2xl bg-card p-4 border border-line shadow-md relative overflow-hidden">
-        <div class="text-[11px] font-bold text-dim  ">Max Cap Lv.30</div>
-        <div class="text-2xl font-semibold  text-warn mt-1">{{ lv30Count }}</div>
-        <div class="text-[10px] text-warn/80 mt-1">Max tier level ceiling</div>
+      <div class="panel p-4 relative overflow-hidden">
+        <div class="text-xs font-bold text-dim">Max Cap Lv.30</div>
+        <div class="text-2xl font-semibold text-warn mt-1">{{ lv30Count }}</div>
+        <div class="text-[11px] text-warn/80 mt-1">Max tier level ceiling</div>
       </div>
     </div>
 
     <!-- Filter & Search Toolbar -->
-    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 rounded-2xl bg-card p-3 border border-line shadow-lg">
+    <div class="panel flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3">
       <div class="relative flex-1">
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Search partner name, ID, skill, or alias (e.g. Hikari, Tairitsu, Grievous, 0, 10, 光)…"
-          class="w-full rounded-xl bg-bg px-4 py-2.5 text-xs text-white placeholder-dim border border-line focus:border-lav focus:outline-none transition-colors"
+          class="field w-full px-4 py-2.5 text-xs placeholder-dim"
         />
         <button
           v-if="searchQuery"
           @click="searchQuery = ''"
-          class="absolute right-3 top-2.5 text-xs text-dim hover:text-white"
+          class="absolute right-3 top-2.5 text-xs text-dim hover:text-text"
         >
           ✕
         </button>
@@ -78,15 +78,15 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <!-- Filter Tabs -->
-        <div class="flex items-center rounded-xl bg-bg p-1 border border-line overflow-x-auto max-w-full">
+        <div class="flex items-center rounded-xl bg-bg p-1 border border-accent/10 overflow-x-auto max-w-full">
           <button
             v-for="f in filterTabs"
             :key="f.id"
             @click="activeFilter = f.id"
             :class="[
-              'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-colors cursor-pointer shrink-0',
+              'px-2.5 py-1 text-xs font-bold rounded-lg transition-colors shrink-0',
               activeFilter === f.id
-                ? 'bg-card text-white shadow-sm'
+                ? 'bg-card text-text'
                 : 'text-dim hover:text-muted'
             ]"
           >
@@ -97,7 +97,7 @@
         <!-- Sort Select -->
         <select
           v-model="sortBy"
-          class="rounded-xl bg-bg px-3 py-2 text-xs text-white border border-line focus:border-lav focus:outline-none cursor-pointer"
+          class="field px-3 py-2 text-xs"
         >
           <option value="id_asc">Sort: ID (Asc)</option>
           <option value="id_desc">Sort: ID (Desc)</option>
@@ -111,7 +111,7 @@
         <!-- Per-Page Select -->
         <select
           v-model.number="perPage"
-          class="rounded-xl bg-bg px-3 py-2 text-xs text-white border border-line focus:border-lav focus:outline-none cursor-pointer"
+          class="field px-3 py-2 text-xs"
           title="Partners per page"
         >
           <option :value="12">12 / page</option>
@@ -130,7 +130,7 @@
       <span>Loading partners…</span>
     </div>
 
-    <div v-else-if="filteredCharacters.length === 0" class="py-16 text-center text-xs text-muted rounded-2xl bg-card border border-line">
+    <div v-else-if="filteredCharacters.length === 0" class="panel py-16 text-center text-xs text-muted">
       No partner character matching "{{ searchQuery }}".
     </div>
 
@@ -139,10 +139,10 @@
       <div
         v-for="c in paginatedCharacters"
         :key="c.characterId"
-        class="rounded-3xl bg-[#151728]/95 border border-[#1f223f] shadow-2xl p-4 flex flex-col justify-between space-y-4 hover:border-lav  transition-all group"
+        class="rounded-xl bg-bg/50 border border-accent/10 shadow-2xl p-4 flex flex-col justify-between space-y-4 hover:border-lav group"
       >
         <!-- Banner -->
-        <div class="relative h-32 w-full overflow-hidden rounded-2xl border border-line bg-card-alt">
+        <div class="relative h-32 w-full overflow-hidden rounded-xl border border-accent/10 bg-card-alt">
           <!-- Background Ambient Glow based on charType -->
           <div
             class="absolute inset-0 opacity-20 pointer-events-none blur-2xl"
@@ -155,11 +155,11 @@
 
           <!-- Top-Left Badges (ID & Character Type) -->
           <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
-            <span class="px-2 py-0.5 rounded-lg font-mono font-semibold text-[11px] bg-bg/85 text-white/90 border border-line shadow-md">
+            <span class="px-2 py-0.5 rounded-lg font-mono font-semibold text-xs bg-bg/85 text-white/90 border border-accent/10">
               #{{ c.characterId }}
             </span>
             <span
-              class="px-2 py-0.5 rounded-lg font-bold text-[10px]   shadow-md border"
+              class="px-2 py-0.5 rounded-lg font-bold text-[11px] border"
               :class="[c.charTypeInfo.bgClass, c.charTypeInfo.textClass, c.charTypeInfo.borderClass]"
             >
               {{ c.charTypeInfo.label }}
@@ -170,7 +170,7 @@
           <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5 z-10">
             <span
               v-if="c.activeUsersCount > 0"
-              class="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-md"
+              class="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5"
               title="Equipped by players on server"
             >
               <!-- FontAwesome fa-users -->
@@ -181,8 +181,8 @@
             </span>
 
             <span
-              class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold shadow-md border"
-              :class="c.maxLevel >= 30 ? 'bg-warn/20 text-warn border-warn/40' : 'bg-bg/85 text-muted border-line'"
+              class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-semibold border"
+              :class="c.maxLevel >= 30 ? 'bg-warn/20 text-warn border-warn/40' : 'bg-bg/85 text-muted border-accent/10'"
             >
               Lv.{{ c.maxLevel }}
             </span>
@@ -193,12 +193,12 @@
         <div class="px-1">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-base font-semibold  text-white truncate" :title="c.displayName">
+              <h2 class="text-base font-semibold text-text truncate" :title="c.displayName">
                 {{ c.displayName }}
               </h2>
-              <p class="text-[11px] text-[#7d7c8d] font-mono truncate" :title="c.name">
+              <p class="text-xs text-dim font-mono truncate" :title="c.name">
                 {{ c.name }}
-                <span v-if="c.searchStrings && c.searchStrings.length > 0" class="text-[#656379] ml-1">
+                <span v-if="c.searchStrings && c.searchStrings.length > 0" class="text-dim ml-1">
                   · {{ c.searchStrings[0] }}
                 </span>
               </p>
@@ -207,13 +207,13 @@
             <!-- Awakened State Pill -->
             <span
               v-if="c.isUncapped"
-              class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-card-alt text-text border border-lav shrink-0"
+              class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-card-alt text-text border border-lav shrink-0"
             >
               Awakened
             </span>
             <span
               v-else
-              class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-dim border border-line shrink-0"
+              class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/5 text-dim border border-accent/10 shrink-0"
             >
               Standard
             </span>
@@ -221,11 +221,11 @@
 
           <!-- Uncap Cores Required (if available) -->
           <div v-if="c.uncapCores && c.uncapCores.length > 0" class="flex flex-wrap items-center gap-1.5 mt-2">
-            <span class="text-[10px] text-dim font-medium">Uncap Cores:</span>
+            <span class="text-[11px] text-dim font-medium">Uncap Cores:</span>
             <span
               v-for="core in c.uncapCores"
               :key="core.coreType"
-              class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-950/40 text-purple-300 border border-purple-500/30"
+              class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-950/40 text-purple-300 border border-purple-500/30"
             >
               {{ core.amount }}× {{ core.coreName }}
             </span>
@@ -233,32 +233,32 @@
         </div>
 
         <!-- Skill Details Section -->
-        <div class="rounded-2xl bg-bg/80 p-3 border border-[#1a1d3a] space-y-2">
+        <div class="rounded-xl bg-bg/80 p-3 border border-accent/10 space-y-2">
           <!-- Primary Skill -->
           <div>
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5">
                 <!-- FontAwesome fa-bolt -->
-                <svg class="size-3 text-[#38bdf8]" viewBox="0 0 384 512" fill="currentColor">
+                <svg class="size-3 text-pst" viewBox="0 0 384 512" fill="currentColor">
                   <path d="M0 256L240 0l-48 192h192L144 512l48-192H0z"/>
                 </svg>
-                <span class="text-xs font-bold text-white truncate" :title="c.skillInfo.name">
+                <span class="text-xs font-bold text-text truncate" :title="c.skillInfo.name">
                   {{ c.skillInfo.name }}
                 </span>
               </div>
               <span
-                class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-muted border border-line shrink-0"
+                class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-muted border border-accent/10 shrink-0"
               >
                 {{ c.skillUnlockLevel > 0 ? `Lv.${c.skillUnlockLevel}` : 'Default' }}
               </span>
             </div>
-            <p class="text-[11px] text-[#a09fad] leading-relaxed mt-1">
+            <p class="text-xs text-muted leading-relaxed mt-1">
               {{ c.skillInfo.description }}
             </p>
           </div>
 
           <!-- Awakened Skill (if available) -->
-          <div v-if="c.skillIdUncap && c.skillIdUncap !== 'none'" class="pt-2 border-t border-line">
+          <div v-if="c.skillIdUncap && c.skillIdUncap !== 'none'" class="pt-2 border-t border-accent/10">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5">
                 <!-- FontAwesome fa-star -->
@@ -269,19 +269,19 @@
                   {{ c.skillUncapInfo.name }}
                 </span>
               </div>
-              <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-card-alt text-text border border-lav shrink-0">
+              <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-card-alt text-text border border-lav shrink-0">
                 Awakened Skill
               </span>
             </div>
-            <p class="text-[11px] text-[#c9a7d8] leading-relaxed mt-1">
+            <p class="text-xs text-muted leading-relaxed mt-1">
               {{ c.skillUncapInfo.description }}
             </p>
           </div>
         </div>
 
         <!-- Stats Matrix (Frag, Step, Overdrive) -->
-        <div class="rounded-2xl bg-bg/80 p-3 border border-[#1a1d3a] space-y-1.5 text-xs font-mono">
-          <div class="grid grid-cols-4 text-[10px] text-dim font-bold text-center pb-1 border-b border-line">
+        <div class="rounded-xl bg-bg/80 p-3 border border-accent/10 space-y-1.5 text-xs font-mono">
+          <div class="grid grid-cols-4 text-[11px] text-dim font-bold text-center pb-1 border-b border-accent/10">
             <span class="text-left">Stat</span>
             <span>Lv.1</span>
             <span>Lv.20</span>
@@ -291,43 +291,43 @@
           <!-- Frag Row -->
           <div class="grid grid-cols-4 items-center text-center">
             <div class="flex items-center gap-1 text-left">
-              <span class="size-2 rounded-full bg-[#38bdf8]"></span>
-              <span class="text-[#38bdf8] font-bold text-[11px]">Frag</span>
+              <span class="size-2 rounded-full bg-pst"></span>
+              <span class="text-pst font-bold text-xs">Frag</span>
             </div>
             <span class="text-muted">{{ c.stats.frag1 }}</span>
-            <span class="text-white font-semibold">{{ c.stats.frag20 }}</span>
+            <span class="text-text font-semibold">{{ c.stats.frag20 }}</span>
             <span :class="c.maxLevel >= 30 ? 'text-warn font-bold' : 'text-dim'">{{ c.stats.frag30 }}</span>
           </div>
 
           <!-- Step (Prog) Row -->
           <div class="grid grid-cols-4 items-center text-center">
             <div class="flex items-center gap-1 text-left">
-              <span class="size-2 rounded-full bg-[#f472b6]"></span>
-              <span class="text-[#f472b6] font-bold text-[11px]">Step</span>
+              <span class="size-2 rounded-full bg-ftr"></span>
+              <span class="text-ftr font-bold text-xs">Step</span>
             </div>
             <span class="text-muted">{{ c.stats.prog1 }}</span>
-            <span class="text-white font-semibold">{{ c.stats.prog20 }}</span>
+            <span class="text-text font-semibold">{{ c.stats.prog20 }}</span>
             <span :class="c.maxLevel >= 30 ? 'text-warn font-bold' : 'text-dim'">{{ c.stats.prog30 }}</span>
           </div>
 
           <!-- Overdrive Row -->
           <div class="grid grid-cols-4 items-center text-center">
             <div class="flex items-center gap-1 text-left">
-              <span class="size-2 rounded-full bg-[#4ade80]"></span>
-              <span class="text-[#4ade80] font-bold text-[11px]">Over</span>
+              <span class="size-2 rounded-full bg-prs"></span>
+              <span class="text-prs font-bold text-xs">Over</span>
             </div>
             <span class="text-muted">{{ c.stats.overdrive1 }}</span>
-            <span class="text-white font-semibold">{{ c.stats.overdrive20 }}</span>
+            <span class="text-text font-semibold">{{ c.stats.overdrive20 }}</span>
             <span :class="c.maxLevel >= 30 ? 'text-warn font-bold' : 'text-dim'">{{ c.stats.overdrive30 }}</span>
           </div>
         </div>
 
         <!-- Footer / Action Buttons -->
-        <div class="pt-2 border-t border-[#1a1d3a] flex items-center gap-2">
+        <div class="pt-2 border-t border-accent/10 flex items-center gap-2">
           <button
             type="button"
             @click="openEditModal(c)"
-            class="flex-1 py-2 px-3 rounded-xl bg-card-alt hover:bg-lav text-xs font-bold text-white transition-colors cursor-pointer border border-line flex items-center justify-center gap-1.5 shadow-sm"
+            class="btn-soft flex-1 py-2 px-3 text-xs"
           >
             <!-- FontAwesome fa-pen-to-square -->
             <svg class="size-3.5 text-text" viewBox="0 0 512 512" fill="currentColor">
@@ -339,7 +339,7 @@
           <button
             type="button"
             @click="openArtworkModal(c)"
-            class="p-2 rounded-xl bg-card-alt hover:bg-lav text-white transition-colors cursor-pointer border border-line shadow-sm"
+            class="p-2 rounded-xl bg-card-alt hover:bg-lav text-text transition-colors border border-accent/10"
             title="Open high-res portrait artwork"
           >
             <!-- FontAwesome fa-expand -->
@@ -354,13 +354,13 @@
     <!-- Pagination Controls -->
     <div
       v-if="totalPages > 1"
-      class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-card px-5 py-3.5 border border-line shadow-lg select-none"
+      class="panel flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3.5 select-none"
     >
       <div class="text-xs text-muted font-mono flex items-center gap-1.5">
         <span>Showing</span>
-        <span class="font-bold text-white">{{ (currentPage - 1) * perPage + 1 }}</span>
+        <span class="font-bold text-text">{{ (currentPage - 1) * perPage + 1 }}</span>
         <span>–</span>
-        <span class="font-bold text-white">{{ Math.min(currentPage * perPage, filteredCharacters.length) }}</span>
+        <span class="font-bold text-text">{{ Math.min(currentPage * perPage, filteredCharacters.length) }}</span>
         <span>of</span>
         <span class="font-bold text-text">{{ filteredCharacters.length }}</span>
         <span>partners</span>
@@ -373,7 +373,7 @@
           type="button"
           :disabled="currentPage === 1"
           @click="goToPage(currentPage - 1)"
-          class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-bg hover:bg-violet text-xs font-bold text-text border border-line disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-bg hover:bg-violet text-xs font-bold text-text border border-accent/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           title="Previous page"
         >
           <span>‹</span>
@@ -390,10 +390,10 @@
             type="button"
             @click="goToPage(p)"
             :class="[
-              'min-w-8 h-8 px-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-center',
+              'min-w-8 h-8 px-2 rounded-xl text-xs font-mono font-bold border flex items-center justify-center',
               currentPage === p
-                ? 'bg-text text-bg border-lav  font-semibold '
-                : 'bg-bg text-muted hover:text-white border-line hover:bg-violet'
+                ? 'bg-text text-bg border-lav font-semibold'
+                : 'bg-bg text-muted hover:text-text border-accent/10 hover:bg-violet'
             ]"
           >
             {{ p }}
@@ -405,7 +405,7 @@
           type="button"
           :disabled="currentPage === totalPages"
           @click="goToPage(currentPage + 1)"
-          class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-bg hover:bg-violet text-xs font-bold text-text border border-line disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-bg hover:bg-violet text-xs font-bold text-text border border-accent/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           title="Next page"
         >
           <span>Next</span>
@@ -417,23 +417,23 @@
     <!-- Edit Character Modal -->
     <div
       v-if="editingCharacter"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 overflow-y-auto"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 backdrop-blur-sm p-4 overflow-y-auto"
       @click.self="editingCharacter = null"
     >
-      <div class="w-full max-w-lg rounded-3xl bg-card border border-[#202447] p-6 shadow-2xl space-y-5 my-8">
+      <div class="rounded-xl bg-card ring-1 ring-accent/20 w-full max-w-lg p-6 space-y-5 my-8">
         <!-- Modal Header -->
-        <div class="flex items-start justify-between border-b border-[#202447] pb-4">
+        <div class="flex items-start justify-between border-b border-accent/10 pb-4">
           <div class="flex items-center gap-3">
             <!-- Arcaea Diamond Character Profile Avatar -->
             <div class="relative size-14 shrink-0 flex items-center justify-center">
-              <div class="h-10 w-10 rotate-45 overflow-hidden rounded-xl bg-card-alt   p-0.5 shadow-md shrink-0 border border-white/20">
-                <div class="relative h-full w-full overflow-hidden rounded-lg bg-slate-900">
+              <div class="h-10 w-10 rotate-45 overflow-hidden rounded-xl bg-card-alt p-0.5 shrink-0 border border-white/20">
+                <div class="relative h-full w-full overflow-hidden rounded-lg bg-card">
                   <PlayerAvatar :name="editingCharacter.displayName" class="absolute inset-0 -rotate-45 scale-150 text-sm" />
                 </div>
               </div>
             </div>
             <div>
-              <h3 class="text-base font-bold  text-white">
+              <h3 class="text-base font-bold text-text">
                 Edit Partner: {{ editingCharacter.displayName }}
               </h3>
               <p class="text-xs text-muted font-mono">
@@ -443,7 +443,7 @@
           </div>
           <button
             @click="editingCharacter = null"
-            class="rounded-lg p-1.5 text-dim hover:text-white transition-colors cursor-pointer"
+            class="rounded-lg p-1.5 text-dim hover:text-text transition-colors"
           >
             ✕
           </button>
@@ -457,7 +457,7 @@
               <label class="block text-xs font-semibold text-muted mb-1.5">Max Level Cap</label>
               <select
                 v-model.number="editForm.maxLevel"
-                class="w-full rounded-xl bg-bg px-3 py-2 text-xs text-white border border-[#202447] focus:border-lav focus:outline-none cursor-pointer"
+                class="field w-full px-3 py-2 text-xs"
               >
                 <option :value="20">Level 20 (Standard)</option>
                 <option :value="30">Level 30 (Awakened)</option>
@@ -466,11 +466,11 @@
 
             <div>
               <label class="block text-xs font-semibold text-muted mb-1.5">Awakened Uncap State</label>
-              <label class="flex items-center gap-2 mt-2 cursor-pointer">
+              <label class="flex items-center gap-2 mt-2">
                 <input
                   v-model="editForm.isUncapped"
                   type="checkbox"
-                  class="size-4 rounded accent-ftr cursor-pointer"
+                  class="size-4 rounded accent-ftr"
                 />
                 <span class="text-xs font-bold" :class="editForm.isUncapped ? 'text-text' : 'text-dim'">
                   {{ editForm.isUncapped ? 'Awakened (Uncapped)' : 'Sealed (Standard)' }}
@@ -480,115 +480,115 @@
           </div>
 
           <!-- Stats Matrix Inputs -->
-          <div class="space-y-3 pt-2 border-t border-[#202447]">
+          <div class="space-y-3 pt-2 border-t border-accent/10">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white  ">Stat Progression Multipliers</span>
+              <span class="text-xs font-bold text-text">Stat Progression Multipliers</span>
               <button
                 type="button"
                 @click="resetStatsToDefaults"
-                class="text-[11px] text-dim hover:text-muted underline cursor-pointer"
+                class="text-xs text-dim hover:text-muted underline"
               >
                 Revert Changes
               </button>
             </div>
 
             <!-- Level 1 Stats -->
-            <div class="rounded-xl bg-bg p-3 border border-[#202447] space-y-2">
-              <span class="text-[11px] font-bold text-dim  ">Level 1 Stats</span>
+            <div class="rounded-xl bg-bg p-3 border border-accent/10 space-y-2">
+              <span class="text-xs font-bold text-dim">Level 1 Stats</span>
               <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label class="block text-[10px] font-mono text-[#38bdf8]">Frag</label>
+                  <label class="block text-[11px] font-mono text-pst">Frag</label>
                   <input
                     v-model.number="editForm.frag1"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#38bdf8] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#f472b6]">Step (Prog)</label>
+                  <label class="block text-[11px] font-mono text-ftr">Step (Prog)</label>
                   <input
                     v-model.number="editForm.prog1"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#f472b6] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#4ade80]">Overdrive</label>
+                  <label class="block text-[11px] font-mono text-prs">Overdrive</label>
                   <input
                     v-model.number="editForm.overdrive1"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#4ade80] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
               </div>
             </div>
 
             <!-- Level 20 Stats -->
-            <div class="rounded-xl bg-bg p-3 border border-[#202447] space-y-2">
-              <span class="text-[11px] font-bold text-dim  ">Level 20 Stats</span>
+            <div class="rounded-xl bg-bg p-3 border border-accent/10 space-y-2">
+              <span class="text-xs font-bold text-dim">Level 20 Stats</span>
               <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label class="block text-[10px] font-mono text-[#38bdf8]">Frag</label>
+                  <label class="block text-[11px] font-mono text-pst">Frag</label>
                   <input
                     v-model.number="editForm.frag20"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#38bdf8] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#f472b6]">Step (Prog)</label>
+                  <label class="block text-[11px] font-mono text-ftr">Step (Prog)</label>
                   <input
                     v-model.number="editForm.prog20"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#f472b6] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#4ade80]">Overdrive</label>
+                  <label class="block text-[11px] font-mono text-prs">Overdrive</label>
                   <input
                     v-model.number="editForm.overdrive20"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#4ade80] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
               </div>
             </div>
 
             <!-- Level 30 Stats -->
-            <div class="rounded-xl bg-bg p-3 border border-[#202447] space-y-2">
-              <span class="text-[11px] font-bold text-warn  ">Level 30 Stats</span>
+            <div class="rounded-xl bg-bg p-3 border border-accent/10 space-y-2">
+              <span class="text-xs font-bold text-warn">Level 30 Stats</span>
               <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label class="block text-[10px] font-mono text-[#38bdf8]">Frag</label>
+                  <label class="block text-[11px] font-mono text-pst">Frag</label>
                   <input
                     v-model.number="editForm.frag30"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#38bdf8] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#f472b6]">Step (Prog)</label>
+                  <label class="block text-[11px] font-mono text-ftr">Step (Prog)</label>
                   <input
                     v-model.number="editForm.prog30"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#f472b6] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#4ade80]">Overdrive</label>
+                  <label class="block text-[11px] font-mono text-prs">Overdrive</label>
                   <input
                     v-model.number="editForm.overdrive30"
                     type="number"
                     step="0.1"
-                    class="w-full rounded-lg bg-card px-2 py-1.5 text-xs text-white font-mono border border-line focus:border-[#4ade80] focus:outline-none"
+                    class="field w-full px-2 py-1.5 text-xs font-mono"
                   />
                 </div>
               </div>
@@ -604,18 +604,18 @@
           </div>
 
           <!-- Modal Actions -->
-          <div class="flex items-center justify-end gap-2 pt-4 border-t border-[#202447]">
+          <div class="flex items-center justify-end gap-2 pt-4 border-t border-accent/10">
             <button
               type="button"
               @click="editingCharacter = null"
-              class="px-4 py-2 rounded-xl bg-card-alt hover:bg-lav text-xs font-semibold text-white transition-colors cursor-pointer"
+              class="btn-soft px-4 py-2 text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               :disabled="saving"
-              class="px-5 py-2 rounded-xl bg-text hover:bg-text/90 text-xs font-bold text-bg transition-colors cursor-pointer shadow-md disabled:opacity-50"
+              class="btn-main px-5 py-2 text-xs"
             >
               {{ saving ? 'Saving…' : 'Save Changes' }}
             </button>

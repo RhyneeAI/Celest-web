@@ -1,29 +1,21 @@
-import { defineEventHandler, getQuery } from 'h3';
+import { defineEventHandler, getQuery, setHeader } from 'h3';
 import { DIFFICULTY_ORDER, difficultyCode } from '../../../app/utils/difficulty.ts';
-import { gameApi } from '../../utils/game-api.ts';
+import { friendsFor } from '../../utils/friends.ts';
+import { loadPlayCounts } from '../../utils/play-counts.ts';
+import { getPlayerId } from '../../utils/player-session.ts';
 import { getSonglist, printedLevel } from '../../utils/songlist.ts';
 
 const SHOWN = 50;
 const PERIODS = [7, 30];
 
-interface Count {
-    song_id: string;
-    difficulty?: number;
-    plays: number;
-    players: number;
-}
-
-const loadCounts = defineCachedFunction(
-    (days: number) => gameApi<{ songs: Count[]; charts: Count[] }>('GET', `/web/play-counts${days ? `?days=${days}` : ''}`),
-    { name: 'play-counts-v1', getKey: (days: number) => String(days), maxAge: 60 },
-);
-
-/** The most played songs, or charts with `kind=charts`, optionally of one difficulty or in the last `days` days. */
+/** The most played songs, or charts with `kind=charts`, optionally of one difficulty or in the last `days` days. With `friends=1`, only the plays of the signed-in player and their friends. */
 export default defineEventHandler(async (event) => {
+    setHeader(event, 'Cache-Control', 'no-store');
     const query = getQuery(event);
     const ofCharts = query.kind === 'charts';
     const days = PERIODS.find((d) => String(d) === query.days) ?? 0;
-    const [counts, { songs }] = await Promise.all([loadCounts(days), getSonglist({ allowStale: true })]);
+    const friends = await friendsFor(event);
+    const [counts, { songs }] = await Promise.all([loadPlayCounts(days, friends ? getPlayerId(event)! : 0), getSonglist({ allowStale: true })]);
 
     const byId = new Map(songs.map((s: any) => [s.id, s]));
     const entries = (ofCharts ? counts.charts : counts.songs).flatMap(({ song_id, difficulty, plays, players }) => {
