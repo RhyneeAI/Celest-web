@@ -1,3 +1,4 @@
+import { difficultyCode } from '../../../../app/utils/difficulty.ts';
 import { getSonglist } from '../../../utils/songlist.ts';
 
 export interface ServerDifficulty {
@@ -43,18 +44,6 @@ export interface ServerSongItem {
     rawJson?: any;
 }
 
-function getDiffCode(rc: number): string {
-    switch (rc) {
-        case 0: return 'PST';
-        case 1: return 'PRS';
-        case 2: return 'FTR';
-        case 3: return 'BYD';
-        case 4: return 'ETR';
-        case 5: return 'INS';
-        default: return `RC${rc}`;
-    }
-}
-
 export default defineEventHandler(async () => {
     const raw = await getSonglist();
     const songs: ServerSongItem[] = raw.songs.map((s: any) => {
@@ -68,8 +57,8 @@ export default defineEventHandler(async () => {
             jacketOverride: Boolean(d.jacketOverride),
         }));
 
-        const diffs: ServerChartRow[] = difficulties.map(d => ({
-            difficulty: getDiffCode(d.ratingClass),
+        const diffs: ServerChartRow[] = difficulties.map((d, i) => ({
+            difficulty: difficultyCode(s.difficulties[i]),
             level: `${d.rating}${d.ratingPlus ? '+' : ''}`,
             constant: Number(d.constant).toFixed(1),
             chart_designer: d.chartDesigner,

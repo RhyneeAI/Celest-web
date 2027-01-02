@@ -43,6 +43,10 @@ export default {
         byd: '#e14763',
         etr: '#8975a8',
         ins: '#7474dc',
+        // The game's own colours for these are too dark for text here, so these are lighter takes on them.
+        drm: '#b0a6ff',
+        stl: '#e0a03c',
+        glx: '#b070ff',
 
         ok: '#acff82',
         warn: '#ffd76a',

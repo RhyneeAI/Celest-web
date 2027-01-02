@@ -13,6 +13,8 @@ services:
     volumes:
       - ./data:/app/data
       - ./packlist.json:/app/data/packlist.json:ro
+      # Arcaea's own backgrounds. The chart preview only sends blurred copies of them.
+      - ./storage/backgrounds:/app/data/native-backgrounds:ro
       # Song files only (jackets, audio, packages). Everything else comes from the API.
       - /home/sefeo-english/celest-server/database:/app/ArcaeaServerFork/database:ro
     mem_limit: 256m

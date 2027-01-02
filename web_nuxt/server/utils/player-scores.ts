@@ -13,17 +13,6 @@ function clearTypeToLamp(clearType: number): { lamp: Lamp; lampShort: string } {
     }
 }
 
-function difficultyCode(rc: number): string {
-    switch (rc) {
-        case 0: return 'PST';
-        case 1: return 'PRS';
-        case 2: return 'FTR';
-        case 3: return 'BYD';
-        case 4: return 'ETR';
-        default: return `RC${rc}`;
-    }
-}
-
 function formatArcaeaScore(s: number): string {
     // 8-digit format with apostrophe: e.g. 9972135 -> 09'972'135
     const padded = String(s).padStart(8, '0');
@@ -86,7 +75,7 @@ export async function loadPlayerScores(userId: number | null, difficulty: number
     const params = new URLSearchParams();
     if (userId) params.set('user_id', String(userId));
     if (difficulty !== null) params.set('difficulty', String(difficulty));
-    const [{ songTitles, songArtists, songConstants, songRatings }, data] = await Promise.all([
+    const [{ songTitles, songArtists, songConstants, songRatings, codeOf }, data] = await Promise.all([
         loadSongMetadataLookup(),
         gameApi<{ players: any[]; selected_user_id: number | null; scores: any[]; potential_history: any[] }>(
             'GET', `/web/player-scores?${params}`),
@@ -121,7 +110,7 @@ export async function loadPlayerScores(userId: number | null, difficulty: number
             songId: r.song_id,
             songTitle: songTitles[r.song_id] || r.song_id,
             artist: songArtists[r.song_id] || 'Arcaea',
-            difficulty: difficultyCode(r.difficulty),
+            difficulty: codeOf(r.song_id, r.difficulty),
             ratingClass: r.difficulty,
             ratingDisplay,
             score: r.score,

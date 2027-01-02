@@ -5,7 +5,8 @@ let known: { ids: Set<string>; until: number } | null = null;
 
 /**
  * Songs that come from Arcaea itself. Their jacket, audio and charts belong to lowiro and
- * the song's owners, so the public pages neither list them nor hand them out.
+ * the song's owners. The public pages list them and draw their charts, but with another jacket
+ * and without music or a download.
  */
 export async function officialSongIds(): Promise<Set<string>> {
     if (!known || known.until < Date.now()) {

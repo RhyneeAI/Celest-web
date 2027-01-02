@@ -652,7 +652,7 @@
                 </h3>
               </div>
               <p class="text-xs text-muted mt-0.5">
-                {{ editingAffSong?.title }} · <span class="font-mono font-bold">{{ getDiffCode(selectedAffRc) }}</span>
+                {{ editingAffSong?.title }} · <span class="font-mono font-bold">{{ getDiffCode(selectedAffRc, editingAffSong) }}</span>
               </p>
             </div>
             <button
@@ -964,7 +964,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive, watch, onMounted, onUnmounted } from 'vue';
 import { artworkBackground, jacketGradient, withSize } from '~/utils/jacket';
-import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
+import { DIFFICULTY_COLOR, ratingClassCode, type DifficultyCode } from '~/utils/difficulty';
 import type { ServerSongItem, ServerChartRow, ServerDifficulty } from '~/types/server-song';
 
 definePageMeta({
@@ -1005,16 +1005,9 @@ watch(
   { immediate: true }
 );
 
-function getDiffCode(rc: number): string {
-  switch (rc) {
-    case 0: return 'PST';
-    case 1: return 'PRS';
-    case 2: return 'FTR';
-    case 3: return 'BYD';
-    case 4: return 'ETR';
-    case 5: return 'INS';
-    default: return `RC${rc}`;
-  }
+/** The song names its own chart: a Future slot can be called Dream or Stella. */
+function getDiffCode(rc: number, song: ServerSongItem | null | undefined = selected.value): string {
+  return song?.diffs?.find((d: ServerChartRow) => d.ratingClass === rc)?.difficulty ?? ratingClassCode(rc);
 }
 
 function getDiffColor(diff: string) {

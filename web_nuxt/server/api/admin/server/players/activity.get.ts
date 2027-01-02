@@ -3,17 +3,6 @@ import { gameApi } from '../../../../utils/game-api.ts';
 import { loadSongMetadataLookup } from '../../../../utils/song-metadata.ts';
 import { grade } from '../../../../../app/utils/arcaea-rating.ts';
 
-function difficultyCode(rc: number): string {
-    switch (rc) {
-        case 0: return 'PST';
-        case 1: return 'PRS';
-        case 2: return 'FTR';
-        case 3: return 'BYD';
-        case 4: return 'ETR';
-        default: return `RC${rc}`;
-    }
-}
-
 function clearTypeToLamp(clearType: number): { label: string; short: string; color: string } {
     switch (clearType) {
         case 3: return { label: 'Pure Memory', short: 'PM', color: '#ffd76a' };
@@ -69,7 +58,7 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, statusMessage: 'Valid userId parameter required' });
     }
 
-    const [{ songTitles }, data] = await Promise.all([
+    const [{ songTitles, codeOf }, data] = await Promise.all([
         loadSongMetadataLookup(),
         gameApi<{ user: any; logins: any[]; recent_plays: any[] }>('GET', `/web/players/${userId}/activity`),
     ]);
@@ -89,7 +78,7 @@ export default defineEventHandler(async (event) => {
             songId: p.song_id,
             songTitle: songTitles[p.song_id] || p.song_id,
             difficulty: p.difficulty,
-            difficultyCode: difficultyCode(p.difficulty),
+            difficultyCode: codeOf(p.song_id, p.difficulty),
             score: p.score,
             scoreFormatted: formatScore(p.score),
             grade: grade(p.score),

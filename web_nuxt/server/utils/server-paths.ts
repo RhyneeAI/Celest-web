@@ -15,6 +15,15 @@ export function getServerSongsDir(): string | null {
     return null;
 }
 
+/** Arcaea's own backgrounds. In production `docker-compose.yml` mounts them; without them those charts have none. */
+export function getNativeBackgroundsDir(): string | null {
+    const candidates = [
+        path.resolve(process.cwd(), 'data/native-backgrounds'),
+        path.resolve(process.cwd(), '../data/native-backgrounds'),
+    ];
+    return candidates.find((c) => fs.existsSync(c)) ?? null;
+}
+
 export function getPacklistPath(): string | null {
     const candidates = [
         path.resolve(process.cwd(), 'data/packlist.json'),

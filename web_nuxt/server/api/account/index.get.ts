@@ -1,5 +1,4 @@
 import { createError, defineEventHandler, setHeader } from 'h3';
-import { officialSongIds } from '../../utils/official-songs.ts';
 import { getPlayerId } from '../../utils/player-session.ts';
 import { loadPlayerScores } from '../../utils/player-scores.ts';
 
@@ -10,10 +9,6 @@ export default defineEventHandler(async (event) => {
     const data = id ? await loadPlayerScores(id) : null;
     if (!data?.selectedPlayer) throw createError({ statusCode: 401, statusMessage: 'Sign in first.' });
 
-    // Official songs count towards the rating, but have no page on this site.
-    const official = await officialSongIds();
-    const scores = data.scores.map((s) => ({ ...s, isOfficial: official.has(s.songId) }));
-
     // `players` lists everyone on the server and stays here.
-    return { player: data.selectedPlayer, scores, potentialHistory: data.potentialHistory };
+    return { player: data.selectedPlayer, scores: data.scores, potentialHistory: data.potentialHistory };
 });

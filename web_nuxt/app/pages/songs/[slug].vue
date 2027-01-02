@@ -24,7 +24,7 @@
         </dl>
         <div class="flex flex-wrap gap-2 text-[13px] font-semibold">
           <NuxtLink :to="`/calculator?song=${song.slug}`" class="rounded-md bg-text px-3 py-1.5 text-bg hover:bg-text/90">Calculator</NuxtLink>
-          <a v-if="song.hasServerPackage" :href="`/api/songs/${song.slug}/download`" download class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Download package (.zip)</a>
+          <a v-if="song.hasServerPackage && !song.official" :href="`/api/songs/${song.slug}/download`" download class="rounded-md border border-line px-3 py-1.5 hover:bg-card">Download package (.zip)</a>
         </div>
       </div>
     </header>
@@ -55,7 +55,7 @@
       </div>
     </section>
 
-    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :bpm-base="song.bpmBase" :charts="previews" />
+    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :music="!song.official" :bpm-base="song.bpmBase" :charts="previews" />
   </div>
 </template>
 
@@ -76,7 +76,7 @@ const charts = computed(() => data.value?.charts || []);
 
 // Level 0 is a placeholder for a difficulty that does not exist.
 const previews = computed(() =>
-  (song.value as any)?.hasServerPackage ? (charts.value as any[]).filter((c) => c.ratingClass !== undefined && levelValue(c.level) > 0).map((c) => ({ rc: c.ratingClass, difficulty: c.difficulty, level: c.level })) : [],
+  (song.value as any)?.hasServerPackage ? (charts.value as any[]).filter((c) => c.ratingClass !== undefined && (c.level === '?' || levelValue(c.level) > 0)).map((c) => ({ rc: c.ratingClass, difficulty: c.difficulty, level: c.level, background: c.background })) : [],
 );
 
 function getDiffColor(diff: string) {

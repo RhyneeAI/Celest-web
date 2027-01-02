@@ -129,6 +129,7 @@ export function hasEffects(chart: Chart): boolean {
     return (
         chart.scene.length > 0 ||
         chart.camera.length > 0 ||
+        chart.arcs.some((a) => a.designant) ||
         chart.groups.some((g) => g.noinput || g.hides.length || g.angleX || g.angleY || g.fadingHolds) ||
         new Set(chart.groups.flatMap((g) => g.timings.map((t) => t.bpm))).size > 1
     );
@@ -157,4 +158,26 @@ export function scrolledBars(chart: Chart): number[] {
         for (let at = t; at < until; at += length) bars.push(at);
     });
     return bars;
+}
+
+/** Names of the effects that are at work at a time, for people who check a chart. */
+export function effectsAt(chart: Chart, motion: SceneMotion, baseBpm: number, t: number): string[] {
+    const names: string[] = [];
+    const bpm = chart.timings[Math.max(0, lastAt(chart.timings, t))]?.bpm ?? baseBpm;
+    const scroll = Math.round((bpm / baseBpm) * 100) / 100;
+    if (scroll !== 1) names.push(`Scroll ${scroll}×`);
+    if (Object.values(cameraAt(chart.camera, t)).some((v) => Math.abs(v) > 0.01)) names.push('Camera');
+    if (motion.track(t) < 0.99) names.push('Track hidden');
+    if (motion.lanes(t) > 0.01) names.push('Extra lanes');
+    if (motion.wide(t) > 0.01) names.push('Wide camera');
+    if (motion.redLines(t).length) names.push('Red lines');
+    if (chart.groups.some((g) => isHidden(g.hides, t))) names.push('Hidden notes');
+    return names;
+}
+
+/** When camera moves and scene controls begin. Events that follow each other closely count as one. */
+export function effectStarts(chart: Chart): number[] {
+    const moves = chart.camera.filter((m) => m.easing === 'reset' || m.x || m.y || m.z || m.rx || m.ry || m.rz);
+    const times = [...moves, ...chart.scene, ...chart.groups.flatMap((g) => g.hides)].map((e) => e.t).sort((p, q) => p - q);
+    return times.filter((t, i) => !i || t - times[i - 1]! > 1000);
 }

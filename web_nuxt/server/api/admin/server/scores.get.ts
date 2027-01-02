@@ -14,17 +14,6 @@ function clearTypeToLamp(clearType: number): Lamp {
     }
 }
 
-function difficultyCode(rc: number): string {
-    switch (rc) {
-        case 0: return 'PST';
-        case 1: return 'PRS';
-        case 2: return 'FTR';
-        case 3: return 'BYD';
-        case 4: return 'ETR';
-        default: return `RC${rc}`;
-    }
-}
-
 function formatScore(s: number): string {
     const padded = String(s).padStart(8, '0');
     return `${padded.slice(0, 2)}'${padded.slice(2, 5)}'${padded.slice(5, 8)}`;
@@ -54,7 +43,7 @@ export interface ServerScoreItem {
 }
 
 export default defineEventHandler(async () => {
-    const [{ songTitles, songConstants }, data] = await Promise.all([
+    const [{ songTitles, songConstants, codeOf }, data] = await Promise.all([
         loadSongMetadataLookup(),
         gameApi<{ users: any[]; scores: any[] }>('GET', '/web/scores'),
     ]);
@@ -72,7 +61,7 @@ export default defineEventHandler(async () => {
             playerCode: player?.user_code || '',
             songId: r.song_id,
             songTitle: songTitles[r.song_id] || r.song_id,
-            difficulty: difficultyCode(r.difficulty),
+            difficulty: codeOf(r.song_id, r.difficulty),
             ratingClass: r.difficulty,
             score: r.score,
             scoreFormatted: formatScore(r.score),

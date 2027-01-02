@@ -5,7 +5,7 @@
       <input
         v-model="search"
         type="search"
-        placeholder="Search title, artist, or pack"
+        placeholder="Search title, artist, romaji, or pack"
         class="w-full rounded-lg bg-card px-4 py-2.5 text-sm text-text placeholder-dim focus:outline-none focus:ring-2 focus:ring-pst/60"
       />
 
@@ -57,8 +57,14 @@
               {{ song.artist }}<span class="hidden text-dim sm:inline"> · {{ song.packName }}</span>
             </span>
           </span>
-          <span v-for="d in BASE" :key="d" class="text-center text-[15px] font-semibold tabular-nums" :class="DIFFICULTY_COLOR[d][0]">
-            {{ levelOf(song, d) }}
+          <span
+            v-for="(c, rc) in base(song)"
+            :key="rc"
+            class="text-center text-[15px] font-semibold tabular-nums"
+            :class="c ? DIFFICULTY_COLOR[c.difficulty as DifficultyCode]?.[0] : 'text-dim'"
+            :title="c?.difficulty"
+          >
+            {{ c?.level ?? '–' }}
           </span>
           <span class="flex flex-col items-center text-[15px] font-semibold leading-tight tabular-nums">
             <span v-for="c in extras(song)" :key="c.difficulty" :class="DIFFICULTY_COLOR[c.difficulty as DifficultyCode]?.[0]" :title="c.difficulty">
@@ -83,10 +89,10 @@
 import { ref, computed, watch } from 'vue';
 import { jacketGradient } from '~/utils/jacket';
 import { levelValue } from '~/utils/level';
+import { searchTest } from '~/utils/search';
 import { DIFFICULTY_COLOR, DIFFICULTY_ORDER, type DifficultyCode } from '~/utils/difficulty';
 
 const COLUMNS = 'grid-cols-[44px_minmax(0,1fr)_repeat(4,2.25rem)] gap-x-2 sm:grid-cols-[52px_minmax(0,1fr)_repeat(4,3.5rem)] sm:gap-x-3';
-const BASE: DifficultyCode[] = ['PST', 'PRS', 'FTR'];
 
 const props = defineProps<{ songs: any[] }>();
 const route = useRoute();
@@ -114,10 +120,10 @@ function top(song: any): number {
 }
 
 const filtered = computed(() => {
-  const q = search.value.trim().toLowerCase();
+  const found = searchTest(search.value);
   const list = props.songs.filter((s) => {
     if (pack.value && s.pack !== pack.value) return false;
-    if (q && ![s.title, s.artist, s.packName].some((v) => v?.toLowerCase().includes(q))) return false;
+    if (found && !found(s.search)) return false;
     const charts = scoped(s);
     if (!charts.length) return false;
     return !level.value || charts.some((c: any) => String(c.level) === level.value);
@@ -131,12 +137,12 @@ const filtered = computed(() => {
 
 watch([search, difficulty, level, sort, pack], () => (visibleCount.value = 100));
 
-function levelOf(song: any, diff: DifficultyCode): string {
-  const chart = song.charts.find((c: any) => c.difficulty === diff);
-  return chart && levelValue(chart.level) > 0 ? chart.level : '–';
+/** Past, Present, and Future, with nothing where the song has no such chart. Dream and Stella sit in the Future slot. */
+function base(song: any): any[] {
+  return [0, 1, 2].map((rc) => song.charts.find((c: any) => c.rc === rc && (c.level === '?' || levelValue(c.level) > 0)));
 }
 
 function extras(song: any): any[] {
-  return song.charts.filter((c: any) => !BASE.includes(c.difficulty));
+  return song.charts.filter((c: any) => c.rc > 2);
 }
 </script>

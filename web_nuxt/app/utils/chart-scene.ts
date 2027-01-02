@@ -18,7 +18,6 @@ const BEHIND = 53.5;
 /** Notes fade in over this distance. */
 const FADE = 20;
 const CAMERA = { y: 9, z: 9, tilt: 26.565 };
-const BACKGROUND = new THREE.Color('#0c0c22');
 const DARK = new THREE.Color('#030309');
 const TAP_DEPTH = 2;
 const ARCTAP = { width: LANE * 0.9, height: 0.6, depth: 1.1 };
@@ -30,8 +29,9 @@ const COLOR = {
     track: color('#2a2e52'), outside: color('#1a1d32'), lane: color('#57548a'), edge: color('#9a8fd0'),
     line: color('#fffafa'), sky: color('#d8c8ff'), beat: color('#e6b45c'), part: color('#8d7bd0'), red: color('#ff2438'),
     tapTop: color('#f4e4ff'), tapFront: color('#c79bf0'), tapSide: color('#9b5fd0'),
+    designant: color('#ff3d63'), redTop: color('#ffc2cd'), redFront: color('#ff6f8a'), redSide: color('#b3203f'),
 };
-const arcColor = (arc: Arc) => (arc.trace ? COLOR.trace : ARC_COLORS[arc.color] ?? COLOR.other);
+const arcColor = (arc: Arc) => (arc.designant ? COLOR.designant : arc.trace ? COLOR.trace : ARC_COLORS[arc.color] ?? COLOR.other);
 
 /** Lane units (0 is the left edge of lane 1, 4 the right edge of lane 4) to the scene. */
 const worldX = (lane: number) => (lane - 2) * LANE;
@@ -162,7 +162,7 @@ interface Layout {
     groups: { scroll: (t: number) => number; dx: number; dy: number; dz: number; noinput: boolean; fadingHolds: boolean; hides: { t: number; hidden: boolean }[] }[];
     taps: { t: number; at: number; x: number; group: number }[];
     holds: { t1: number; t2: number; from: number; to: number; x: number; group: number }[];
-    skyTaps: { t: number; at: number; x: number; y: number; width: number; group: number }[];
+    skyTaps: { t: number; at: number; x: number; y: number; width: number; red: boolean; group: number }[];
     paths: Path[];
     bars: number[];
 }
@@ -178,7 +178,7 @@ function layOut(chart: Chart, effects: boolean, baseBpm: number): Layout {
         };
     });
     const shown = (n: { group: number }) => effects || !chart.groups[n.group]!.noinput;
-    const arcs = chart.arcs.filter(shown);
+    const arcs = chart.arcs.filter((a) => shown(a) && (effects || !a.designant));
     const ends = new Set(arcs.filter((a) => !a.trace).map((a) => `${a.t2} ${a.x2.toFixed(2)} ${a.y2.toFixed(2)}`));
 
     const paths = arcs.map((arc): Path => {
@@ -209,7 +209,7 @@ function layOut(chart: Chart, effects: boolean, baseBpm: number): Layout {
         paths,
         taps: chart.taps.filter(shown).map((n) => ({ ...n, at: groups[n.group]!.scroll(n.t) })),
         holds: chart.holds.filter(shown).map((n) => ({ ...n, from: groups[n.group]!.scroll(n.t1), to: groups[n.group]!.scroll(n.t2) })),
-        skyTaps: arcs.flatMap((arc) => arc.taps.map((tap) => ({ ...tap, ...arcAt(arc, tap.t), at: groups[arc.group]!.scroll(tap.t), group: arc.group }))),
+        skyTaps: arcs.flatMap((arc) => arc.taps.map((tap) => ({ ...tap, ...arcAt(arc, tap.t), at: groups[arc.group]!.scroll(tap.t), red: arc.designant, group: arc.group }))),
         bars: (effects ? scrolledBars(chart) : barLines(chart)).map((t) => groups[0]!.scroll(t)),
     };
 }
@@ -218,10 +218,9 @@ export async function createChartScene(canvas: HTMLCanvasElement, chart: Chart, 
     const loader = new THREE.TextureLoader();
     const [noteTexture, holdTexture] = await Promise.all([loader.loadAsync('/arts/note.png'), loader.loadAsync('/arts/note_hold.png')]);
     for (const texture of [noteTexture, holdTexture]) texture.colorSpace = THREE.SRGBColorSpace;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 
     const scene = new THREE.Scene();
-    scene.background = BACKGROUND.clone();
     const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.5, 600);
     scene.add(camera);
 
@@ -292,7 +291,7 @@ export async function createChartScene(canvas: HTMLCanvasElement, chart: Chart, 
         const wide = effects ? motion.wide(time) : 0;
         const [from, to] = range();
         if (from < 0 || to > 4) strip(worldX(from), worldX(to), 0, COLOR.outside, shown);
-        strip(worldX(0), worldX(4), 0, COLOR.track, shown);
+        strip(worldX(0), worldX(4), 0, COLOR.track, 0.9 * shown);
         for (let lane = from; lane <= to; lane++) {
             const edge = lane === 0 || lane === 4;
             const half = edge ? 0.09 * (1 - extra) + 0.04 * extra : 0.04;
@@ -383,7 +382,7 @@ export async function createChartScene(canvas: HTMLCanvasElement, chart: Chart, 
             }
         }
     }
-    const sides = new Map([COLOR.trace, COLOR.other, ...ARC_COLORS].map((c) => [c, c.clone().multiplyScalar(0.55)]));
+    const sides = new Map([COLOR.trace, COLOR.designant, COLOR.other, ...ARC_COLORS].map((c) => [c, c.clone().multiplyScalar(0.55)]));
 
     function drawNotes(time: number, nows: number[], hidden: boolean[]) {
         for (const n of layout.holds) {
@@ -436,10 +435,10 @@ export async function createChartScene(canvas: HTMLCanvasElement, chart: Chart, 
             const y = worldY(n.y) + dy * z;
             const [l, r, b, t] = [x - half, x + half, y - ARCTAP.height / 2, y + ARCTAP.height / 2];
             const [f, k] = [dz * z + ARCTAP.depth / 2, dz * z - ARCTAP.depth / 2];
-            solid.flat(l, r, t, f, k, COLOR.tapTop, 1, z);
-            solid.add(l, b, f, r, b, f, r, t, f, l, t, f, z, z, COLOR.tapFront, 1);
-            solid.add(l, b, k, l, b, f, l, t, f, l, t, k, z, z, COLOR.tapSide, 1);
-            solid.add(r, b, k, r, b, f, r, t, f, r, t, k, z, z, COLOR.tapSide, 1);
+            solid.flat(l, r, t, f, k, n.red ? COLOR.redTop : COLOR.tapTop, 1, z);
+            solid.add(l, b, f, r, b, f, r, t, f, l, t, f, z, z, n.red ? COLOR.redFront : COLOR.tapFront, 1);
+            solid.add(l, b, k, l, b, f, l, t, f, l, t, k, z, z, n.red ? COLOR.redSide : COLOR.tapSide, 1);
+            solid.add(r, b, k, r, b, f, r, t, f, r, t, k, z, z, n.red ? COLOR.redSide : COLOR.tapSide, 1);
             if (Math.abs(dy) < 1e-6) shadows.flat(l, r, 0.02, f, k, COLOR.black, 0.35, z);
         }
     }
@@ -502,7 +501,8 @@ export async function createChartScene(canvas: HTMLCanvasElement, chart: Chart, 
                     redLines.add(-wide, y - 0.02, -distance, wide, y - 0.02, -distance, wide, y + 0.02, -distance, -wide, y + 0.02, -distance, 0, 0, COLOR.red, 0.8 * r.opacity);
                 }
             }
-            (scene.background as THREE.Color).lerpColors(BACKGROUND, DARK, effects ? motion.dark(time) : 0);
+            // The picture of the song is an element behind the canvas, and the chart can make it dark.
+            renderer.setClearColor(DARK, effects ? motion.dark(time) : 0);
             for (const mesh of meshes) mesh.finish();
             renderer.render(scene, camera);
         },

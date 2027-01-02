@@ -8,6 +8,8 @@ import path from 'path';
 const WIDTHS: Record<string, number> = {
     sm: 160, // list rows and avatars
     md: 480, // cards
+    lg: 1280, // backgrounds
+    blur: 480, // blurred backgrounds
 };
 
 const MIME: Record<string, string> = {
@@ -29,25 +31,27 @@ const running = new Map<string, Promise<string>>();
 // The server has one CPU and the container 256 MB, so images are resized one by one.
 let queue: Promise<unknown> = Promise.resolve();
 
-async function resize(file: string, width: number, target: string): Promise<string> {
+async function resize(file: string, width: number, blur: boolean, target: string): Promise<string> {
     const { default: sharp } = await import('sharp');
     sharp.cache(false);
     sharp.concurrency(1);
     const tmp = `${target}.${randomUUID()}.tmp`;
-    await sharp(file).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(tmp);
+    const image = sharp(file).resize({ width, withoutEnlargement: true });
+    if (blur) image.blur(8);
+    await image.webp({ quality: 80 }).toFile(tmp);
     await fs.promises.rename(tmp, target);
     return target;
 }
 
 /** Path of the small copy of `file`, made on first use. A changed file gets a new copy. */
-function smallCopy(file: string, width: number, version: string): Promise<string> {
-    const name = createHash('sha1').update(`${file}|${version}|${width}`).digest('hex');
+function smallCopy(file: string, width: number, blur: boolean, version: string): Promise<string> {
+    const name = createHash('sha1').update(`${file}|${version}|${width}${blur ? '|blur' : ''}`).digest('hex');
     const target = path.join(cacheDir(), `${name}.webp`);
     if (fs.existsSync(target)) return Promise.resolve(target);
 
     let job = running.get(target);
     if (!job) {
-        const next = queue.then(() => resize(file, width, target));
+        const next = queue.then(() => resize(file, width, blur, target));
         queue = next.catch(() => {});
         job = next.finally(() => running.delete(target));
         running.set(target, job);
@@ -60,14 +64,16 @@ export async function sendImage(event: H3Event, file: string, size?: unknown) {
     const { mtime, mtimeMs, size: bytes } = fs.statSync(file);
     const version = `${bytes}-${mtimeMs}`;
     const width = typeof size === 'string' ? WIDTHS[size] : undefined;
+    const blur = size === 'blur';
 
     let source = file;
     if (width) {
         try {
-            source = await smallCopy(file, width, version);
+            source = await smallCopy(file, width, blur, version);
         } catch (err) {
-            // A large image is better than none.
             console.error(`[Image] Could not resize ${file}:`, err);
+            // A large image is better than none, but one that has to be blurred must not go out sharp.
+            if (blur) throw err;
         }
     }
 
@@ -77,7 +83,7 @@ export async function sendImage(event: H3Event, file: string, size?: unknown) {
         // After a day, show the old copy at once and check for a new one in the background.
         cacheControls: ['stale-while-revalidate=604800'],
         modifiedTime: mtime,
-        etag: `"${version}${source === file ? '' : `-${width}`}"`,
+        etag: `"${version}${source === file ? '' : `-${blur ? 'blur' : width}`}"`,
     });
     if (fresh) return;
 

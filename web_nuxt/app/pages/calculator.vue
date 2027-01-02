@@ -169,7 +169,8 @@
 import { ref, computed, onMounted } from 'vue';
 import { playRating, modifier, isClear, grade, formatScore, CLEAR_BONUS, type Lamp } from '~/utils/arcaea-rating';
 import { jacketGradient } from '~/utils/jacket';
-import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
+import { DIFFICULTY_COLOR, ratingClassCode, type DifficultyCode } from '~/utils/difficulty';
+import { foldText, searchTest } from '~/utils/search';
 
 const route = useRoute();
 
@@ -188,8 +189,10 @@ function toSong(s: any) {
     title: s.title,
     artist: s.artist,
     pack: s.packName,
+    search: s.search,
     charts: s.charts
       .map((c: any) => ({
+        rc: c.rc,
         difficulty: c.difficulty,
         level: c.level,
         // 0 or missing means unmapped; calculating from it would look valid and be wrong.
@@ -218,19 +221,25 @@ const lamps: { key: Lamp; label: string }[] = [
 ];
 
 const filteredSongs = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase();
-  if (!q) return [];
-  return allAvailableSongs.value.filter(s =>
-    s.title.toLowerCase().includes(q) ||
-    s.artist?.toLowerCase().includes(q) ||
-    s.slug.toLowerCase().includes(q)
-  ).slice(0, 25);
+  const found = searchTest(searchQuery.value);
+  if (!found) return [];
+  // Only 25 fit, so titles that start with the query go first, then titles that contain it.
+  const q = foldText(searchQuery.value);
+  const rank = (s: any) => {
+    const at = foldText(s.title).indexOf(q);
+    return at === 0 ? 0 : at > 0 ? 1 : 2;
+  };
+  return allAvailableSongs.value.filter((s) => found(s.search))
+    .map((s) => ({ s, rank: rank(s) }))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 25)
+    .map(({ s }) => s);
 });
 
 function selectSong(s: any) {
   selectedSong.value = s;
   searchQuery.value = '';
-  const ftr = s.charts.find((c: any) => c.difficulty === 'FTR') || s.charts[s.charts.length - 1];
+  const ftr = s.charts.find((c: any) => c.rc === 2) || s.charts[s.charts.length - 1];
   selectedDifficulty.value = ftr?.difficulty || 'FTR';
 }
 
@@ -243,7 +252,9 @@ onMounted(() => {
     const found = allAvailableSongs.value.find(s => s.slug === querySong);
     if (found) {
       selectSong(found);
-      if (queryDiff) selectedDifficulty.value = queryDiff;
+      // A link may still say FTR for a chart that is called Dream.
+      const chart = found.charts.find((c: any) => c.difficulty === queryDiff || ratingClassCode(c.rc) === queryDiff);
+      if (chart) selectedDifficulty.value = chart.difficulty;
     } else if (allAvailableSongs.value.length > 0) {
       selectSong(allAvailableSongs.value[0]);
     }

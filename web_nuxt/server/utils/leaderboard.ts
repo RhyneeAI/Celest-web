@@ -29,14 +29,14 @@ export interface LeaderboardEntry {
     topSongTitle: string;
     topSongId: string;
     topDifficulty: number;
+    topDifficultyCode: string;
     topScore: number;
     topGrade: string;
     topLamp: Lamp;
 }
 
-/** `skip` leaves songs out of the play counts and best plays. The potential itself comes from the game server. */
-export async function loadLeaderboard(difficulty: number | null = null, skip: Set<string> = new Set()): Promise<LeaderboardEntry[]> {
-    const [{ songTitles, songConstants }, { users, scores }] = await Promise.all([
+export async function loadLeaderboard(difficulty: number | null = null): Promise<LeaderboardEntry[]> {
+    const [{ songTitles, songConstants, codeOf }, { users, scores }] = await Promise.all([
         loadSongMetadataLookup(),
         gameApi<{ users: any[]; scores: any[] }>('GET', `/web/scores${difficulty === null ? '' : `?difficulty=${difficulty}`}`),
     ]);
@@ -54,7 +54,6 @@ export async function loadLeaderboard(difficulty: number | null = null, skip: Se
     }> = {};
 
     for (const s of scores) {
-        if (skip.has(s.song_id)) continue;
         const constant = songConstants[s.song_id]?.[s.difficulty] ?? 10.0;
         const lamp = clearTypeToLamp(s.clear_type);
         const r = playRating(constant, s.score, lamp);
@@ -109,6 +108,7 @@ export async function loadLeaderboard(difficulty: number | null = null, skip: Se
                 topSongTitle: st.topSongTitle,
                 topSongId: st.topSongId,
                 topDifficulty: st.topDifficulty,
+                topDifficultyCode: codeOf(st.topSongId, st.topDifficulty),
                 topScore: st.topScore,
                 topGrade: st.topGrade,
                 topLamp: st.topLamp,

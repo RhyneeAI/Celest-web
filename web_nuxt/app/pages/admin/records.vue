@@ -273,7 +273,7 @@
               <!-- Difficulty Pill underneath jacket -->
               <div
                 class="mt-1.5 -mb-1 px-2.5 py-0.5 rounded-md text-[10px] font-semibold font-mono shadow-sm z-10 border border-line"
-                :class="getDifficultyPillClass(item.ratingClass)"
+                :class="[DIFFICULTY_COLOR[item.difficulty as DifficultyCode]?.[1] ?? 'bg-ftr', LIGHT.includes(item.difficulty) ? 'text-bg' : 'text-white']"
               >
                 {{ item.difficulty }} {{ Number(item.constant).toFixed(1) }}
               </div>
@@ -469,6 +469,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 import type { PlayerProfile, PlayerScoreItem, PotentialHistoryPoint } from '~/types/leaderboard';
 import type { PlayerSearchResult } from '~~/server/api/admin/server/players/search.get';
 import LampBadge from '~/components/LampBadge.vue';
@@ -589,6 +590,9 @@ function toggleAllCards() {
   expandedCards.value = {};
 }
 
+// Backgrounds light enough to need dark text.
+const LIGHT = ['PST', 'PRS', 'DRM', 'STL'];
+
 const difficultyOptions = [
   { rc: 0, code: 'PST', textClass: 'text-pst', bgClass: 'bg-pst' },
   { rc: 1, code: 'PRS', textClass: 'text-prs', bgClass: 'bg-prs' },
@@ -596,18 +600,6 @@ const difficultyOptions = [
   { rc: 4, code: 'ETR', textClass: 'text-etr', bgClass: 'bg-etr' },
   { rc: 3, code: 'BYD', textClass: 'text-byd', bgClass: 'bg-byd' },
 ];
-
-function getDifficultyPillClass(rc: number): string {
-  switch (rc) {
-    case 0: return 'bg-pst text-bg';
-    case 1: return 'bg-prs text-bg';
-    case 2: return 'bg-ftr text-white';
-    case 3: return 'bg-byd text-white';
-    case 4: return 'bg-etr text-white';
-    case 5: return 'bg-ins text-white';
-    default: return 'bg-ftr text-white';
-  }
-}
 
 const { data, pending, error } = await useFetch('/api/admin/server/player-scores', {
   query: computed(() => ({

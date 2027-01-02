@@ -95,12 +95,13 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   dijalankan dari root repo maupun dari `web_nuxt/`.
 - Gambar di daftar **wajib** versi kecil: tambahkan `?size=sm` (baris) atau `md` (kartu) ke `/api/jacket/...`
   (`server/utils/image.ts`, WebP dibuat sekali lalu disimpan di `data/celestl-thumbs`). Pakai `<img loading="lazy">`, bukan CSS background: background dimuat walau di luar layar.
-- **Situs publik tidak memuat katalog Arcaea** (keputusan pemilik). `/api/celest/charts`, `/api/songs/<id>`, dan
-  leaderboard membuang lagu resmi lewat `officialSongIds()`. Katalog resmi hanya lewat `/api/admin/songs` dan
-  `/api/admin/packs`. Skor lagu resmi tetap tampil di Account karena ikut dihitung ke potential.
+- **Situs publik memuat semua lagu di server Celest** (keputusan pemilik), termasuk lagu resmi yang ada di server:
+  chart dan preview-nya tampil, tapi tanpa musik dan unduhan, dan jacket-nya diganti. Katalog Arcaea lengkap
+  tetap hanya lewat `/api/admin/songs` dan `/api/admin/packs`. Level 0 pada chart yang punya charter dicetak "?"
+  (`printedLevel()`), selain itu berarti difficulty-nya tidak ada.
 - **Aset resmi Arcaea tidak boleh tampil atau bisa diunduh dari situs ini** (keputusan pemilik). `isOfficialSong()`
   (`server/utils/official-songs.ts`) menentukan lagu resmi: jacket-nya diganti gambar dari `public/arts/`
-  (OpenArcaeaArts, CC BY-NC 4.0, kreditnya ada di footer dan wajib tetap ada), dan paket unduhan serta isi chart-nya
+  (OpenArcaeaArts, CC BY-NC 4.0, kreditnya ada di footer dan wajib tetap ada), dan paket unduhan serta musiknya
   404. Pemain digambar dengan inisial (`PlayerAvatar.vue`), bukan potret karakter. Route `/storage/...` sudah dihapus.
 - **Login pemain** memakai nickname + password akun game: `POST /api/account/login` memeriksanya ke
   `/api/v1/web/players/verify`, lalu menaruh cookie bertanda tangan (`server/utils/player-session.ts`, 7 hari).
@@ -108,15 +109,29 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   endpoint-nya harus mengambil id dari sesi, bukan dari request.
 - `/api/leaderboard` publik: jangan kirim user id atau friend code. Akun terkunci dan pemain yang menyembunyikan
   rating tidak ikut tampil.
-- Preview chart digambar di browser, hanya untuk lagu custom (`ChartPreview.vue` = lembar 2D, `ChartPlayer.vue` =
+- Preview chart digambar di browser (`ChartPreview.vue` = lembar 2D, `ChartPlayer.vue` =
   3D). `app/utils/aff.ts` membaca `.aff` dan grid ketukan, `chart-motion.ts` menghitung gerak (hanya angka), dan
   `chart-scene.ts` menggambar (Three.js, diimpor saat dibuka saja). Tiap timing group punya scroll sendiri, jadi
   semua not ditulis ulang ke beberapa mesh besar per frame. Jangan kembali ke satu grup yang digeser.
   Yang sudah digambar: BPM/stop/BPM negatif, `noinput`, `hidegroup`, `anglex`/`angley`, `fadingholds`,
-  `trackdisplay`, `trackhide`/`trackshow`, `enwidenlanes`/`enwidencamera`, `camera`, `redline`. Perilakunya
+  `trackdisplay`, `trackhide`/`trackshow`, `enwidenlanes`/`enwidencamera`, `camera`, `redline`, arc `designant`
+  (garis dan arctap merah, hiasan). Belum digambar: `arcahvdebris`/`arcahvdistort` (tidak ada chart yang memakainya)
+  dan scenecontrol custom (`groupalpha`, `notemove`, `movegroupy`, dll). Perilakunya
   dicocokkan dengan ArcCreate (GPL-3: boleh dibaca, **jangan disalin kodenya**). Masih dugaan: durasi
   `trackdisplay` < 10 dianggap detik dan selebihnya ms, `trackhide`/`trackshow` 1 detik, dan bentuk `redline`.
-  Tombol keyboard mengikuti editor ArcCreate. Belum ada musik.
+  Tombol keyboard mengikuti editor ArcCreate.
+- Background preview: `/api/celest/background/<id>/<rc>` (`server/utils/backgrounds.ts`), elemen `<img>` di belakang kanvas
+  transparan. `base.jpg` itu jacket, **jangan dipakai sebagai background**. Background-nya mengikuti `bg` di songlist (folder
+  lagunya, lalu root `songs/` tempat gambar bersama, lalu `<id>.jpg`). Background bawaan Arcaea (daftar `OFFICIAL`) hanya dikirim
+  dalam versi blur, diambil dari `data/native-backgrounds` (di produksi mount `celest-web/storage/backgrounds`).
+- Musik preview: `/api/celest/audio/<id>/<rc>` (hanya lagu custom, `<rc>.ogg` kalau ada, selain itu `base.ogg`, mendukung
+  Range). Waktu chart mengikuti `<audio>` (`followMusic()` di `ChartPlayer.vue`): waktu audio = waktu chart + `AudioOffset`.
+- **Nama difficulty** selalu lewat `difficultyCode(d)` (`app/utils/difficulty.ts`), atau `codeOf(songId, rc)` dari
+  `loadSongMetadataLookup()` kalau yang ada cuma skor. Di slot Future (rc 2): `legacyftr: "dream"` = DRM, `"stella"` = STL.
+  Di slot Beyond (rc 3): `legacybyd: "galaxy"` = GLX, `legacy11` atau `ratingClassAlias: 1` = INS. `legacy11` di rc 2
+  **bukan** Inscribed (Grievous Lady, Fracture Ray, Aegleseeker). Cari chart menurut `rc`, jangan menurut kode `'FTR'`.
+- **Pencarian lagu** memakai field `search` dari `/api/celest/charts` (`app/utils/search.ts`), berisi semua judul,
+  `search_title`/`search_artist`, artist, id, dan pack yang sudah dinormalkan. Query diuji lewat `searchTest()`.
 - Halaman admin yang memuat data dari server game menaruh `<AdminLoadError :errors="[error]" />`. Jangan menelan
   error jadi daftar kosong.
 - Env: `ARCAEA_API_TOKEN` (**wajib**, juga untuk membaca; sama dengan `API_TOKEN` di `config.py` server),

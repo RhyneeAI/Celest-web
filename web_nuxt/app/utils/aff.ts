@@ -16,6 +16,8 @@ export interface Arc {
     color: number;
     /** A trace line: it is not hit itself, it only carries arc taps. */
     trace: boolean;
+    /** `designant`: a red line with red arc taps. It is decoration and is not played. */
+    designant: boolean;
     taps: { t: number; width: number }[];
     group: number;
 }
@@ -47,6 +49,8 @@ export interface Chart {
     groups: Group[];
     scene: SceneEvent[];
     camera: CameraMove[];
+    /** Time in the music at the start of the chart, in ms. */
+    offset: number;
     end: number;
 }
 
@@ -71,7 +75,8 @@ function newGroup(options: string): Group {
 
 export function parseAff(text: string): Chart {
     const main = newGroup('');
-    const chart: Chart = { taps: [], holds: [], arcs: [], timings: main.timings, groups: [main], scene: [], camera: [], end: 0 };
+    const chart: Chart = { taps: [], holds: [], arcs: [], timings: main.timings, groups: [main], scene: [], camera: [], offset: 0, end: 0 };
+    chart.offset = Number(text.match(/^\s*AudioOffset:\s*(-?\d+)/m)?.[1] ?? 0);
     let group = 0;
 
     for (const raw of text.split('\n')) {
@@ -106,10 +111,11 @@ export function parseAff(text: string): Chart {
                     y1: n(5), y2: n(6),
                     color: n(7),
                     trace: a[9] !== 'false',
+                    designant: a[9] === 'designant',
                     taps: [...rest.matchAll(/arctap\(([^,)]+)(?:,([^)]+))?\)/g)].map((m) => ({ t: Number(m[1]), width: Number(m[2] ?? 1) || 1 })),
                     group,
                 });
-                played(n(1));
+                if (a[9] !== 'designant') played(n(1));
                 break;
             case 'timing':
                 chart.groups[group]!.timings.push({ t: n(0), bpm: n(1), beats: n(2) });
@@ -138,7 +144,7 @@ export function parseAff(text: string): Chart {
 /** The chart without decoration. Some charts stack walls of it over the real notes. */
 export function playedNotes(chart: Chart): Chart {
     const played = (n: { group: number }) => !chart.groups[n.group]!.noinput;
-    return { ...chart, taps: chart.taps.filter(played), holds: chart.holds.filter(played), arcs: chart.arcs.filter(played) };
+    return { ...chart, taps: chart.taps.filter(played), holds: chart.holds.filter(played), arcs: chart.arcs.filter((a) => played(a) && !a.designant) };
 }
 
 const sineIn = (p: number) => Math.sin((Math.PI / 2) * p);

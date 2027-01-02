@@ -1,3 +1,4 @@
+import { difficultyCode, ratingClassCode } from '../../app/utils/difficulty.ts';
 import { db, schema } from '../database/index.ts';
 import { gameApi } from './game-api.ts';
 import { getSonglist } from './songlist.ts';
@@ -7,6 +8,8 @@ export interface SongMetadataLookup {
     songArtists: Record<string, string>;
     songConstants: Record<string, Record<number, number>>;
     songRatings: Record<string, Record<number, string>>;
+    /** Difficulty name of a chart, such as FTR or DRM. */
+    codeOf: (songId: string, ratingClass: number) => string;
 }
 
 const DIFF_CODE_TO_RC: Record<string, number> = {
@@ -39,6 +42,7 @@ export async function loadSongMetadataLookup(): Promise<SongMetadataLookup> {
     const songArtists: Record<string, string> = {};
     const songConstants: Record<string, Record<number, number>> = {};
     const songRatings: Record<string, Record<number, string>> = {};
+    const songCodes: Record<string, Record<number, string>> = {};
 
     const [{ charts }, { songs }] = await Promise.all([
         gameApi<{ charts: any[] }>('GET', '/web/charts'),
@@ -121,8 +125,10 @@ export async function loadSongMetadataLookup(): Promise<SongMetadataLookup> {
         songArtists[s.id] = s.artist || songArtists[s.id] || 'Unknown Artist';
         if (!songConstants[s.id]) songConstants[s.id] = {};
         if (!songRatings[s.id]) songRatings[s.id] = {};
+        const codes: Record<number, string> = songCodes[s.id] = {};
 
         for (const d of s.difficulties || []) {
+            codes[d.ratingClass] = difficultyCode(d);
             songConstants[s.id][d.ratingClass] = d.constant ?? d.rating ?? 0;
             const rVal = d.rating !== undefined ? d.rating : Math.floor(d.constant || 0);
             songRatings[s.id][d.ratingClass] = d.ratingPlus ? `${rVal}+` : `${rVal}`;
@@ -134,5 +140,6 @@ export async function loadSongMetadataLookup(): Promise<SongMetadataLookup> {
         songArtists,
         songConstants,
         songRatings,
+        codeOf: (songId, rc) => songCodes[songId]?.[rc] ?? ratingClassCode(rc),
     };
 }

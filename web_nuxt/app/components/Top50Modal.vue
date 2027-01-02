@@ -254,7 +254,7 @@
                     <!-- Diamond Level Badge (Rotated 45°) -->
                     <div
                       class="lvl-diamond"
-                      :style="getDiffBadgeStyle(item.ratingClass)"
+                      :style="getDiffBadgeStyle(item.difficulty, item.ratingClass)"
                     >
                       <div class="lvl-text">
                         {{ item.ratingDisplay || item.difficulty }}
@@ -426,7 +426,13 @@ function formatScoreArcaea(s: number): string {
   return `${padded.slice(0, 2)}'${padded.slice(2, 5)}'${padded.slice(5, 8)}`;
 }
 
-function getDiffBadgeStyle(rc: number): string {
+function getDiffBadgeStyle(code: string, rc: number): string {
+  switch (code) {
+    case 'DRM': return 'background: #463aa0; border-color: #b0a6ff;'; // Dream
+    case 'STL': return 'background: #9b6210; border-color: #e0a03c;'; // Stella
+    case 'GLX': return 'background: #261146; border-color: #9160f5;'; // Galaxy
+    case 'INS': return 'background: #243078; border-color: #7474dc;'; // Inscribed
+  }
   switch (rc) {
     case 0: return 'background: #1976d2; border-color: #64b5f6;'; // Past
     case 1: return 'background: #2e7d32; border-color: #81c784;'; // Present

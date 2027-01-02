@@ -1,19 +1,9 @@
 import path from 'path';
-import { getSonglist } from '../../utils/songlist.ts';
+import { difficultyCode } from '../../../app/utils/difficulty.ts';
+import { findBackground } from '../../utils/backgrounds.ts';
+import { getSonglist, printedLevel } from '../../utils/songlist.ts';
 import { isOfficialSong } from '../../utils/official-songs.ts';
 import { getSongPackageLocation, getSongPackNames, getOggDurationFormatted } from '../../utils/server-paths.ts';
-
-function getDiffCode(rc: number): string {
-    switch (rc) {
-        case 0: return 'PST';
-        case 1: return 'PRS';
-        case 2: return 'FTR';
-        case 3: return 'BYD';
-        case 4: return 'ETR';
-        case 5: return 'INS';
-        default: return `RC${rc}`;
-    }
-}
 
 export default defineEventHandler(async (event) => {
     const slug = getRouterParam(event, 'slug');
@@ -23,7 +13,7 @@ export default defineEventHandler(async (event) => {
 
     const { songs } = await getSonglist({ allowStale: true });
     const s = songs.find((item: any) => item.id === slug || item.id === slug.toLowerCase());
-    if (s && !(await isOfficialSong(s.id))) {
+    if (s) {
         const unofficialPkg = getSongPackageLocation(s.id, 'unofficial');
         const targetDir = unofficialPkg?.dir || null;
         let length = null;
@@ -31,16 +21,16 @@ export default defineEventHandler(async (event) => {
             length = getOggDurationFormatted(path.join(targetDir, 'base.ogg'));
         }
 
-        const order = ['PST', 'PRS', 'FTR', 'BYD', 'ETR', 'INS'];
-        const customCharts = (s.difficulties || []).map((d: any) => ({
-            difficulty: getDiffCode(d.ratingClass),
+        const customCharts = (await Promise.all((s.difficulties || []).map(async (d: any) => ({
+            difficulty: difficultyCode(d),
             ratingClass: d.ratingClass,
-            level: `${d.rating}${d.ratingPlus ? '+' : ''}`,
+            level: printedLevel(d),
             constant: d.constant ?? d.rating,
             chartDesigner: d.chartDesigner || '-',
             jacketDesigner: d.jacketDesigner || '',
             noteCount: null,
-        })).sort((a: any, b: any) => order.indexOf(a.difficulty) - order.indexOf(b.difficulty));
+            background: Boolean(await findBackground(s, d.ratingClass)),
+        })))).sort((a: any, b: any) => a.ratingClass - b.ratingClass);
 
         const sideText =
             s.side === 0 ? 'Light' :
@@ -70,6 +60,8 @@ export default defineEventHandler(async (event) => {
             packSlug: s.set || 'single',
             packName: getSongPackNames().get(s.set) ?? 'Single',
             hasServerPackage: Boolean(unofficialPkg),
+            /** Arcaea's own song: its chart is shown, but its music and files are not handed out. */
+            official: await isOfficialSong(s.id),
         };
 
         return {

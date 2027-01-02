@@ -29,7 +29,8 @@
     </div>
 
     <p v-if="status" class="text-sm text-muted">{{ status }}</p>
-    <ChartPlayer v-if="full && view === '3d'" :key="selected!" :chart="full" :base-bpm="bpmBase || mainBpm(full)" />
+    <ChartPlayer v-if="full && view === '3d'" :key="selected!" :chart="full" :base-bpm="bpmBase || mainBpm(full)" :audio="music ? `/api/celest/audio/${songId}/${selected}` : null"
+      :background="charts.find((c) => c.rc === selected)?.background ? `/api/celest/background/${songId}/${selected}` : null" />
     <template v-else-if="chart">
       <p class="text-xs text-dim">Each column reads from bottom to top, columns go from left to right. Fainter arcs are closer to the floor.</p>
       <div class="flex flex-wrap gap-x-2 gap-y-4">
@@ -49,7 +50,7 @@ import { mainBpm } from '~/utils/chart-motion';
 import { clock } from '~/utils/clock';
 import { DIFFICULTY_COLOR, type DifficultyCode } from '~/utils/difficulty';
 
-const props = defineProps<{ songId: string; bpmBase?: number | null; charts: { rc: number; difficulty: string; level: string }[] }>();
+const props = defineProps<{ songId: string; music: boolean; bpmBase?: number | null; charts: { rc: number; difficulty: string; level: string; background: boolean }[] }>();
 
 const LANE = 22; // px
 const PX_PER_MS = 0.2;

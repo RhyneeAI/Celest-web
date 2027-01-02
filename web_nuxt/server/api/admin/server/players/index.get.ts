@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3';
 import { gameApi } from '../../../../utils/game-api.ts';
-import { loadSongMetadataLookup } from '../../../../utils/song-metadata.ts';
+import { loadSongMetadataLookup, type SongMetadataLookup } from '../../../../utils/song-metadata.ts';
 import { grade } from '../../../../../app/utils/arcaea-rating.ts';
 
 export interface ClearStats {
@@ -50,17 +50,6 @@ export interface AdminPlayerItem {
     } | null;
 }
 
-function difficultyCode(rc: number): string {
-    switch (rc) {
-        case 0: return 'PST';
-        case 1: return 'PRS';
-        case 2: return 'FTR';
-        case 3: return 'BYD';
-        case 4: return 'ETR';
-        default: return `RC${rc}`;
-    }
-}
-
 function formatScore(s: number): string {
     const padded = String(s).padStart(8, '0');
     return `${padded.slice(0, 2)}'${padded.slice(2, 5)}'${padded.slice(5, 8)}`;
@@ -83,7 +72,7 @@ function formatRelativeTime(ts: number): string {
     return `${Math.floor(diffDay / 365)}y ago`;
 }
 
-function mapPlayerRow(r: any, songTitles: Record<string, string>): AdminPlayerItem {
+function mapPlayerRow(r: any, { songTitles, codeOf }: SongMetadataLookup): AdminPlayerItem {
     const isBanFlagSet = r.ban_flag && String(r.ban_flag).trim() !== '' && String(r.ban_flag) !== '0';
     const isBanned = Boolean(r.is_locked || isBanFlagSet);
     const emailStr = String(r.email || '').trim().toLowerCase();
@@ -106,7 +95,7 @@ function mapPlayerRow(r: any, songTitles: Record<string, string>): AdminPlayerIt
             songId: r.song_id,
             songTitle: songTitles[r.song_id] || r.song_id,
             difficulty: r.difficulty ?? 2,
-            difficultyCode: difficultyCode(r.difficulty ?? 2),
+            difficultyCode: codeOf(r.song_id, r.difficulty ?? 2),
             score: sc,
             scoreFormatted: formatScore(sc),
             grade: grade(sc),
@@ -150,12 +139,12 @@ function assignWorldRanks(players: AdminPlayerItem[]): void {
 }
 
 export default defineEventHandler(async () => {
-    const [{ songTitles }, data] = await Promise.all([
+    const [lookup, data] = await Promise.all([
         loadSongMetadataLookup(),
         gameApi<{ players: any[] }>('GET', '/web/players'),
     ]);
 
-    const players: AdminPlayerItem[] = data.players.map((r) => mapPlayerRow(r, songTitles));
+    const players: AdminPlayerItem[] = data.players.map((r) => mapPlayerRow(r, lookup));
     assignWorldRanks(players);
 
     return {

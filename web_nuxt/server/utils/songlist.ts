@@ -40,3 +40,9 @@ export async function getSonglist({ allowStale = false } = {}): Promise<Songlist
         throw err;
     }
 }
+
+/** Printed level of a chart. Level 0 stands for "?" on a real chart, and for no chart when nobody is named as its charter. */
+export function printedLevel(d: any): string {
+    if (!(Number(d.rating) > 0) && d.chartDesigner && d.chartDesigner !== '-') return '?';
+    return `${d.rating}${d.ratingPlus ? '+' : ''}`;
+}

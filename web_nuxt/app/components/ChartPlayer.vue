@@ -9,6 +9,9 @@
       :class="full ? 'min-h-0 flex-1' : 'aspect-[4/3] sm:aspect-video'"
       @wheel="onWheel"
     >
+      <div class="absolute inset-0 overflow-hidden bg-bg">
+        <img v-if="background" :src="background" alt="" class="h-full w-full object-cover object-top brightness-75" />
+      </div>
       <canvas ref="canvas" class="absolute inset-0 h-full w-full cursor-pointer" @click="toggle" />
       <p v-if="failed" class="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted">
         This browser cannot draw the 3D view. Try the 2D sheet.
@@ -22,6 +25,26 @@
           <div><dt class="inline">BPM</dt> <dd class="inline text-text">{{ place.bpm }}</dd></div>
           <div><dt class="inline">ms</dt> <dd class="inline text-text">{{ Math.round(time) }}</dd></div>
         </dl>
+        <ul v-if="running.length" aria-label="Effects at this time" class="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1 text-xs">
+          <li v-for="name in running" :key="name" class="rounded bg-bg/70 px-2 py-0.5">{{ name }}</li>
+        </ul>
+        <div v-if="help" class="absolute inset-0 flex items-center justify-center bg-bg/85 p-4" @click.self="help = false">
+          <section class="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-card p-4 text-[13px]" aria-label="Controls">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-sm font-semibold">Controls</h3>
+              <button type="button" class="rounded-md p-1 text-muted hover:bg-card-alt hover:text-text" aria-label="Close" @click="help = false"><X class="h-4 w-4" aria-hidden="true" /></button>
+            </div>
+            <dl class="space-y-2">
+              <div v-for="[keys, does] in KEYS" :key="does" class="flex items-center justify-between gap-4">
+                <dt class="text-muted">{{ does }}</dt>
+                <dd class="flex shrink-0 gap-1">
+                  <kbd v-for="k in keys" :key="k" class="min-w-[1.75rem] rounded border border-line bg-card-alt px-1.5 py-0.5 text-center font-sans text-xs font-semibold">{{ k }}</kbd>
+                </dd>
+              </div>
+            </dl>
+            <p class="mt-3 text-xs text-dim">The keys and the wheel work after you click the chart.</p>
+          </section>
+        </div>
       </template>
     </div>
 
@@ -36,13 +59,28 @@
         <button type="button" class="rounded-md p-1.5 text-muted hover:bg-card-alt hover:text-text" aria-label="Forward one grid line" @click="step(1)">
           <ChevronRight class="h-4 w-4" aria-hidden="true" />
         </button>
-        <input v-model.number="time" type="range" min="0" :max="end" step="1" aria-label="Position" class="min-w-0 flex-1 accent-text" />
+        <div class="relative flex min-w-0 flex-1 items-center">
+          <input :value="time" type="range" min="0" :max="end" step="1" aria-label="Position" class="w-full accent-text" @input="seek(Number(($event.target as HTMLInputElement).value))" />
+          <span
+            v-for="t in starts"
+            :key="t"
+            class="pointer-events-none absolute -bottom-1 h-1 w-0.5 rounded bg-ftr"
+            :style="{ left: `calc(8px + (100% - 16px) * ${t / end})` }"
+          />
+        </div>
         <span class="tabular-nums text-muted">{{ clock(time) }} / {{ clock(end) }}</span>
         <button v-if="canFull" type="button" class="rounded-md p-1.5 hover:bg-card-alt" :aria-label="full ? 'Exit full screen' : 'Full screen'" @click="toggleFull">
           <component :is="full ? Minimize : Maximize" class="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted">
+        <div class="flex items-center gap-2">
+          <button type="button" class="rounded-md p-1 hover:bg-card-alt hover:text-text" :aria-label="volume && !silent ? 'Mute' : 'Unmute'" :disabled="silent" @click="volume = volume ? 0 : 0.6">
+            <component :is="volume && !silent ? Volume2 : VolumeX" class="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span v-if="silent">{{ audio ? 'No music in this browser' : 'No music for this song' }}</span>
+          <input v-else v-model.number="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" class="w-20 accent-text" />
+        </div>
         <label class="flex items-center gap-2">
           Note speed
           <input v-model.number="noteSpeed" type="range" min="1" max="10" step="0.5" class="w-20 accent-text" />
@@ -64,26 +102,36 @@
           <input v-model="effects" type="checkbox" class="h-4 w-4 accent-text" />
           Chart effects
         </label>
+        <button v-if="starts.length" type="button" class="rounded-md bg-card-alt px-2.5 py-1 text-text hover:bg-lav" @click="nextEffect">Next effect</button>
+        <button type="button" class="hidden items-center gap-1.5 rounded-md bg-card-alt px-2.5 py-1 text-text hover:bg-lav sm:ml-auto sm:flex" :aria-expanded="help" @click="help = !help">
+          <Keyboard class="h-4 w-4" aria-hidden="true" /> Controls
+        </button>
       </div>
-      <p class="hidden text-xs text-dim lg:block">
-        Click the chart, then scroll to move along the grid. Hold Space to play and let go to return. Q play, J K grid line, H L beat, [ ] playback, - = grid.
-      </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Pause, Play } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from '@lucide/vue';
 import { beatSpans, gridLines, spanAt, stepBeat, type Chart } from '~/utils/aff';
-import { hasEffects } from '~/utils/chart-motion';
+import { effectsAt, effectStarts, hasEffects, sceneMotion } from '~/utils/chart-motion';
 import type { ChartScene } from '~/utils/chart-scene';
 import { clock } from '~/utils/clock';
 
-const props = defineProps<{ chart: Chart; baseBpm: number }>();
+const props = defineProps<{ chart: Chart; baseBpm: number; audio: string | null; background: string | null }>();
 
 const RATES = [0.25, 0.5, 0.75, 1];
 const DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16];
+const KEYS = [
+  [['Q'], 'Play or pause'],
+  [['Space'], 'Play or pause. Hold it to play and go back when you let go'],
+  [['Wheel'], 'Move along the grid'],
+  [['[', ']'], 'Slower or faster playback'],
+  [['E'], 'Next effect'],
+  [['?'], 'Show or hide this list'],
+] as const;
+const VOLUME_KEY = 'celest.preview.volume';
 
 const frame = ref<HTMLElement>();
 const stage = ref<HTMLElement>();
@@ -100,6 +148,15 @@ const rate = ref(1);
 const divisor = ref(4);
 const effects = ref(true);
 const special = hasEffects(props.chart);
+const help = ref(false);
+
+const motion = sceneMotion(props.chart);
+const running = computed(() => (effects.value ? effectsAt(props.chart, motion, props.baseBpm, time.value) : []));
+const starts = effectStarts(props.chart).filter((t) => t <= end);
+function nextEffect() {
+  playing.value = false;
+  seek(starts.find((t) => t > time.value + 1) ?? starts[0]!);
+}
 
 const spans = beatSpans(props.chart);
 const place = computed(() => {
@@ -119,7 +176,7 @@ function tick(now: number) {
   if (!scene) return;
   if (playing.value) {
     // A tab that was hidden must not jump ahead by all the time it was away.
-    time.value = Math.min(end, time.value + Math.min(now - last, 250) * rate.value);
+    time.value = Math.min(end, followMusic(time.value, Math.min(now - last, 250) * rate.value));
     if (time.value >= end) playing.value = false;
   }
   last = now;
@@ -129,6 +186,51 @@ function tick(now: number) {
 function draw() {
   request ||= requestAnimationFrame(tick);
 }
+
+function seek(t: number) {
+  time.value = Math.min(end, Math.max(0, t));
+  placeMusic();
+}
+
+// Music. The chart follows the song, because the ear notices a skip and the eye does not.
+const volume = ref(0.6);
+const silent = ref(false);
+let music: HTMLAudioElement | null = null;
+let startedAt = 0;
+
+function placeMusic() {
+  if (music) music.currentTime = Math.max(0, (time.value + props.chart.offset) / 1000);
+}
+function startMusic() {
+  if (!music || silent.value) return;
+  placeMusic();
+  music.playbackRate = rate.value;
+  startedAt = performance.now();
+  music.play().catch((error: DOMException) => {
+    // A pause right after the start also lands here, and that is fine.
+    if (error.name !== 'AbortError') silent.value = true;
+  });
+}
+/** The chart time after a step of `passed` ms, kept together with the music. */
+function followMusic(t: number, passed: number): number {
+  if (!music || silent.value || music.ended || t + passed + props.chart.offset < 0) return t + passed;
+  const loading = music.paused || music.seeking || music.readyState < 3;
+  // Wait for the song to load, but not for ever.
+  if (loading) return performance.now() - startedAt < 5000 ? t : t + passed;
+  const heard = music.currentTime * 1000 - props.chart.offset;
+  const apart = heard - (t + passed);
+  if (apart > 100 || apart < -1000) return Math.max(0, heard);
+  // When the chart is ahead, it waits. Going back a little would show as a stutter.
+  return Math.max(t, t + passed + apart * (apart < -100 ? 1 : 0.1));
+}
+watch(playing, (on) => (on ? startMusic() : music?.pause()));
+watch(rate, (r) => {
+  if (music) music.playbackRate = r;
+});
+watch(volume, (v) => {
+  if (music) music.volume = v;
+  localStorage.setItem(VOLUME_KEY, String(v));
+});
 
 function toggle() {
   if (!ready.value) return;
@@ -141,7 +243,7 @@ function toggle() {
 /** Moves along the grid and pauses, like scrolling in a chart editor. */
 function step(way: 1 | -1, lines = divisor.value) {
   playing.value = false;
-  time.value = Math.min(end, stepBeat(spans, time.value, lines, way));
+  seek(stepBeat(spans, time.value, lines, way));
 }
 
 // The page itself must keep scrolling until somebody picks the chart.
@@ -165,6 +267,7 @@ let held: { since: number; from: number } | null = null;
 function onKey(e: KeyboardEvent) {
   const target = e.target as HTMLElement;
   if (e.ctrlKey || e.metaKey || e.altKey || target.matches('input, select')) return;
+  if (e.key === 'Escape' && help.value) return void (help.value = false);
   if (e.key === ' ') {
     if (target.matches('button')) return;
     e.preventDefault();
@@ -181,6 +284,8 @@ function onKey(e: KeyboardEvent) {
     l: () => step(1, 1),
     arrowleft: () => step(-1),
     arrowright: () => step(1),
+    e: () => starts.length && nextEffect(),
+    '?': () => (help.value = !help.value),
     '[': () => (rate.value = shift(RATES, rate.value, -1)),
     ']': () => (rate.value = shift(RATES, rate.value, 1)),
     '-': () => (divisor.value = shift(DIVISORS, divisor.value, -1)),
@@ -198,7 +303,7 @@ function onKeyUp(e: KeyboardEvent) {
   held = null;
   if (performance.now() - since < 300 || !playing.value) return;
   playing.value = false;
-  time.value = from;
+  seek(from);
 }
 
 /** Grid lines help to read a chart that stands still, and only distract while it plays. */
@@ -232,6 +337,14 @@ const sizes = import.meta.client ? new ResizeObserver(fit) : null;
 
 onMounted(async () => {
   canFull.value = document.fullscreenEnabled;
+  const kept = Number(localStorage.getItem(VOLUME_KEY) ?? 0.6);
+  volume.value = kept >= 0 && kept <= 1 ? kept : 0.6;
+  music = new Audio();
+  music.preload = 'none'; // the song is only fetched when somebody plays the chart
+  music.volume = volume.value;
+  music.onerror = () => (silent.value = true);
+  if (props.audio && music.canPlayType('audio/ogg; codecs="vorbis"')) music.src = props.audio;
+  else silent.value = true;
   document.addEventListener('fullscreenchange', onFullChange);
   try {
     // Three.js is large, so it is only fetched when somebody opens the 3D view.
@@ -251,6 +364,13 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   gone = true;
+  if (music) {
+    music.onerror = null;
+    music.pause();
+    music.removeAttribute('src');
+    music.load();
+    music = null;
+  }
   cancelAnimationFrame(request);
   sizes?.disconnect();
   document.removeEventListener('fullscreenchange', onFullChange);

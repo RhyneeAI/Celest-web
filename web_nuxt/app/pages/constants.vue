@@ -4,7 +4,7 @@
       <input
         v-model="search"
         type="search"
-        placeholder="Highlight a title or artist"
+        placeholder="Highlight a title, artist, or romaji"
         class="w-full rounded-lg bg-card px-4 py-2.5 text-sm placeholder-dim focus:outline-none focus:ring-2 focus:ring-lav"
       />
       <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
@@ -63,6 +63,7 @@
 import { ref, computed } from 'vue';
 import { jacketGradient } from '~/utils/jacket';
 import { DIFFICULTY_COLOR, DIFFICULTY_ORDER, type DifficultyCode } from '~/utils/difficulty';
+import { searchTest } from '~/utils/search';
 import { levelValue } from '~/utils/level';
 
 useHead({ title: 'Constant table — Celest' });
@@ -72,7 +73,10 @@ const BORDER: Record<DifficultyCode, string> = {
   PST: 'border-pst',
   PRS: 'border-prs',
   FTR: 'border-ftr',
+  DRM: 'border-drm',
+  STL: 'border-stl',
   BYD: 'border-byd',
+  GLX: 'border-glx',
   ETR: 'border-etr',
   INS: 'border-ins',
 };
@@ -81,7 +85,7 @@ interface Tile {
   key: string;
   id: string;
   title: string;
-  artist: string;
+  search: string;
   difficulty: DifficultyCode;
   level: string;
   constant: number | null;
@@ -99,7 +103,7 @@ const tiles = computed<Tile[]>(() =>
         key: `${s.id}-${c.difficulty}`,
         id: s.id,
         title: s.title,
-        artist: s.artist,
+        search: s.search,
         difficulty: c.difficulty,
         level: c.level,
         constant: c.constant,
@@ -133,8 +137,9 @@ function toggle(d: DifficultyCode) {
   active.value = active.value.includes(d) ? active.value.filter((x) => x !== d) : [...active.value, d];
 }
 
+const found = computed(() => searchTest(search.value));
+
 function matches(t: Tile): boolean {
-  const q = search.value.trim().toLowerCase();
-  return !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
+  return !found.value || found.value(t.search);
 }
 </script>
