@@ -15,6 +15,7 @@ export interface AdminCharacterItem {
     characterId: number;
     name: string;
     displayName: string;
+    /** The awakened look for a partner that has one. */
     icon: string | null;
     /** The whole figure. `awakened` is null for a partner that cannot be uncapped or has no other picture. */
     art: { normal: string | null; awakened: string | null };
@@ -63,7 +64,7 @@ export default defineEventHandler(async () => {
             characterId: id,
             name: rawName,
             displayName,
-            icon: partnerIcon(id, false)?.replace('size=sm', 'size=md') ?? null,
+            icon: partnerIcon(id, Boolean(r.is_uncapped))?.replace('size=sm', 'size=md') ?? null,
             art: { normal: normalArt, awakened: awakenedArt === normalArt ? null : awakenedArt },
             searchStrings: meta.searchStrings,
             charType,

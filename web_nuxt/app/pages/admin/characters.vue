@@ -785,7 +785,8 @@ const artOf = ref<AdminCharacterItem | null>(null);
 const awakened = ref(false);
 function openArtworkModal(c: AdminCharacterItem) {
   artOf.value = c;
-  awakened.value = !c.art.normal;
+  // The same look as on the card.
+  awakened.value = !c.art.normal || (c.isUncapped && Boolean(c.art.awakened));
   artDialog.value?.showModal();
 }
 
