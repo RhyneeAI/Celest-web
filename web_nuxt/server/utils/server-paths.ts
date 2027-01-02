@@ -24,6 +24,15 @@ export function getNativeBackgroundsDir(): string | null {
     return candidates.find((c) => fs.existsSync(c)) ?? null;
 }
 
+/** Partner icons, named `<character id>_icon.png` and `<character id>u_icon.png` after uncapping. */
+export function getPartnerIconsDir(): string | null {
+    const candidates = [
+        path.resolve(process.cwd(), 'data/partner-icons'),
+        path.resolve(process.cwd(), '../data/partner-icons'),
+    ];
+    return candidates.find((c) => fs.existsSync(c)) ?? null;
+}
+
 export function getPacklistPath(): string | null {
     const candidates = [
         path.resolve(process.cwd(), 'data/packlist.json'),

@@ -96,19 +96,24 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
 - Gambar di daftar **wajib** versi kecil: tambahkan `?size=sm` (baris) atau `md` (kartu) ke `/api/jacket/...`
   (`server/utils/image.ts`, WebP dibuat sekali lalu disimpan di `data/celestl-thumbs`). Pakai `<img loading="lazy">`, bukan CSS background: background dimuat walau di luar layar.
 - **Situs publik memuat semua lagu di server Celest** (keputusan pemilik), termasuk lagu resmi yang ada di server:
-  chart dan preview-nya tampil, tapi tanpa musik dan unduhan, dan jacket-nya diganti. Katalog Arcaea lengkap
+  chart dan preview-nya tampil, tapi tanpa musik dan unduhan. Katalog Arcaea lengkap
   tetap hanya lewat `/api/admin/songs` dan `/api/admin/packs`. Level 0 pada chart yang punya charter dicetak "?"
   (`printedLevel()`), selain itu berarti difficulty-nya tidak ada.
-- **Aset resmi Arcaea tidak boleh tampil atau bisa diunduh dari situs ini** (keputusan pemilik). `isOfficialSong()`
-  (`server/utils/official-songs.ts`) menentukan lagu resmi: jacket-nya diganti gambar dari `public/arts/`
-  (OpenArcaeaArts, CC BY-NC 4.0, kreditnya ada di footer dan wajib tetap ada), dan paket unduhan serta musiknya
-  404. Pemain digambar dengan inisial (`PlayerAvatar.vue`), bukan potret karakter. Route `/storage/...` sudah dihapus.
+- **Musik dan paket unduhan lagu resmi Arcaea tidak boleh dikirim dari situs ini** (keputusan pemilik). `isOfficialSong()`
+  (`server/utils/official-songs.ts`) menentukan lagu resmi lewat id **dan** artist, karena id
+  lagu Celest bisa sama dengan lagu Arcaea lain (`supernova`, `oracle`, `genesis`). Jacket aslinya boleh tampil (keputusan
+  terbaru pemilik). Gambar not dan jacket pengganti (kalau berkasnya tidak ada) dari OpenArcaeaArts di `public/arts/`,
+  CC BY-NC 4.0, kreditnya ada di footer dan wajib tetap ada. Di leaderboard pemain digambar dengan ikon partner yang dipakai (`PartnerIcon.vue`, keputusan terbaru pemilik), di halaman lain dengan inisial (`PlayerAvatar.vue`). Route `/storage/...` sudah dihapus.
 - **Login pemain** memakai nickname + password akun game: `POST /api/account/login` memeriksanya ke
   `/api/v1/web/players/verify`, lalu menaruh cookie bertanda tangan (`server/utils/player-session.ts`, 7 hari).
   Password tidak disimpan dan tidak masuk log. Halaman yang butuh login memakai `middleware: 'player'`, dan
   endpoint-nya harus mengambil id dari sesi, bukan dari request.
-- `/api/leaderboard` publik: jangan kirim user id atau friend code. Akun terkunci dan pemain yang menyembunyikan
-  rating tidak ikut tampil.
+- `/api/leaderboard` publik: jangan kirim user id atau friend code. Isinya 50 teratas plus baris pemain yang sedang login
+  (`me`), diurutkan menurut Potential atau Total Play. Datanya dari `/api/v1/web/leaderboard` di server, yang sudah membuang akun
+  terkunci, pemain yang menyembunyikan rating, dan yang belum punya skor. Level/EXP itu milik partner yang dipakai, karena Arcaea tidak
+  punya level akun. Total play = jumlah baris di log skor (`user_score`), atau jumlah chart kalau itu lebih besar (bot tidak tercatat di log).
+- Ikon partner: `/api/partner/<id>[u]` dari `data/partner-icons` (di produksi mount `celest-web/storage/characters`, berkas
+  `<id>_icon.png`, `u` = sudah di-uncap). Partner tanpa berkas digambar dengan inisial.
 - Preview chart digambar di browser (`ChartPreview.vue` = lembar 2D, `ChartPlayer.vue` =
   3D). `app/utils/aff.ts` membaca `.aff` dan grid ketukan, `chart-motion.ts` menghitung gerak (hanya angka), dan
   `chart-scene.ts` menggambar (Three.js, diimpor saat dibuka saja). Tiap timing group punya scroll sendiri, jadi
@@ -124,6 +129,9 @@ npx vue-tsc --noEmit # type check (tidak ada script lint/test)
   transparan. `base.jpg` itu jacket, **jangan dipakai sebagai background**. Background-nya mengikuti `bg` di songlist (folder
   lagunya, lalu root `songs/` tempat gambar bersama, lalu `<id>.jpg`). Background bawaan Arcaea (daftar `OFFICIAL`) hanya dikirim
   dalam versi blur, diambil dari `data/native-backgrounds` (di produksi mount `celest-web/storage/backgrounds`).
+- **Jumlah note** dihitung `noteTimes()` (`app/utils/note-count.ts`) dari `.aff`, dipakai penghitung di preview dan kolom
+  Notes (`server/utils/chart-notes.ts`). Aturannya dicocokkan dengan `data/notecount.json` dan skor di server. Masih bisa
+  meleset 1-2 note di sebagian kecil chart. Skor akun mock di server jangan dipakai sebagai patokan: totalnya karangan.
 - Musik preview: `/api/celest/audio/<id>/<rc>` (hanya lagu custom, `<rc>.ogg` kalau ada, selain itu `base.ogg`, mendukung
   Range). Waktu chart mengikuti `<audio>` (`followMusic()` di `ChartPlayer.vue`): waktu audio = waktu chart + `AudioOffset`.
 - **Nama difficulty** selalu lewat `difficultyCode(d)` (`app/utils/difficulty.ts`), atau `codeOf(songId, rc)` dari
