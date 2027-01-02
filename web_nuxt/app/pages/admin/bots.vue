@@ -167,7 +167,7 @@
                 <th class="px-4 py-2.5 font-medium text-right">B50 PTT</th>
                 <th class="px-4 py-2.5 font-medium">Skill Tier</th>
                 <th class="px-4 py-2.5 font-medium">Target PTT</th>
-                <th class="px-4 py-2.5 font-medium text-center">Today</th>
+                <th class="px-4 py-2.5 font-medium text-center">Session</th>
                 <th class="px-4 py-2.5 font-medium">Last Song</th>
                 <th class="px-4 py-2.5 font-medium text-right">Action</th>
               </tr>
