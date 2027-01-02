@@ -2,7 +2,6 @@ import { defineEventHandler, getRouterParam, createError, setHeader, getQuery, s
 import fs from 'fs';
 import path from 'path';
 import { sendImage } from '../../utils/image.ts';
-import { isOfficialSong } from '../../utils/official-songs.ts';
 
 /** Number of files in `public/arts`: the OpenArcaeaArts jacket in different colours. */
 const GENERIC_JACKETS = 12;
@@ -46,10 +45,9 @@ export default defineEventHandler(async (event) => {
     }
 
     const sendGeneric = () => {
-        setHeader(event, 'Cache-Control', 'public, max-age=86400');
+        setHeader(event, 'Cache-Control', 'public, max-age=3600');
         return sendRedirect(event, genericJacket(songId));
     };
-    if (await isOfficialSong(songId)) return sendGeneric();
 
     // Normalize difficulty into numeric ratingClass (0..5)
     let rc: number | null = null;

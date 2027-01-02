@@ -1,6 +1,7 @@
 import path from 'path';
 import { difficultyCode } from '../../../app/utils/difficulty.ts';
 import { findBackground } from '../../utils/backgrounds.ts';
+import { countNotes } from '../../utils/chart-notes.ts';
 import { getSonglist, printedLevel } from '../../utils/songlist.ts';
 import { isOfficialSong } from '../../utils/official-songs.ts';
 import { getSongPackageLocation, getSongPackNames, getOggDurationFormatted } from '../../utils/server-paths.ts';
@@ -28,7 +29,8 @@ export default defineEventHandler(async (event) => {
             constant: d.constant ?? d.rating,
             chartDesigner: d.chartDesigner || '-',
             jacketDesigner: d.jacketDesigner || '',
-            noteCount: null,
+            // A difficulty that does not exist has a placeholder file with one note in it.
+            noteCount: targetDir && printedLevel(d) !== '0' ? await countNotes(path.join(targetDir, `${d.ratingClass}.aff`)) : null,
             background: Boolean(await findBackground(s, d.ratingClass)),
         })))).sort((a: any, b: any) => a.ratingClass - b.ratingClass);
 

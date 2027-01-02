@@ -102,7 +102,7 @@ const packs = computed(() => [...new Map<string, string>(props.songs.map((s) => 
 const search = ref('');
 const difficulty = ref('');
 const level = ref('');
-const sort = ref('default');
+const sort = ref('newest');
 const visibleCount = ref(100);
 
 const levels = computed(() => {

@@ -55,7 +55,7 @@
       </div>
     </section>
 
-    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :music="!song.official" :bpm-base="song.bpmBase" :charts="previews" />
+    <ChartPreview v-if="previews.length" :key="song.slug" :song-id="song.slug" :title="song.title" :artist="song.artist" :music="!song.official" :bpm-base="song.bpmBase" :charts="previews" />
   </div>
 </template>
 
@@ -76,7 +76,7 @@ const charts = computed(() => data.value?.charts || []);
 
 // Level 0 is a placeholder for a difficulty that does not exist.
 const previews = computed(() =>
-  (song.value as any)?.hasServerPackage ? (charts.value as any[]).filter((c) => c.ratingClass !== undefined && (c.level === '?' || levelValue(c.level) > 0)).map((c) => ({ rc: c.ratingClass, difficulty: c.difficulty, level: c.level, background: c.background })) : [],
+  (song.value as any)?.hasServerPackage ? (charts.value as any[]).filter((c) => c.ratingClass !== undefined && (c.level === '?' || levelValue(c.level) > 0)).map((c) => ({ rc: c.ratingClass, difficulty: c.difficulty, level: c.level, charter: c.chartDesigner === '-' ? '' : c.chartDesigner, background: c.background })) : [],
 );
 
 function getDiffColor(diff: string) {

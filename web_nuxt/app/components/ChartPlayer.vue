@@ -5,7 +5,7 @@
       tabindex="0"
       role="application"
       aria-label="Chart playfield"
-      class="relative outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text/40"
+      class="relative outline-none [container-type:inline-size] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-text/40"
       :class="full ? 'min-h-0 flex-1' : 'aspect-[4/3] sm:aspect-video'"
       @wheel="onWheel"
     >
@@ -20,10 +20,13 @@
         <span v-if="!playing && !time" class="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span class="flex h-16 w-16 items-center justify-center rounded-full bg-bg/80"><Play class="h-7 w-7 translate-x-0.5" aria-hidden="true" /></span>
         </span>
-        <dl class="pointer-events-none absolute left-2 top-2 flex gap-4 rounded bg-bg/70 px-2 py-1 text-xs tabular-nums text-muted">
+        <!-- Where the game shows the combo: over the lanes, just above the judgement line. -->
+        <p v-if="passed" aria-hidden="true" class="combo pointer-events-none absolute inset-x-0 top-[56%] text-center font-light leading-none tabular-nums">{{ passed }}</p>
+        <dl class="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-x-4 rounded bg-bg/70 px-2 py-1 text-xs tabular-nums text-muted">
           <div><dt class="inline">Bar</dt> <dd class="inline text-text">{{ place.bar }}.{{ place.beat }}</dd></div>
           <div><dt class="inline">BPM</dt> <dd class="inline text-text">{{ place.bpm }}</dd></div>
           <div><dt class="inline">ms</dt> <dd class="inline text-text">{{ Math.round(time) }}</dd></div>
+          <div class="hidden sm:block"><dt class="inline">Notes</dt> <dd class="inline text-text">{{ passed }} / {{ notes.length }}</dd></div>
         </dl>
         <ul v-if="running.length" aria-label="Effects at this time" class="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1 text-xs">
           <li v-for="name in running" :key="name" class="rounded bg-bg/70 px-2 py-0.5">{{ name }}</li>
@@ -42,7 +45,7 @@
                 </dd>
               </div>
             </dl>
-            <p class="mt-3 text-xs text-dim">The keys and the wheel work after you click the chart.</p>
+            <p class="mt-3 text-xs text-dim">The other keys and the wheel work after you click the chart.</p>
           </section>
         </div>
       </template>
@@ -69,7 +72,7 @@
           />
         </div>
         <span class="tabular-nums text-muted">{{ clock(time) }} / {{ clock(end) }}</span>
-        <button v-if="canFull" type="button" class="rounded-md p-1.5 hover:bg-card-alt" :aria-label="full ? 'Exit full screen' : 'Full screen'" @click="toggleFull">
+        <button v-if="canFull" type="button" class="rounded-md p-1.5 hover:bg-card-alt" :aria-label="full ? 'Exit full screen' : 'Full screen'" title="Full screen (F)" @click="toggleFull">
           <component :is="full ? Minimize : Maximize" class="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
@@ -81,11 +84,13 @@
           <span v-if="silent">{{ audio ? 'No music in this browser' : 'No music for this song' }}</span>
           <input v-else v-model.number="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" class="w-20 accent-text" />
         </div>
-        <label class="flex items-center gap-2">
-          Note speed
-          <input v-model.number="noteSpeed" type="range" min="1" max="10" step="0.5" class="w-20 accent-text" />
-          <span class="w-6 tabular-nums text-text">{{ noteSpeed.toFixed(1) }}</span>
-        </label>
+        <div class="flex items-center gap-1" role="group" aria-label="Note speed">
+          <span class="mr-1">Note speed</span>
+          <button type="button" class="rounded-md bg-card-alt p-1.5 text-text hover:bg-lav disabled:opacity-40" aria-label="Slower notes" :disabled="noteSpeed <= 1" @click="addSpeed(-0.1)"><Minus class="h-3.5 w-3.5" aria-hidden="true" /></button>
+          <input v-model.number="noteSpeed" type="range" min="1" max="10" step="0.1" aria-label="Note speed" class="w-24 accent-text" />
+          <button type="button" class="rounded-md bg-card-alt p-1.5 text-text hover:bg-lav disabled:opacity-40" aria-label="Faster notes" :disabled="noteSpeed >= 10" @click="addSpeed(0.1)"><Plus class="h-3.5 w-3.5" aria-hidden="true" /></button>
+          <span class="w-7 text-right tabular-nums text-text">{{ noteSpeed.toFixed(1) }}</span>
+        </div>
         <label class="flex items-center gap-2">
           Playback
           <select v-model.number="rate" class="rounded-md bg-card-alt px-2 py-1 text-text">
@@ -113,13 +118,13 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, Minus, Pause, Play, Plus, Volume2, VolumeX, X } from '@lucide/vue';
 import { beatSpans, gridLines, spanAt, stepBeat, type Chart } from '~/utils/aff';
 import { effectsAt, effectStarts, hasEffects, sceneMotion } from '~/utils/chart-motion';
 import type { ChartScene } from '~/utils/chart-scene';
 import { clock } from '~/utils/clock';
 
-const props = defineProps<{ chart: Chart; baseBpm: number; audio: string | null; background: string | null }>();
+const props = defineProps<{ chart: Chart; notes: number[]; baseBpm: number; audio: string | null; background: string | null }>();
 
 const RATES = [0.25, 0.5, 0.75, 1];
 const DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16];
@@ -129,6 +134,7 @@ const KEYS = [
   [['Wheel'], 'Move along the grid'],
   [['[', ']'], 'Slower or faster playback'],
   [['E'], 'Next effect'],
+  [['F'], 'Full screen on or off. Works without clicking the chart first'],
   [['?'], 'Show or hide this list'],
 ] as const;
 const VOLUME_KEY = 'celest.preview.volume';
@@ -157,6 +163,18 @@ function nextEffect() {
   playing.value = false;
   seek(starts.find((t) => t > time.value + 1) ?? starts[0]!);
 }
+
+/** Notes that have been played by now, as the combo of a perfect play. */
+const passed = computed(() => {
+  let low = 0;
+  let high = props.notes.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (props.notes[middle]! <= time.value) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+});
 
 const spans = beatSpans(props.chart);
 const place = computed(() => {
@@ -313,6 +331,10 @@ function showGrid() {
 }
 watch([playing, divisor], showGrid);
 watch(time, draw);
+/** Keeps one decimal, because adding 0.1 again and again drifts. */
+function addSpeed(by: number) {
+  noteSpeed.value = Math.min(10, Math.max(1, Math.round((noteSpeed.value + by) * 10) / 10));
+}
 watch(noteSpeed, (v) => {
   scene?.setSpeed(v * 0.02);
   draw();
@@ -326,7 +348,17 @@ function toggleFull() {
   if (document.fullscreenElement) document.exitFullscreen();
   else frame.value?.requestFullscreen();
 }
-const onFullChange = () => (full.value = document.fullscreenElement === frame.value);
+function onFullChange() {
+  full.value = document.fullscreenElement === frame.value;
+  if (full.value) stage.value?.focus(); // so the other keys work at once
+}
+/** F works anywhere on the page, except while typing. */
+function onPageKey(e: KeyboardEvent) {
+  if (e.key.toLowerCase() !== 'f' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !canFull.value) return;
+  if ((e.target as HTMLElement).matches?.('input:not([type=range], [type=checkbox]), textarea, select')) return;
+  e.preventDefault();
+  toggleFull();
+}
 
 function fit() {
   if (!scene || !stage.value?.clientWidth) return;
@@ -346,6 +378,7 @@ onMounted(async () => {
   if (props.audio && music.canPlayType('audio/ogg; codecs="vorbis"')) music.src = props.audio;
   else silent.value = true;
   document.addEventListener('fullscreenchange', onFullChange);
+  document.addEventListener('keydown', onPageKey);
   try {
     // Three.js is large, so it is only fetched when somebody opens the 3D view.
     const { createChartScene } = await import('~/utils/chart-scene');
@@ -374,7 +407,15 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(request);
   sizes?.disconnect();
   document.removeEventListener('fullscreenchange', onFullChange);
+  document.removeEventListener('keydown', onPageKey);
   scene?.dispose();
   scene = null;
 });
 </script>
+
+<style scoped>
+.combo {
+  font-size: clamp(2.5rem, 11cqw, 6.5rem);
+  color: rgb(150 100 190 / 0.75);
+}
+</style>

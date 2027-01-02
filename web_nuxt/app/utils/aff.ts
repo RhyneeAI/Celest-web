@@ -51,6 +51,8 @@ export interface Chart {
     camera: CameraMove[];
     /** Time in the music at the start of the chart, in ms. */
     offset: number;
+    /** `TimingPointDensityFactor`: how much more often holds and arcs are judged. */
+    density: number;
     end: number;
 }
 
@@ -75,8 +77,9 @@ function newGroup(options: string): Group {
 
 export function parseAff(text: string): Chart {
     const main = newGroup('');
-    const chart: Chart = { taps: [], holds: [], arcs: [], timings: main.timings, groups: [main], scene: [], camera: [], offset: 0, end: 0 };
+    const chart: Chart = { taps: [], holds: [], arcs: [], timings: main.timings, groups: [main], scene: [], camera: [], offset: 0, density: 1, end: 0 };
     chart.offset = Number(text.match(/^\s*AudioOffset:\s*(-?\d+)/m)?.[1] ?? 0);
+    chart.density = Number(text.match(/^\s*TimingPointDensityFactor:\s*([\d.]+)/m)?.[1]) || 1;
     let group = 0;
 
     for (const raw of text.split('\n')) {
